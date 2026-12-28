@@ -10,5 +10,12 @@ export const configureAnatomy = (loader: GLTFLoader) => loader.setMeshoptDecoder
 export function usePatientModel(profile: PatientProfile) {
   const { scene } = useLoader(GLTFLoader, patientFiles[profile], configureAnatomy)
   const csv = useLoader(FileLoader, jointMapFile) as string
-  return useMemo(() => ({ scene, profile, csv }), [scene, profile, csv])
+  return useMemo(() => {
+    if (profile === 'Girl') {
+      scene.traverse((node) => {
+        if (/lung|pulmonary lobe/i.test(node.name)) node.visible = false
+      })
+    }
+    return { scene, profile, csv }
+  }, [scene, profile, csv])
 }
