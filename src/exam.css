@@ -926,6 +926,25 @@ dialog.review-sheet > section {
   font-size: 0.8em;
   line-height: 1.5;
 }
+.landmark-readout {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0b1824b8;
+  font-size: 0.74em;
+}
+.landmark-readout span {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.landmark-readout b {
+  font-weight: 500;
+  color: var(--text);
+}
 .series-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

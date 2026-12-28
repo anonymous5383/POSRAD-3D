@@ -38,7 +38,7 @@ import {
   type Chart,
 } from '../data/exams'
 import unit from '../data/teaching-unit.json'
-import { alignment } from '../utils/imaging/model'
+import { alignment, landmarks, project, sourceLocal } from '../utils/imaging/model'
 import { exposure } from '../utils/imaging/render'
 import { loadParts, type Part } from '../utils/imaging/model'
 
@@ -626,6 +626,11 @@ export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) 
   const [panel, show] = useState('')
   const { error, g } = alignment(e, a),
     exp = exposure(e, a, chart)
+  const landmarkReadout = landmarks(e, a)
+    .slice(0, 3)
+    .map(({ label, p }) => ({ label, ...project(sourceLocal(g), p) }))
+  const centringWarning = !blind && error > (chart.bands?.offset?.[1] ?? e.tolerance.offset[1])
+  const postureWarning = !blind && a.position !== 'Choose posture' && a.position !== e.posture
   const area = useRef<HTMLDivElement>(null)
   const move = (label: string) => {
     sectionTo(label)
@@ -675,6 +680,23 @@ export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) 
             </span>
           )}
         </div>
+        {!blind && (centringWarning || postureWarning) && (
+          <div className="review-caution" role="alert">
+            {centringWarning
+              ? `Positioning warning: target is ${error.toFixed(1)} cm from the detector centre.`
+              : `Positioning warning: selected posture is ${a.position.toLowerCase()}, expected ${e.posture.toLowerCase()}.`}
+          </div>
+        )}
+        {!blind && landmarkReadout.length > 0 && (
+          <div className="landmark-readout" aria-label="Measured positioning landmarks">
+            <span>Measured landmarks</span>
+            {landmarkReadout.map((point) => (
+              <b key={point.label} title="Projected detector-plane coordinate">
+                {point.label}: {point.x.toFixed(1)} × {point.y.toFixed(1)} cm
+              </b>
+            ))}
+          </div>
+        )}
       </div>}
       <div className="exam-tabs" role="tablist" aria-label="Examination workflow">
         {['Position', 'Prepare', 'Exposure'].map((label) => (
