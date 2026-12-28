@@ -2,7 +2,6 @@ import { RoomExposure } from './components/RoomExposure'
 import { LearnButton } from './components/Learn'
 import { useLearn } from './store/learn'
 import './learning.css'
-import { ExamMenu } from './components/Exam'
 import { Review } from './components/Review'
 import { useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
@@ -20,7 +19,6 @@ export default function App() {
   const [panel, setPanel] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const prefs = usePrefs()
-  const timed = useLearn((s) => s.mode === 'OSCE' && !s.finished)
   const reviewing = useRoom((s) => !!s.study?.review)
   useEffect(() => {
     document.getElementById('app-boot')?.remove()
@@ -108,14 +106,6 @@ export default function App() {
                 setPanel(false)
               }}
             />
-            {!timed && (
-              <ExamMenu
-                choose={() => {
-                  setExpanded(false)
-                  setPanel(false)
-                }}
-              />
-            )}
             <button
               aria-label="Room guide"
               className="guide-button"
