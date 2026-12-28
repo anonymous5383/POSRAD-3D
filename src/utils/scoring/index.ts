@@ -1,3 +1,4 @@
+import { erectLeg } from '../../data/exams'
 import type { Exam, Attempt, Chart } from '../../data/exams'
 import { alignment } from '../imaging/model'
 import { exposure } from '../imaging/render'
@@ -36,7 +37,7 @@ export function score(e: Exam, a: Attempt, c: Chart) {
   add(
     'Patient position',
     10,
-    (Number(a.position === e.posture) + done('support') + Number(a.breath === e.breath)) / 3,
+    (Number(a.position === e.posture || erectLeg(e, a)) + done('support') + Number(a.breath === e.breath)) / 3,
     'Use the ' + e.posture.toLowerCase() + ' plan. ' + e.support + '. ' + e.breath + '.',
   )
   const rotation = band(a.rotation, tol.rotation),

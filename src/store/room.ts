@@ -50,6 +50,9 @@ export interface AnatomyOverride {
 interface LabState extends Record<Layer, boolean> {
   freeOffset: {x:number;y:number};
   freeGap: number;
+  platformCm: number;
+  midLegCm: number;
+  setPlatform: (enabled: boolean, measuredMidLeg?: number) => void;
   mobileUnit: boolean;
   setMobileUnit: (active: boolean) => void;
   machineOn: boolean;
@@ -99,10 +102,14 @@ interface LabState extends Record<Layer, boolean> {
   station: (station: Station) => void;
 }
 export const couchTravel = {x:.58, y:.14, z:.16}
+// Aim for the lowest available horizontal ray at the midpoint of the lower leg.
+export const stepHeight = (midLegCm: number) => Math.min(40, Math.max(10, 60 - midLegCm));
 const table = newSetup("table");
 const initial = {
   freeOffset: {x:0,y:0},
   freeGap: 0,
+  platformCm: 0,
+  midLegCm: 26,
   mobileUnit: false,
   machineOn: false,
   couchX: 0,
@@ -138,6 +145,16 @@ const initial = {
 };
 export const useRoom = create<LabState>((set, get) => ({
   ...initial,
+  setPlatform: (enabled, measuredMidLeg) => set((s) => {
+    const midLegCm = measuredMidLeg ?? s.midLegCm;
+    const platformCm = enabled && s.pose === "Standing" && s.setup.station === "wall"
+      ? stepHeight(midLegCm) : 0;
+    if (midLegCm === s.midLegCm && platformCm === s.platformCm) return s;
+    return {
+      platformCm, midLegCm,
+      ...(s.study ? { study: { ...s.study, a: { ...s.study.a, platformCm, midLegCm } } } : {}),
+    };
+  }),
   setMobileUnit: (active) => {
     const room = get();
     if (!room.machineOn || (active && room.study && room.setup.station !== "table")) return;
@@ -250,12 +267,25 @@ export const useRoom = create<LabState>((set, get) => ({
           setup = { ...s.other };
         }
       }
+      const erectLegStart = planned === "Erect" && s.study.e.region === "tibia/fibula"
+        && s.study.a.position !== "Erect";
+      const platformCm = erectLegStart ? stepHeight(s.midLegCm)
+        : (planned && planned !== "Erect") || setup.station !== "wall" ? 0 : s.platformCm;
+      if (erectLegStart) {
+        // Use a full portrait panel with the ray at 60 cm. Keep technique and side.
+        setup = adjust(setup, { along: -69, shift: -69, across: 0, tilt: 0, swing: 0,
+          roll: 0, size: 4, landscape: false, tabletop: false, oid: s.study.e.depth,
+          extended: true, gap: s.study.e.sid,
+          width: 3400 / s.study.e.sid, height: 4200 / s.study.e.sid });
+      }
       const a = {
         ...s.study.a,
         ...patch,
+        platformCm, midLegCm: s.midLegCm,
         ...(patch.position && requestedPose ? { setup } : {}),
       };
       return {
+        platformCm,
         study: { ...s.study, a },
         ...(patch.setup || (patch.position && requestedPose)
           ? {
@@ -296,6 +326,7 @@ export const useRoom = create<LabState>((set, get) => ({
       const setup = moved ? s.other : s.setup;
       return {
         pose,
+        platformCm: pose === "Standing" ? s.platformCm : 0,
         mobileUnit: s.mobileUnit && setup.station === "table",
         patient: true,
         freeOffset: {x:0,y:0},

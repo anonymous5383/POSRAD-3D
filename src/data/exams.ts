@@ -94,7 +94,13 @@ export function validBands(b: Bands) {
       b[k][0] <= b[k][1],
   )
 }
+export function erectLeg(e: Exam, a: Pick<Attempt, 'position' | 'setup'>) {
+  return e.region === 'tibia/fibula' && a.position === 'Erect' && a.setup.station === 'wall'
+}
+
 export type Attempt = {
+  platformCm?: number
+  midLegCm?: number
   patientType?: 'Boy' | 'Girl'
   position: string
   part: number

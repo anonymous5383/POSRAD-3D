@@ -91,3 +91,11 @@ export function placePatient(
   // The skinned mesh's default rest-pose sphere would reject clicks on raised arms.
   body.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 2.5)
 }
+
+// Height above the supporting surface, independent of the current platform lift.
+export function lowerLegCentre(rig: PatientRig, supportY: number, left: boolean) {
+  const knee = rig.joints.get(left ? 'kneeLeft' : 'kneeRight')!
+  const ankle = rig.joints.get(left ? 'ankleLeft' : 'ankleRight')!
+  const mid = (knee.matrixWorld.elements[13] + ankle.matrixWorld.elements[13]) / 2
+  return Math.round((mid - supportY) * 1000) / 10
+}

@@ -32,9 +32,9 @@
     "right": [1, 0, 0],
     "up": [0, 1, 0],
     "tubeAcross": [-40, 40],
-    "tubeAlong": [-50, 60],
+    "tubeAlong": [-69, 60],
     "gap": [118, 265],
-    "detectorAlong": [-50, 60],
+    "detectorAlong": [-69, 60],
     "startGap": 180,
     "startAperture": [17, 21],
     "gridFocus": 180

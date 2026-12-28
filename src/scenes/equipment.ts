@@ -712,3 +712,21 @@ export function stool(low: boolean) {
   m.cylinder([0, 0.351, 0], 0.219, 0.045, '#37627b')
   return m.finish()
 }
+
+export function standingStep(low: boolean) {
+  const m = new Model(low)
+  // Unit height, scaled to the posed patient's support level.
+  m.box([0, .91, 0], [.72, .13, .64], pearl, .025)
+  m.box([0, .98, 0], [.70, .04, .62], rubber, .008)
+  for (let i = -13; i <= 13; i++)
+    m.box([0, .999, i * .021], [.66, .002, .005], shadow)
+  for (const x of [-.30, .30]) {
+    for (const z of [-.25, .25]) {
+      m.box([x, .46, z], [.05, .84, .05], metal, .008)
+      m.box([x, .045, z], [.075, .09, .075], rubber, .009)
+    }
+    m.box([x, .35, 0], [.04, .085, .52], seam)
+  }
+  m.box([0, .89, .32], [.65, .046, .004], '#e9b749')
+  return m.finish()
+}

@@ -1,3 +1,4 @@
+import { erectLeg } from '../../data/exams'
 import { Matrix4, Vector3 } from 'three'
 import { unzlibSync } from 'fflate'
 import { rad, geometry, local, planePoint, type XY, type Geometry } from '../physics'
@@ -61,6 +62,9 @@ const rotateZ = (n: number) => new Matrix4().makeRotationZ(rad(n))
 export function transform(e: Exam, a: Attempt, group = 'main', side = 1) {
   // Local coordinates are cm along receptor right, up and normal. An anatomy
   // anchor stays in world space as the tray moves independently below it.
+  const standingLeg = erectLeg(e, a)
+  const lift = a.setup.station === 'wall' && a.position === 'Erect' ? a.platformCm ?? 0 : 0
+  const anchorY = standingLeg ? (a.midLegCm ?? 26) - 129 : 0
   let turn = a.rotation + (e.poseOps ? 0 : e.asset ? a.part : 0)
   if (e.region === 'chest') turn += 180
   if (e.id === 'knee-lat') turn -= 90
@@ -69,7 +73,7 @@ export function transform(e: Exam, a: Attempt, group = 'main', side = 1) {
   const matrix = new Matrix4()
     .makeTranslation(
       a.x - (e.depth * Math.tan(rad(e.swing ?? 0))) / Math.cos(rad(e.angle)),
-      a.y - a.setup.shift - e.depth * Math.tan(rad(e.angle)),
+      a.y + lift + anchorY - a.setup.shift - e.depth * Math.tan(rad(e.angle)),
       e.depth + a.lift,
     )
     .multiply(rotateY(turn))
@@ -105,7 +109,7 @@ export function transform(e: Exam, a: Attempt, group = 'main', side = 1) {
   // A wrong posture must change the projected geometry as well as lose the
   // posture rubric mark. These are visual teaching offsets, not patient-motion
   // measurements or clinical angles.
-  if (a.position !== 'Choose posture' && a.position !== e.posture) {
+  if (!standingLeg && a.position !== 'Choose posture' && a.position !== e.posture) {
     const wrong = a.position.toLowerCase()
     const expected = e.posture.toLowerCase()
     const angle =
@@ -131,6 +135,8 @@ export function transform(e: Exam, a: Attempt, group = 'main', side = 1) {
       ...(e.poseOps.all ?? []),
       ...(e.poseOps[group] ?? []),
     ]) {
+      // The tabletop cassette uses a diagonal fit. The standing shin is vertical.
+      if (standingLeg && axis === 'z') continue
       const delta = angle + gain * (a.part - e.part)
       matrix
         .multiply(new Matrix4().makeTranslation(px, py, pz))

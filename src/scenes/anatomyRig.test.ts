@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { PatientPoseController, type PatientJointId } from './patientPoseController'
 import { patientJointConfig } from '../data/patient-rig-config'
 import { testPatient } from './testPatient'
-import { breathExpansion, placePatient, supportPoints } from './patientSupport'
+import { breathExpansion, lowerLegCentre, placePatient, supportPoints } from './patientSupport'
 import { standingPoint, tabletop } from './placement'
 import type { PatientRig } from './patientRig'
 
@@ -20,6 +20,29 @@ describe.each(['Boy', 'Girl'] as const)('patient %s', (profile) => {
     p.resetAll()
     rig.display('Skeleton', 0.18)
     rig.root.updateMatrixWorld(true)
+  })
+  it('supports both the raised patient and the lower-leg centre at the wall', () => {
+    p.setPatientPosition('Erect')
+    const base = new T.Group(), patient = new T.Group()
+    base.add(patient)
+    patient.add(rig.root)
+    const points = supportPoints(rig)
+    const place = () => {
+      patient.position.set(...standingPoint)
+      placePatient(patient, rig, points, 'Erect', new T.Vector3(141, 60, -107), 0, new T.Group())
+    }
+    place()
+    const mid = lowerLegCentre(rig, 0, false)
+    expect(mid).toBeGreaterThan(20)
+    expect(mid).toBeLessThan(50)
+    base.position.y = (60 - mid) / 100
+    place()
+    expect(lowerLegCentre(rig, 0, false)).toBeCloseTo(60, 1)
+    let floor = Infinity
+    const q = new T.Vector3()
+    for (let i = 0; i < points.length; i += 3)
+      floor = Math.min(floor, q.fromArray(points, i).applyMatrix4(rig.body!.matrixWorld).y)
+    expect(floor).toBeCloseTo(base.position.y, 4)
   })
   function center(label: RegExp) {
     const mesh = rig.internal.find((m) => label.test(m.name))!

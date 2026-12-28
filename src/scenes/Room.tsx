@@ -1,3 +1,4 @@
+import { lowerLegCentre } from "./patientSupport";
 import type { CameraAction } from "../store/camera";
 import { Suspense, useLayoutEffect, useMemo, useRef, useEffect } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
@@ -38,12 +39,20 @@ function AmbientFrames({ low }: { low: boolean }) {
 function PatientPlacement({ low }: { low: boolean }) {
   const plane = useRoom((s) => s.data.plane);
   const attempt = useRoom((s) => s.study?.a ?? s.freeOffset);
+  const lift = useRoom(s => s.platformCm);
+  const erect = usePatientPose(s => s.pose.position === "Erect");
+  const step = useMemo(() => items.standingStep(low), [low]);
+  useEffect(() => () => disposeObject(step), [step]);
   const delta = plane.right
     .clone()
     .multiplyScalar((attempt?.x ?? 0) / 100)
     .addScaledVector(plane.up, (attempt?.y ?? 0) / 100);
+  const raised = erect && lift > 0;
+  if (raised) delta.y += lift / 100;
   return (
     <group position={delta}>
+      {raised && <primitive object={step} name="standing-platform"
+        position={[standingPoint[0], -delta.y, -.72]} scale={[1, Math.max(.01, delta.y), 1]} />}
       <PatientBody low={low} />
     </group>
   );
@@ -54,6 +63,7 @@ function PatientBody({ low }: { low: boolean }) {
   const study = useRoom((s) => s.study);
   const attempt = study?.a;
   const offset = useRoom((s) => s.study?.a ?? s.freeOffset);
+  const platformCm = useRoom(s => s.platformCm);
   const gap = useRoom((s) => s.study?.a.lift ?? s.freeGap);
   const posture = attempt?.position;
   const appearance = usePatientPose((s) => s.appearance);
@@ -67,7 +77,8 @@ function PatientBody({ low }: { low: boolean }) {
   // available when there is no active exam, but apply the exam value while
   // positioning so the visible surface and the radiographic anatomy move together.
   const obliquity = study?.e.parameter === "Obliquity" ? (attempt?.part ?? 0) : 0;
-  const patientRotation = patientRotationRadians(attempt, yaw, obliquity);
+  const patientRotation = patientRotationRadians(attempt, yaw,
+    posture === "Erect" && study?.e.id === "leg-lateral" ? -90 : obliquity);
   const reversed = useRoom((s) => s.reversed);
   const patientType = useRoom((s) => s.patientType);
   const position = usePatientPose((s) => s.pose.position);
@@ -163,8 +174,14 @@ function PatientBody({ low }: { low: boolean }) {
       stool,
       upright ? undefined : group.parent?.parent?.position,
     );
+    if (position === "Erect") {
+      const mid = lowerLegCentre(rig, group.parent?.matrixWorld.elements[13] ?? 0, attempt?.side === "L");
+      useRoom.getState().setPlatform(platformCm > 0, mid);
+    }
     invalidate();
   }, [
+    platformCm,
+    attempt?.side,
     position,
     revision,
     age,

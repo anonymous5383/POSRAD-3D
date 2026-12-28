@@ -1,3 +1,4 @@
+import { erectLeg } from '../data/exams'
 import { PositioningCard } from './PositioningCard'
 import { Coach } from './Learn'
 import { useLearn, learn, noHints, finish } from '../store/learn'
@@ -630,7 +631,7 @@ export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) 
     .slice(0, 3)
     .map(({ label, p }) => ({ label, ...project(sourceLocal(g), p) }))
   const centringWarning = !blind && error > (chart.bands?.offset?.[1] ?? e.tolerance.offset[1])
-  const postureWarning = !blind && a.position !== 'Choose posture' && a.position !== e.posture
+  const postureWarning = !blind && a.position !== 'Choose posture' && a.position !== e.posture && !erectLeg(e, a)
   const area = useRef<HTMLDivElement>(null)
   const move = (label: string) => {
     sectionTo(label)
@@ -727,10 +728,12 @@ export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) 
           <>
             <h3>
               <Move3D />
-              {blind ? 'Plan the position' : e.posture + ' · ' + e.ray}
+              {blind ? 'Plan the position' : (erectLeg(e, a) ? 'Erect' : e.posture) + ' · ' + e.ray}
             </h3>
             {e.specialist && <p className="review-caution">{e.precaution}</p>}
-            <p className="subtext">{!blind && e.position}</p>
+            <p className="subtext">{!blind && (erectLeg(e, a)
+              ? 'Stand on the platform. Centre midway between knee and ankle and check both joints. Use Pose to remove or restore the platform.'
+              : e.position)}</p>
             {!mode && <button className="action" onClick={()=>{setStation(0);update({...example(e,chart),checked:a.checked})}}>Demonstrate setup</button>}
             <Options
               label="Posture plan"

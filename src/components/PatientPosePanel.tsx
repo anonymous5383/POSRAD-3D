@@ -36,6 +36,8 @@ export function PatientPosePanel() {
   const { appearance, style } = usePatientPose()
   const profile = useRoom((s) => s.patientType)
   const exam = useRoom((s) => !!s.study)
+  const step = useRoom(s => s.platformCm)
+  const wall = useRoom(s => s.setup.station === 'wall')
   const age = exam ? 'Adult' : appearance.age
   const angle = useRoom((s) => s.study?.a.rotation ?? s.yaw)
   function rotate(rotation: number) {
@@ -135,6 +137,12 @@ export function PatientPosePanel() {
           </button>
         </div>
         <PatientVoice key={exam ? 'exam' : 'free'} />
+        {wall && pose.position === 'Erect' && (
+          <button className="action" aria-pressed={step > 0}
+            onClick={() => useRoom.getState().setPlatform(!step)}>
+            {step ? 'Remove standing platform (' + step.toFixed(1) + ' cm)' : 'Add standing platform'}
+          </button>
+        )}
         <div className="pose-fields">
           <label>
             Position

@@ -1,3 +1,5 @@
+import { exams } from '../data/exams'
+import { alignment, landmarks, project, sourceLocal, onField } from '../utils/imaging/model'
 import { beforeEach, describe, it, expect } from 'vitest'
 import { useRoom } from './room'
 
@@ -149,5 +151,41 @@ describe('mobile X-ray', () => {
     state().setMobileUnit(false)
     expect(state().mobileUnit).toBe(false)
     expect(state().data).toBe(geometry)
+  })
+})
+
+describe('standing step', () => {
+  beforeEach(() => state().start(null))
+  it('limits both wall heights to 60–189 cm and allows a manual step', () => {
+    state().station('wall')
+    for (const [input, expected] of [[-100,60],[100,189]]) {
+      state().change({ along: input, shift: input })
+      expect(state().data.source.y).toBe(expected)
+      expect(state().data.plane.origin.y).toBe(expected)
+      expect(state().data.centred).toBe(true)
+    }
+    state().setPlatform(true, 25)
+    expect(state().platformCm).toBe(35)
+    state().setPose('Seated')
+    expect(state().platformCm).toBe(0)
+  })
+  it.each(['leg-ap','leg-lateral'])('centres the erect %s and restores the table', id => {
+    const e = exams.find(x => x.id === id)!
+    state().start(e)
+    const table = state().setup
+    state().update({position:'Erect'})
+    expect(state().platformCm).toBeGreaterThan(0)
+    state().setPlatform(true, 27)
+    const { a } = state().study!
+    expect(state().data.source.y).toBe(60)
+    expect(state().data.sid).toBeCloseTo(e.sid)
+    expect(alignment(e,a).dy).toBeCloseTo(0)
+    const g = state().data
+    for (const {p} of landmarks(e,a)) expect(onField(g,a.setup,project(sourceLocal(g),p))).toBe(true)
+    state().setPlatform(false)
+    expect(alignment(e,state().study!.a).dy).toBeCloseTo(-33)
+    state().update({position:e.posture})
+    expect(state().setup).toEqual(table)
+    expect(state().platformCm).toBe(0)
   })
 })
