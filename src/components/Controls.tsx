@@ -185,6 +185,15 @@ export function Controls({ close }: { close: () => void }) {
               </div>
             )}
           </section>
+          <section>
+            <div className="section-head"><h2><Box /> Couch</h2></div>
+            {([['couchX', 'Left / right'], ['couchZ', 'Toward / away'], ['couchY', 'Raise / lower']] as const).map(([axis, label]) => (
+              <div className="rotation" key={axis}>
+                <div className="flex items-center justify-between"><label htmlFor={axis}>{label}</label><output>{Math.round(s[axis] * 100)} cm</output></div>
+                <input id={axis} type="range" min="-1.2" max="1.2" step="0.01" value={s[axis]} onChange={(e) => s.setCouch(axis.slice(-1).toLowerCase() as 'x' | 'y' | 'z', +e.target.value)} />
+              </div>
+            ))}
+          </section>
           <AnatomySettings />
           <section>
             <div className="section-head">

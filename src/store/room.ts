@@ -51,6 +51,10 @@ interface LabState extends Record<Layer, boolean> {
   freeGap: number;
   machineOn: boolean;
   toggleMachine: () => void;
+  couchX: number;
+  couchY: number;
+  couchZ: number;
+  setCouch: (axis: 'x' | 'y' | 'z', value: number) => void;
   setGap: (cm: number) => void;
   patientType: "Boy" | "Girl";
   skinOpacity: number;
@@ -95,6 +99,9 @@ const table = newSetup("table");
 const initial = {
   freeGap: 0,
   machineOn: false,
+  couchX: 0,
+  couchY: 0,
+  couchZ: 0,
   patientType: "Girl" as const,
   anatomyView: "Skeleton" as const,
   skinOpacity: 0.18,
@@ -126,6 +133,7 @@ const initial = {
 export const useRoom = create<LabState>((set, get) => ({
   ...initial,
   toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
+  setCouch: (axis, value) => set(() => ({ [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-1.2, Math.min(1.2, Number(value) || 0)) })),
   setGap: (cm) => {
     if (!Number.isFinite(cm)) return;
     const lift = Math.max(0, Math.min(10, Math.round(cm * 100) / 100));

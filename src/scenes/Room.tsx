@@ -371,6 +371,9 @@ function RoomModels({ low }: { low: boolean }) {
   const patient = useRoom((s) => s.patient);
   const grid = useRoom((s) => s.grid);
   const focus = useRoom((s) => s.focus);
+  const couchX = useRoom((s) => s.couchX);
+  const couchY = useRoom((s) => s.couchY);
+  const couchZ = useRoom((s) => s.couchZ);
   const parts = useMemo(
     () => ({
       floor: arch.floor(low),
@@ -412,7 +415,7 @@ function RoomModels({ low }: { low: boolean }) {
   return (
     <>
       {Object.entries(parts).map(([name, obj]) => (
-        <primitive key={name} name={name} object={obj} />
+        name === 'table' ? <group key={name} position={[couchX, couchY, couchZ]}><primitive name={name} object={obj} /></group> : <primitive key={name} name={name} object={obj} />
       ))}
       <EquipmentRig low={low} />
       {patient && (
