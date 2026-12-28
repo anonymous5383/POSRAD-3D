@@ -65,7 +65,6 @@ export function Controls({ close }: { close: () => void }) {
           </button>}
         </div>
         <div className="flex items-center gap-2">
-          <button className="machine-power on" onClick={s.toggleMachine} aria-label="Turn off X-ray machine" title="Turn off X-ray machine"><span>Machine ON · Turn off</span></button>
           {mode ? (
             <button className="reset" onClick={() => learn({ opened: true })}>
               {finished ? 'Finished' : mode}

@@ -59,7 +59,6 @@ function captureRoom(e: Exam, base?: ReturnType<typeof useRoom.getState>['study'
 }
 export function RoomExposure(){
   const machineOn = useRoom(s=>s.machineOn)
-  const toggleMachine = useRoom(s=>s.toggleMachine)
   const study = useRoom(s=>s.study)
   const setup = useRoom(s=>s.setup)
   const selectedExam = study?.e ?? examForCollimation(setup)
@@ -86,7 +85,7 @@ export function RoomExposure(){
       window.setTimeout(() => void audio.context.close(), 250)
     }
   }, [])
-  if (!machineOn) return <button className="room-expose exposure-control machine-toggle" onClick={toggleMachine} aria-label="Turn on X-ray machine"><span className="exposure-label">Power on</span></button>
+  if (!machineOn) return null
   if (!study) return <ExamMenu choose={() => undefined} />
   const close=()=>setShot(undefined)
   const sound = (frequency: number) => {

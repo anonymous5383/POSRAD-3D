@@ -102,7 +102,7 @@ export default function App() {
           </div>
           <nav className="flex items-center">
             <button className={'machine-power ' + (machineOn ? 'on' : 'off')} onClick={toggleMachine} aria-pressed={machineOn} aria-label={machineOn ? 'Turn off X-ray machine' : 'Turn on X-ray machine'} title={machineOn ? 'Turn off X-ray machine' : 'Turn on X-ray machine'}>
-              <Power size={17} /> <span>Machine {machineOn ? 'ON' : 'OFF'}</span>
+              <Power size={16} strokeWidth={2.4} />
             </button>
             <RoomExposure />
             <LearnButton
