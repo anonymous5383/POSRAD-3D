@@ -3,6 +3,7 @@ import { Scan } from 'lucide-react'
 import { exams, stations, example, getChart, originalChart, type Exam } from '../data/exams'
 import { useRoom } from '../store/room'
 import type { Setup } from '../utils/physics'
+import { alignment } from '../utils/imaging/model'
 import { Rendered } from './Review'
 import { Sheet } from './Exam'
 
@@ -28,8 +29,18 @@ function examForCollimation(setup: Setup) {
   let best = fallbackExam
   let bestScore = Number.POSITIVE_INFINITY
   for (const exam of exams) {
-    const canonical = example(exam, getChart(exam)).setup
-    let score = geometryDistance(setup, canonical)
+    const chart = getChart(exam)
+    const canonical = example(exam, chart)
+    // Score the live beam against the exam's actual landmarks/ROI. This uses
+    // the current receptor plane, source geometry and collimated field rather
+    // than guessing from exam IDs or a previous selection.
+    let score = geometryDistance(setup, canonical.setup)
+    try {
+      const hit = alignment(exam, { ...canonical, setup })
+      score += hit.error / 12 + (1 - hit.coverage) * 4
+    } catch {
+      score += 100
+    }
     if (score < bestScore) {
       best = exam
       bestScore = score
