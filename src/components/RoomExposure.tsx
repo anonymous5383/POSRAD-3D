@@ -11,8 +11,11 @@ import { Sheet } from './Exam'
 const fallbackExam: Exam = stations[0]
 function captureRoom(e: Exam) {
   const chart = originalChart(e)
-  const r = useRoom.getState()
-  const a = {...example(e,chart), setup:r.setup, patientType:r.patientType, rotation:0}
+  // Do not substitute the free-room detector setup or rotation here. The
+  // guided examination's complete Attempt is the canonical projection; using
+  // it verbatim prevents regional models (for example pelvis) from falling
+  // outside the field and producing a blank image.
+  const a = example(e, chart)
   return {a, e, chart}
 }
 export function RoomExposure(){
