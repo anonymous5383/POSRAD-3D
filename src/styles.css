@@ -92,10 +92,6 @@ svg.lucide {
   color: #e4edf4;
   font-variant-numeric: tabular-nums;
 }
-.anatomy-panel { position: absolute; z-index: 5; left: 1rem; bottom: 1rem; max-width: 32rem; padding: .75rem; display: grid; gap: .5rem; background: #101923e8; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 8px 24px #0006; }
-.anatomy-row { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: .8rem; }
-.anatomy-row strong { font-size: .9rem; }
-.anatomy-credit, .anatomy-selected { color: var(--muted); font-size: .72rem; }
 .patient-pose-panel .pose-fields label output,
 .patient-pose-panel .pose-motion output {
   float: right;

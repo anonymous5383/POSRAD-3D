@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as T from 'three'
 import { decode } from '../utils/imaging/model'
-import { createPatientRig } from '../scenes/patientRig'
-import { PatientPoseController } from '../scenes/patientPoseController'
+import { testPatient } from '../scenes/testPatient'
 import { disposeObject } from '../scenes/model'
+import { PatientPoseController } from '../scenes/patientPoseController'
 import {
   initial,
   aligned,
@@ -119,8 +119,8 @@ describe('CT geometry', () => {
   )
   it.each(['Girl', 'Boy'] as const)(
     'clears the bore with arms raised or lowered on %s',
-    (profile) => {
-      const rig = createPatientRig(),
+    async (profile) => {
+      const rig = await testPatient(profile),
         p = new PatientPoseController(rig)
       p.setPatientPosition('Supine')
       p.setBodySize(170, 'Average')
@@ -129,14 +129,14 @@ describe('CT geometry', () => {
         for (const joint of ['shoulderLeft', 'shoulderRight'] as const)
           p.setJointAngle(joint, 'flexion', arms)
         rig.root.updateMatrixWorld(true)
-        const box = new T.Box3().setFromObject(rig.root, true)
+        const box = new T.Box3().setFromObject(rig.body!, true)
         const maxX = Math.max(-box.min.x, box.max.x)
         const maxZ = Math.max(-box.min.z, box.max.z)
         expect(Math.hypot(maxX + 0.035, maxZ + 0.035)).toBeLessThan(0.425)
         expect(box.max.y - 0.85).toBeLessThan(1.31)
         expect(box.min.z).toBeGreaterThan(-0.16)
       }
-      disposeObject(rig.root)
+      rig.dispose()
     },
   )
   it('frames gantry and parked table in the overview on wide and narrow viewports', () => {

@@ -1,19 +1,12 @@
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = 'dist'
-const compatibilityDirectory = 'tools/legacy-assets'
-if (existsSync(compatibilityDirectory)) {
-  for (const file of readdirSync(compatibilityDirectory)) {
-    const target = join(root, 'assets', file)
-    if (!existsSync(target)) copyFileSync(join(compatibilityDirectory, file), target)
-  }
-}
 const files = ['index.html', 'mark.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
-for (const directory of ['assets', 'examples']) {
+for (const directory of ['assets', 'examples', 'models']) {
   for (const file of readdirSync(join(root, directory)).sort()) {
-    if (/\.(js|css|bin|woff2?|glb|webp)$/.test(file)) files.push(join(directory, file))
+    if (/\.(js|css|bin|woff2?|glb|webp|csv|txt)$/.test(file)) files.push(join(directory, file))
   }
 }
 const hash = createHash('sha256')

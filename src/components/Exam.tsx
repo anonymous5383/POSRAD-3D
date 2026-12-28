@@ -768,7 +768,7 @@ export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) 
               units="%"
               value={opacity * 100}
               range={[0, 100]}
-              change={(v) => display({ opacity: v / 100 })}
+              change={(v) => state.setSkinOpacity(v / 100)}
             />
             {!blind && (
               <>

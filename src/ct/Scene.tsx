@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei'
 import type { OrbitControls as Controller } from 'three-stdlib'
 import * as T from 'three'
 import { disposeObject, half, painted } from '../scenes/model'
+import {usePatientModel} from '../scenes/usePatientModel'
 import { createPatientRig } from '../scenes/patientRig'
 import { PatientPoseController } from '../scenes/patientPoseController'
 import { usePrefs } from '../store/room'
@@ -120,18 +121,17 @@ function crosshair(root: T.Object3D, enabled: { value: number }, shared: boolean
     }
   })
 }
-function build(low: boolean) {
+function build(low: boolean,source:ReturnType<typeof usePatientModel>) {
   const room = suite(low)
   const shell = gantry(low),
     base = pedestal(low),
     tower = lift(low),
     bed = tabletop(low),
     pads = supports(low)
-  const rig = createPatientRig(),
+  const rig = createPatientRig(source),
     patient = new PatientPoseController(rig)
   patient.setPatientPosition('Supine')
   patient.setBodySize(170, 'Average')
-  rig.dress('Gown', 2, '#287f86', false)
   const laser = { value: 1 }
   crosshair(rig.root, laser, false)
   crosshair(bed, laser, true)
@@ -148,8 +148,8 @@ function build(low: boolean) {
     laser,
     lcd,
     dispose() {
-      for (const item of [room.group, shell, base, tower, bed, pads, rig.root]) disposeObject(item)
-      rig.body.skeleton.dispose()
+      for (const item of [room.group, shell, base, tower, bed, pads]) disposeObject(item)
+      rig.dispose()
       lcd.dispose()
     },
   }
@@ -180,7 +180,8 @@ function Equipment({
   request,
 }: SceneProps) {
   const low = usePrefs((s) => s.low)
-  const model = useMemo(() => build(low), [low])
+  const source=usePatientModel(profile)
+  const model = useMemo(() => build(low,source), [low,source])
   const { room, base, shell, tower, bed, pads, patient, lcd } = model
   const { feet, height, x, arms } = setup
   const { invalidate } = useThree()

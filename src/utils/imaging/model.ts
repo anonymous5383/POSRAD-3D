@@ -7,7 +7,7 @@ export interface Part {
   kind: string
   group: string
   vertices: Float32Array
-  indices: Uint16Array
+  indices: Uint16Array | Uint32Array
 }
 export interface AnatomyOverride { visible?: boolean; visibleXRay?: boolean; density?: number }
 export function decode(raw: Uint8Array) {

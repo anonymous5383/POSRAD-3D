@@ -11,6 +11,7 @@ export type PatientPosition =
   | 'Lateral decubitus left'
   | 'Lateral decubitus right'
   | 'Seated'
+  | 'Kneeling'
 export type PatientBuild = 'Slim' | 'Average' | 'Large' | 'Muscular'
 export type PatientProfile = 'Boy' | 'Girl'
 export type MotionConfig = {
@@ -67,7 +68,7 @@ const spineMotions = (
     'z',
     side,
   ),
-  rotation: directionalMotion('Rotation (− left / + right)', 'y', rotate),
+  rotation: directionalMotion('Rotation (− right / + left)', 'y', rotate),
 })
 const limbArmMotions = () => ({
   flexion: pairedMotion('Flexion', 'x', -1, 180),
@@ -82,16 +83,16 @@ const limbHipMotions = () => ({
   extension: pairedMotion('Extension', 'x', 1, 30),
   abduction: pairedMotion('Abduction', 'z', 1, 45, true),
   adduction: pairedMotion('Adduction', 'z', -1, 30, true),
-  internalRotation: pairedMotion('Internal rotation', 'y', 1, 45, true),
-  externalRotation: pairedMotion('External rotation', 'y', -1, 45, true),
+  internalRotation: pairedMotion('Internal rotation', 'y', -1, 45, true),
+  externalRotation: pairedMotion('External rotation', 'y', 1, 45, true),
 })
 const elbowMotions = {
   flexion: pairedMotion('Flexion', 'x', -1, 150),
-  extension: pairedMotion('Extension', 'x', 1, 0),
+  extension: pairedMotion('Extension', 'x', 1, 10),
 }
 const forearmMotions = {
-  pronation: pairedMotion('Pronation', 'y', 1, 80),
-  supination: pairedMotion('Supination', 'y', -1, 80),
+  pronation: pairedMotion('Pronation', 'y', 1, 80, true),
+  supination: pairedMotion('Supination', 'y', -1, 80, true),
 }
 const wristMotions = () => ({
   flexion: pairedMotion('Flexion', 'x', -1, 80),
@@ -101,13 +102,23 @@ const wristMotions = () => ({
 })
 const kneeMotions = {
   flexion: pairedMotion('Flexion', 'x', 1, 135),
-  extension: pairedMotion('Extension', 'x', -1, 0),
+  extension: pairedMotion('Extension', 'x', -1, 5),
 }
 const ankleMotions = {
   dorsiflexion: pairedMotion('Dorsiflexion', 'x', -1, 20),
   plantarflexion: pairedMotion('Plantarflexion', 'x', 1, 50),
-  inversion: pairedMotion('Inversion', 'z', 1, 35),
-  eversion: pairedMotion('Eversion', 'z', -1, 15),
+  inversion: pairedMotion('Inversion', 'z', 1, 35, true),
+  eversion: pairedMotion('Eversion', 'z', -1, 15, true),
+}
+const toeMotions = {
+  flexion: pairedMotion('Toe flexion', 'x', 1, 40),
+  extension: pairedMotion('Toe extension', 'x', -1, 60),
+  ...Object.fromEntries(
+    ['Great', 'Second', 'Third', 'Fourth', 'Little'].map((name, i) => [
+      'toe' + (i + 1),
+      directionalMotion(name + ' toe bend', 'x', 40),
+    ]),
+  ),
 }
 const fingerMotions = {
   thumb: pairedMotion('Thumb flexion', 'x', 1, 60),
@@ -126,7 +137,11 @@ export const patientJointConfig = {
     region: 'Trunk',
     parent: null,
     position: [0, 0.983, 0],
-    motions: {},
+    motions: {
+      tilt: directionalMotion('Pelvic tilt', 'x', 25),
+      rotation: directionalMotion('Pelvic rotation', 'y', 45),
+      lateralFlexion: directionalMotion('Lateral tilt', 'z', 25),
+    },
   },
   lumbar: {
     label: 'Lumbar spine',
@@ -154,7 +169,14 @@ export const patientJointConfig = {
     region: 'Head and neck',
     parent: 'cervical',
     position: [0, 0.1, 0],
-    motions: {},
+    motions: spineMotions(20, 25, 15, 30),
+  },
+  jaw: {
+    label: 'Jaw',
+    region: 'Head and neck',
+    parent: 'head',
+    position: [0, -0.02, 0.04],
+    motions: { open: pairedMotion('Open jaw', 'x', 1, 35) },
   },
   clavicleLeft: {
     label: 'Left clavicle',
@@ -310,7 +332,7 @@ export const patientJointConfig = {
     parent: 'ankleLeft',
     position: [0, -0.04, 0],
     side: 'left',
-    motions: {},
+    motions: toeMotions,
   },
   hipRight: {
     label: 'Right hip',
@@ -342,7 +364,7 @@ export const patientJointConfig = {
     parent: 'ankleRight',
     position: [0, -0.04, 0],
     side: 'right',
-    motions: {},
+    motions: toeMotions,
   },
 } satisfies Record<string, JointConfig>
 
@@ -353,6 +375,7 @@ export const patientPositions: PatientPosition[] = [
   'Lateral decubitus left',
   'Lateral decubitus right',
   'Seated',
+  'Kneeling',
 ]
 
 export const patientPosePresets = {
@@ -427,11 +450,13 @@ export const asPatientPosition = (position: string): PatientPosition => {
   if (
     position === 'Erect' ||
     position === 'Seated' ||
+    position === 'Kneeling' ||
     position === 'Supine' ||
     position === 'Prone'
   )
     return position
   if (position === 'Lateral decubitus left') return position
-  if (position === 'Side-lying' || position === 'Lateral decubitus right') return 'Lateral decubitus right'
+  if (position === 'Side-lying' || position === 'Lateral decubitus right')
+    return 'Lateral decubitus right'
   return 'Erect'
 }

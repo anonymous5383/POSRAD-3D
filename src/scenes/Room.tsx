@@ -1,5 +1,5 @@
 import type { CameraAction } from "../store/camera";
-import { useLayoutEffect, useMemo, useRef, useEffect } from "react";
+import { Suspense, useLayoutEffect, useMemo, useRef, useEffect } from "react";
 import {
   Canvas,
   useFrame,
@@ -20,7 +20,6 @@ import * as items from "./equipment";
 import * as arch from "./architecture";
 import { disposeObject, half } from "./model";
 import {
-  minimumPatientDistance,
   standingPoint,
   tabletop,
   supineOrigin,
@@ -30,18 +29,9 @@ import { patientPose, patientRotationRadians } from "./patientPose";
 import { RoomFallback } from "../components/RoomFallback";
 import { usePatientPose, patientPoseController } from "../store/patientPose";
 import { asPatientPosition } from "../data/patient-rig-config";
-import { SkullBones } from "./SkullBones";
-import { CervicalBones } from "./CervicalBones";
-import { ThoracicBones } from "./ThoracicBones";
-import { ThoraxBones } from "./ThoraxBones";
-import { LumbarBones } from "./LumbarBones";
-import { PelvisBones } from "./PelvisBones";
-import { SacrumBones } from "./SacrumBones";
-import { WholeBodyAnatomy } from "./WholeBodyAnatomy";
-
-// Reversible skeleton removal: keep all bone components and assets in source,
-// but hide them from the patient until a replacement anatomy set is ready.
-const SHOW_BONE_OVERLAYS = true;
+import { createPatientRig } from "./patientRig";
+import { usePatientModel } from "./usePatientModel";
+import { breathExpansion, placePatient, supportPoints } from "./patientSupport";
 
 function PatientPlacement({ low }: { low: boolean }) {
   const plane = useRoom((s) => s.data.plane);
@@ -65,12 +55,9 @@ function PatientBody({ low }: { low: boolean }) {
   const posture = attempt?.position;
   const appearance = usePatientPose((s) => s.appearance);
   const age = study ? "Adult" : appearance.age;
-  const surfaceOpacity = useRoom((s) =>
-    Math.min(
-      s.study?.opacity ?? 1,
-      age === "Adult" && appearance.inside ? 0.2 : 1,
-    ),
-  );
+  const layer = useRoom((s) => s.anatomyView);
+  const overrides = useRoom((s) => s.anatomyOverrides);
+  const surfaceOpacity = useRoom((s) => s.study?.opacity ?? s.skinOpacity);
   const { pose } = patientPose(posture, roomPose);
   const yaw = useRoom((s) => s.yaw);
   // The exam's rotation belongs to the patient. Keep the free-room rotation
@@ -90,30 +77,33 @@ function PatientBody({ low }: { low: boolean }) {
     x: number;
     y: number;
   } | null>(null);
-  const transition = useRef(0);
-  const transitionPosition = useRef(position);
   const transitionGroup = useRef<T.Group>(null!);
-  useEffect(() => {
-    if (transitionPosition.current !== position) {
-      transitionPosition.current = position;
-      transition.current = 1;
-    }
-  }, [position]);
-  useFrame((_, delta) => {
-    if (!transitionGroup.current) return;
-    transition.current = Math.max(0, transition.current - delta * 1.8);
-    const eased = 1 - transition.current;
-    const settle = 0.965 + 0.035 * (eased * eased * (3 - 2 * eased));
-    transitionGroup.current.scale.setScalar(settle);
-  });
+  const source = usePatientModel(patientType);
+  const rig = useMemo(() => createPatientRig(source), [source]);
+  const model = rig.root;
+  const stool = useMemo(() => items.stool(low), [low]);
+  useEffect(() => () => rig.dispose(), [rig]);
+  useLayoutEffect(() => {
+    patientPoseController.bindRig(rig);
+    patientPoseController.selectJoint(usePatientPose.getState().selectedJoint);
+    usePatientPose.setState((s) => ({
+      pose: patientPoseController.getPose(),
+      selectedPart: "",
+      revision: s.revision + 1,
+    }));
+  }, [rig]);
   useLayoutEffect(() => {
     if (!study) {
       const rig = usePatientPose.getState();
       const current = rig.pose.position;
       if (roomPose === "Supine") {
-        if (current === "Erect" || current === "Seated")
+        if (
+          current === "Erect" ||
+          current === "Seated" ||
+          current === "Kneeling"
+        )
           rig.syncPatientPosition("Supine");
-      } else
+      } else if (roomPose !== "Standing" || current !== "Kneeling")
         rig.syncPatientPosition(roomPose === "Standing" ? "Erect" : "Seated");
       return;
     }
@@ -132,129 +122,74 @@ function PatientBody({ low }: { low: boolean }) {
         : asPatientPosition(posture);
     usePatientPose.getState().syncPatientPosition(mapped);
   }, [posture, study?.e, roomPose]);
-  useEffect(() => {
-    const poseStore = usePatientPose.getState();
-    patientPoseController.rig.dress(
+  const factor = age === "Child" ? 0.74 : age === "Older adult" ? 0.97 : 1;
+  const detector = useRoom((s) => s.data.plane);
+  const shoulderForward =
+    study?.e.parameter === "Shoulders forward" ? (attempt?.part ?? 0) : 0;
+  useLayoutEffect(() => {
+    usePatientPose.getState().setShoulderForward(shoulderForward);
+  }, [shoulderForward]);
+  useLayoutEffect(() => {
+    rig.dress?.(
       age === "Adult" ? appearance.outfit : "Gown",
       appearance.tone,
       appearance.color,
-      age === "Adult" && appearance.inside,
     );
-    poseStore.setProfile(patientType);
-    poseStore.setSurfaceOpacity(surfaceOpacity);
-    poseStore.setShoulderForward(
-      study?.e.parameter === "Shoulders forward" ? (attempt?.part ?? 0) : 0,
-    );
+    rig.display(layer, surfaceOpacity, overrides);
     invalidate();
-  }, [
-    age,
-    appearance,
-    patientType,
-    surfaceOpacity,
-    study?.e.parameter,
-    attempt?.part,
-    invalidate,
-  ]);
-  useEffect(() => {
-    invalidate();
-  }, [revision, invalidate]);
-  const model = patientPoseController.rig.root;
-  const factor = age === "Child" ? 0.74 : age === "Older adult" ? 0.97 : 1;
-  const detector = useRoom((s) => s.data.plane);
-  // Reuse patient-local contact points when only the camera, detector or yaw changes.
-  const contactCache = useMemo(
-    () => new WeakMap<T.SkinnedMesh, Float32Array>(),
-    [revision, age, appearance],
-  );
+  }, [rig, appearance, age, layer, surfaceOpacity, overrides, invalidate]);
+  const instruction = study ? attempt?.breath : appearance.breath;
   useFrame(({ clock }) => {
-    const breathing =
-      !study ||
-      !attempt?.breath ||
-      attempt.breath === "Normal breathing" ||
-      attempt.breath === "Gentle shallow breathing";
-    const thoracic = patientPoseController.rig.joints.get("thoracic");
-    if (!thoracic) return;
-    const amplitude =
-      attempt?.breath === "Gentle shallow breathing" ? 0.012 : 0.022;
-    const phase = breathing
-      ? Math.sin(clock.getElapsedTime() * 2.2) * amplitude
-      : 0;
-    thoracic.scale.x = 1 + phase;
-    thoracic.scale.z = 1 + phase * 0.7;
-    invalidate();
+    rig.breathe(breathExpansion(instruction, clock.elapsedTime));
+    if (breathExpansion(instruction, 0) !== breathExpansion(instruction, 0.5))
+      invalidate();
   });
+  const contactCache = useRef<Float32Array | null>(null);
+  useLayoutEffect(() => {
+    rig.joints.get("head")!.scale.setScalar(age === "Child" ? 1.08 : 1);
+    rig.joints.get("thoracic")!.scale.y = age === "Older adult" ? 0.97 : 1;
+    rig.breathe(breathExpansion(instruction, 0));
+    contactCache.current = supportPoints(rig);
+  }, [rig, revision, age, instruction, position]);
   useLayoutEffect(() => {
     const group = transitionGroup.current;
-    if (!group) return;
-    const lying = position !== "Erect" && position !== "Seated";
-    group.scale.setScalar(factor);
-    const joints = patientPoseController.rig.joints;
-    joints.get("head")!.scale.setScalar(age === "Child" ? 1.12 : 1);
-    joints.get("thoracic")!.scale.y = age === "Older adult" ? 0.94 : 1;
-    if (lying) group.position.y = 0;
-    else group.position.z = standingPoint[2];
-    group.updateWorldMatrix(true, true);
-    let nearest = Infinity;
-    const point = new T.Vector3();
-    const plane = useRoom.getState().data.plane;
-    for (const mesh of model.children) {
-      if (!(mesh instanceof T.SkinnedMesh) || !mesh.visible) continue;
-      mesh.updateMatrixWorld(true);
-      const vertices = mesh.geometry.index?.array;
-      if (!vertices) continue;
-      // Garments share body vertices, but only their indexed faces are visible.
-      let indices = mesh.userData.contactIndices as number[] | undefined;
-      if (!indices)
-        indices = mesh.userData.contactIndices = Array.from(
-          new Set<number>(vertices),
-        );
-      let points = contactCache.get(mesh);
-      if (!points) {
-        points = new Float32Array(indices.length * 3);
-        for (let j = 0; j < indices.length; j++)
-          mesh.getVertexPosition(indices[j], point).toArray(points, 3 * j);
-        contactCache.set(mesh, points);
-      }
-      for (let i = 0; i < points.length; i += 3) {
-        point.fromArray(points, i).applyMatrix4(mesh.matrixWorld);
-        if (lying) {
-          if (
-            Math.abs(point.x - tabletop[0]) <= 1.16 &&
-            Math.abs(point.z - tabletop[2]) <= 0.409
-          )
-            nearest = Math.min(nearest, point.y);
-        } else if (
-          Math.abs(point.y - plane.origin.y / 100) < 0.354 &&
-          Math.abs(point.x - plane.origin.x / 100) < 0.334
-        ) {
-          nearest = Math.min(nearest, point.z);
-        }
-      }
-    }
-    if (Number.isFinite(nearest)) {
-      const distance =
-        minimumPatientDistance(lying ? "table" : "wall", plane.origin.y) + gap;
-      if (lying) group.position.y = (plane.origin.y + distance) / 100 - nearest;
-      else group.position.z += (plane.origin.z + distance) / 100 - nearest;
-    }
+    if (!group || !contactCache.current) return;
+    const upright =
+      position === "Erect" || position === "Seated" || position === "Kneeling";
+    group.position.set(...(upright ? standingPoint : tabletop));
+    placePatient(
+      group,
+      rig,
+      contactCache.current,
+      position,
+      detector.origin,
+      gap,
+      stool,
+    );
     invalidate();
   }, [
     position,
     revision,
-    appearance,
+    age,
+    rig,
+    instruction,
     patientRotation,
-    model,
     invalidate,
     attempt?.x,
     attempt?.y,
     reversed,
     detector,
-    factor,
-    contactCache,
     gap,
+    stool,
   ]);
+  useEffect(
+    () =>
+      usePatientPose.subscribe((s, old) => {
+        if (s.selectedJoint !== old.selectedJoint) invalidate();
+      }),
+    [invalidate],
+  );
   useLightField(model);
-  const stool = useMemo(() => items.stool(low), [low]);
   useEffect(() => () => disposeObject(stool), [stool]);
   const contact = useMemo(arch.contact, []);
   useEffect(() => () => contact.dispose(), [contact]);
@@ -276,7 +211,15 @@ function PatientBody({ low }: { low: boolean }) {
     </mesh>
   );
   const onPatientPointer = (event: ThreeEvent<PointerEvent>) => {
-    let node: T.Object3D | null = event.object;
+    const hit =
+      surfaceOpacity < 1
+        ? event.intersections.find(
+            (hit) => hit.object.visible && hit.object.userData.internal,
+          )
+        : undefined;
+    let node: T.Object3D | null = hit?.object ?? event.object;
+    if (!node.visible) return;
+    const name = node.name;
     if (node instanceof T.SkinnedMesh && event.face) {
       const index = node.geometry.getAttribute("skinIndex").getX(event.face.a);
       node = node.skeleton.bones[index];
@@ -285,6 +228,8 @@ function PatientBody({ low }: { low: boolean }) {
     if (node?.userData.poseJointId) {
       event.stopPropagation();
       selectJoint(node.userData.poseJointId);
+      usePatientPose.setState({ selectedPart: name });
+      invalidate();
       if (useRoom.getState().study) {
         event.nativeEvent.stopImmediatePropagation();
         (
@@ -348,7 +293,6 @@ function PatientBody({ low }: { low: boolean }) {
     ).releasePointerCapture(event.pointerId);
     patientDrag.current = null;
   };
-  // Keep the feet at the same end. Prone is a roll about the long axis.
   const roll =
     position === "Prone"
       ? Math.PI
@@ -357,51 +301,46 @@ function PatientBody({ low }: { low: boolean }) {
         : position === "Lateral decubitus right"
           ? -half
           : 0;
-  if (
-    position === "Supine" ||
-    position === "Prone" ||
-    position.startsWith("Lateral")
-  )
+  const patient = (
+    <group scale={factor}>
+      <primitive
+        object={model}
+        onPointerDown={onPatientPointer}
+        onPointerMove={study ? onPatientMove : undefined}
+        onPointerUp={study ? endPatientMove : undefined}
+        onPointerCancel={study ? endPatientMove : undefined}
+      />
+    </group>
+  );
+  if (position !== "Erect" && position !== "Seated" && position !== "Kneeling")
     return (
-      <group ref={transitionGroup} position={tabletop}>
-        {gap > 0 && (
-          <mesh position={[0, gap / 200, 0]}>
-            <boxGeometry args={[2.08, gap / 100, 0.63]} />
-            <meshStandardMaterial color="#80a6b4" roughness={0.85} />
-          </mesh>
-        )}
-        <group position-y={gap / 100}>{shadow(0, 0, 2.32, 0.64, 0.89)}</group>
-        <group rotation-y={reversed ? half : -half}>
+      <>
+        <group position={tabletop}>
+          {gap > 0 && (
+            <mesh position={[0, gap / 200, 0]}>
+              <boxGeometry args={[2.08, gap / 100, 0.63]} />
+              <meshStandardMaterial color="#80a6b4" roughness={0.85} />
+            </mesh>
+          )}
+          <group position-y={gap / 100}>{shadow(0, 0, 2.32, 0.64, 0.89)}</group>
+        </group>
+        <group
+          ref={transitionGroup}
+          position={tabletop}
+          rotation-y={reversed ? half : -half}
+        >
           <group
             position={[
               supineOrigin[0],
-              (position === "Prone" ? 0.132 : supineOrigin[1] + 0.037) *
-                model.scale.z,
-              supineOrigin[2] * model.scale.y * factor,
+              supineOrigin[1],
+              0.85 * (usePatientPose.getState().pose.heightCm / 170) * factor,
             ]}
             rotation-x={-half}
           >
-            <group rotation-y={roll + patientRotation}>
-              <primitive
-                object={model}
-                onPointerDown={onPatientPointer}
-                onPointerMove={onPatientMove}
-                onPointerUp={endPatientMove}
-                onPointerCancel={endPatientMove}
-              />
-              {SHOW_BONE_OVERLAYS && <>
-                <SkullBones />
-                <CervicalBones />
-                <ThoracicBones />
-                <ThoraxBones />
-                <LumbarBones />
-                <PelvisBones />
-                <SacrumBones />
-              </>}
-            </group>
+            <group rotation-y={roll + patientRotation}>{patient}</group>
           </group>
         </group>
-      </group>
+      </>
     );
   return (
     <group
@@ -409,37 +348,20 @@ function PatientBody({ low }: { low: boolean }) {
       position={standingPoint}
       rotation-y={patientRotation}
     >
-      <group>
-        {position === "Seated" && <primitive object={stool} />}
-        {shadow(0, 0, 1.04, 0.77, 0.49)}
-        {[-1, 1].map((s) => (
-          <group key={s}>
-            {shadow(
-              s * 0.109,
-              pose === "Seated" ? 0.465 : 0.053,
-              0.271,
-              0.425,
-              0.95,
-            )}
-          </group>
-        ))}
-        <primitive
-          object={model}
-          onPointerDown={onPatientPointer}
-          onPointerMove={onPatientMove}
-          onPointerUp={endPatientMove}
-          onPointerCancel={endPatientMove}
-        />
-        {SHOW_BONE_OVERLAYS && <>
-          <SkullBones />
-          <CervicalBones />
-          <ThoracicBones />
-          <ThoraxBones />
-          <LumbarBones />
-          <PelvisBones />
-          <SacrumBones />
-        </>}
-      </group>
+      {position === "Seated" && <primitive object={stool} />}
+      {shadow(0, 0, 1.04, 0.77, 0.49)}
+      {[-1, 1].map((s) => (
+        <group key={s}>
+          {shadow(
+            s * 0.109,
+            pose === "Seated" ? 0.465 : 0.053,
+            0.271,
+            0.425,
+            0.95,
+          )}
+        </group>
+      ))}
+      {patient}
     </group>
   );
 }
@@ -494,9 +416,9 @@ function RoomModels({ low }: { low: boolean }) {
       ))}
       <EquipmentRig low={low} />
       {patient && (
-        <>
+        <Suspense fallback={null}>
           <PatientPlacement low={low} />
-        </>
+        </Suspense>
       )}
       {grid && (
         <gridHelper
@@ -861,9 +783,6 @@ export default function Room({ ready }: { ready: () => void }) {
       />
       <Rig />
       <RoomModels low={low} />
-      <group position={standingPoint}>
-        <WholeBodyAnatomy />
-      </group>
       <Annotations />
     </Canvas>
   );

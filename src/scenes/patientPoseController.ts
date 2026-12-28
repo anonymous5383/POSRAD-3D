@@ -67,13 +67,13 @@ const validPatientPosition = (value: unknown): value is PatientPosition =>
   value === 'Prone' ||
   value === 'Lateral decubitus left' ||
   value === 'Lateral decubitus right' ||
-  value === 'Seated'
+  value === 'Seated' ||
+  value === 'Kneeling'
 
 /** Pose logic is separate from the visible mesh; each joint binds to its own parented group. */
 export class PatientPoseController {
-  readonly rig: PatientRig
+  rig: PatientRig
   private pose: PatientPoseData
-  private surfaceOpacity = 1
 
   constructor(rig: PatientRig) {
     this.rig = rig
@@ -82,12 +82,19 @@ export class PatientPoseController {
       position: 'Erect',
       heightCm: 165,
       build: 'Average',
-      profile: 'Girl',
+      profile: rig.profile ?? 'Girl',
       shoulderForward: 0,
       limitsEnabled: true,
       mirrorEdits: false,
       joints: freshJointValues(),
     }
+    this.applyAll()
+  }
+
+  bindRig(rig: PatientRig) {
+    this.rig = rig
+    this.pose.profile = rig.profile ?? this.pose.profile
+    this.setShoulderForward(this.pose.shoulderForward)
     this.applyAll()
   }
 
@@ -161,48 +168,37 @@ export class PatientPoseController {
   }
 
   setPatientPosition(position: PatientPosition) {
-    // Point neutral feet along the couch so toes clear its surface.
-    for (const id of ['ankleLeft', 'ankleRight'] as const) {
-      const ankle = this.pose.joints[id]
+    const previous = this.pose.position
+    // Set the supporting joints together so a leftover asymmetric leg pose
+    // cannot keep the patient off the stool. Preserve upper-body edits.
+    for (const side of ['Left', 'Right']) {
+      const hip = this.pose.joints[('hip' + side) as PatientJointId]
+      const knee = this.pose.joints[('knee' + side) as PatientJointId]
+      const ankle = this.pose.joints[('ankle' + side) as PatientJointId]
+      if (previous === 'Seated' || previous === 'Kneeling') {
+        if (previous === 'Seated' && hip.flexion === 90) hip.flexion = 0
+        if (knee.flexion === (previous === 'Seated' ? 90 : 102))
+          knee.flexion = 0
+      }
       if (
-        position === 'Prone' &&
-        this.pose.position !== 'Prone' &&
+        (previous === 'Prone' || previous === 'Kneeling') &&
+        ankle.plantarflexion === 45
+      )
+        ankle.plantarflexion = 0
+      if (position === 'Seated' || position === 'Kneeling') {
+        for (const joint of [hip, knee, ankle])
+          for (const key of Object.keys(joint)) joint[key] = 0
+        hip.flexion = position === 'Seated' ? 90 : 0
+        knee.flexion = position === 'Seated' ? 90 : 102
+      }
+      if (
+        (position === 'Prone' || position === 'Kneeling') &&
         !ankle.plantarflexion &&
         !ankle.dorsiflexion
       )
         ankle.plantarflexion = 45
-      else if (
-        position !== 'Prone' &&
-        this.pose.position === 'Prone' &&
-        ankle.plantarflexion === 45
-      )
-        ankle.plantarflexion = 0
     }
-    const wasSeated = this.pose.position === 'Seated'
     this.pose.position = position
-    const seated = position === 'Seated'
-    this.rig.joints.get('pelvis')!.position.y = seated
-      ? 0.46
-      : patientJointConfig.pelvis.position[1]
-    if (seated) {
-      for (const [hip, knee] of [
-        ['hipLeft', 'kneeLeft'],
-        ['hipRight', 'kneeRight'],
-      ] as const) {
-        if (!this.pose.joints[hip].flexion) this.pose.joints[hip].flexion = 90
-        if (!this.pose.joints[knee].flexion) this.pose.joints[knee].flexion = 90
-      }
-    } else if (wasSeated) {
-      for (const [hip, knee] of [
-        ['hipLeft', 'kneeLeft'],
-        ['hipRight', 'kneeRight'],
-      ] as const) {
-        if (this.pose.joints[hip].flexion === 90)
-          this.pose.joints[hip].flexion = 0
-        if (this.pose.joints[knee].flexion === 90)
-          this.pose.joints[knee].flexion = 0
-      }
-    }
     this.applyAll()
     return this.getPose()
   }
@@ -224,22 +220,10 @@ export class PatientPoseController {
     this.pose.shoulderForward = T.MathUtils.clamp(value, 0, 100)
     for (const id of ['shoulderLeft', 'shoulderRight'] as PatientJointId[]) {
       const joint = this.rig.joints.get(id)!
-      const base = patientJointConfig[id].position
-      joint.position.z = base[2] + this.pose.shoulderForward * 0.0003
+      joint.position.z =
+        joint.userData.rest.z + this.pose.shoulderForward * 0.0003
     }
     return this.getPose()
-  }
-
-  setSurfaceOpacity(opacity: number) {
-    this.surfaceOpacity = T.MathUtils.clamp(opacity, 0, 1)
-    this.rig.root.traverse((object) => {
-      if (!(object instanceof T.Mesh) || !object.userData.poseSurface) return
-      const material = object.material as T.MeshStandardMaterial
-      material.transparent = this.surfaceOpacity < 1
-      material.opacity = this.surfaceOpacity
-      material.depthWrite = this.surfaceOpacity === 1
-      material.needsUpdate = true
-    })
   }
 
   selectJoint(joint: PatientJointId | null) {
@@ -271,8 +255,6 @@ export class PatientPoseController {
       mirrorEdits: false,
       joints: freshJointValues(),
     }
-    this.rig.joints.get('pelvis')!.position.y =
-      patientJointConfig.pelvis.position[1]
     this.setProfile(profile)
     this.setShoulderForward(0)
     this.selectJoint(null)
@@ -282,8 +264,13 @@ export class PatientPoseController {
 
   // Two-link reach in the shoulder plane, with a small forward offset for the hand.
   reachHip(side: 'Left' | 'Right', drop = 0.39) {
-    const upper = 0.285,
-      lower = 0.305,
+    const upper = this.rig.joints
+        .get(('elbow' + side) as PatientJointId)!
+        .position.length(),
+      lower =
+        this.rig.joints
+          .get(('wrist' + side) as PatientJointId)!
+          .position.length() + 0.073,
       twist = T.MathUtils.degToRad(70)
     const bend = Math.acos(
       T.MathUtils.clamp(
@@ -363,10 +350,7 @@ export class PatientPoseController {
           this.setJointAngle(joint as PatientJointId, movement, degrees)
       }
     }
-    this.rig.joints.get('pelvis')!.position.y =
-      this.pose.position === 'Seated'
-        ? 0.46
-        : patientJointConfig.pelvis.position[1]
+    this.selectJoint(null)
     this.setBodySize(this.pose.heightCm, this.pose.build)
     this.setProfile(this.pose.profile)
     this.setShoulderForward(this.pose.shoulderForward)
@@ -375,17 +359,8 @@ export class PatientPoseController {
   }
 
   private applySize() {
-    this.rig.profile(
-      this.pose.profile === 'Boy',
-      this.pose.build === 'Muscular',
-    )
     const build = buildScale[this.pose.build]
-    const profileWidth = this.pose.profile === 'Girl' ? 1.025 : 1
-    this.rig.root.scale.set(
-      build[0] * profileWidth,
-      this.pose.heightCm / 170,
-      build[1],
-    )
+    this.rig.root.scale.set(build[0], this.pose.heightCm / 170, build[1])
   }
 
   private applyAll() {
@@ -402,7 +377,7 @@ export class PatientPoseController {
     for (const [movement, value] of Object.entries(this.pose.joints[joint])) {
       const motion = definition.motions[movement]
       if (!motion) continue
-      const side = definition.side === 'left' && motion.sideSign ? -1 : 1
+      const side = definition.side === 'right' && motion.sideSign ? -1 : 1
       angles[motion.axis] += value * (motion.sign ?? 1) * side
     }
     node.rotation.set(
@@ -411,25 +386,49 @@ export class PatientPoseController {
       T.MathUtils.degToRad(angles.z),
       joint.startsWith('shoulder') ? 'ZXY' : 'XYZ',
     )
-    if (joint === 'fingersLeft' || joint === 'fingersRight') {
+    // Both meshes face +Z, with the patient's left at +X. Account for
+    // their different arm spreads before applying the requested angles.
+    if (joint.startsWith('shoulder') && this.rig.profile) {
+      const spread = this.rig.profile === 'Girl' ? 18 : 2
+      const sign = definition.side === 'left' ? 1 : -1
+      node.rotateZ(-sign * T.MathUtils.degToRad(spread))
+    }
+    if (joint.startsWith('forearm')) {
+      const wrist = this.rig.joints.get(
+        definition.side === 'left' ? 'wristLeft' : 'wristRight',
+      )!
+      node.quaternion.setFromAxisAngle(
+        wrist.position.clone().normalize(),
+        T.MathUtils.degToRad(-angles.y),
+      )
+    }
+    const toes = joint.startsWith('foot')
+    if (joint.startsWith('fingers') || toes) {
       node.rotation.set(0, 0, 0)
-      const curl = this.pose.joints[joint].curl ?? 0
-      const open = this.pose.joints[joint].open ?? 0
-      for (const digit of node.children) {
-        if (digit.name.startsWith('digit')) {
-          const key = ['thumb', 'index', 'middle', 'ring', 'little'][
-            Number(digit.name.slice(-1)) - 1
-          ]
-          digit.rotation.z =
-            (joint === 'fingersLeft' ? 1 : -1) *
-            T.MathUtils.degToRad(
-              T.MathUtils.clamp(
-                curl - open + this.pose.joints[joint][key],
-                -20,
-                90,
-              ),
-            )
-        }
+      const values = this.pose.joints[joint]
+      const bend = toes
+        ? values.flexion - values.extension
+        : values.curl - values.open
+      for (const key of toes
+        ? ['toe1', 'toe2', 'toe3', 'toe4', 'toe5']
+        : ['thumb', 'index', 'middle', 'ring', 'little']) {
+        const segments =
+          this.rig.digits.get(
+            key + (definition.side === 'left' ? 'Left' : 'Right'),
+          ) ?? []
+        const angle = T.MathUtils.degToRad(
+          T.MathUtils.clamp(
+            bend + values[key],
+            toes ? -60 : -35,
+            toes ? 55 : 95,
+          ),
+        )
+        segments.forEach((segment, index) => {
+          segment.rotation.x =
+            angle *
+            (index === 0 ? 1 : index === 1 ? 0.72 : 0.42) *
+            (toes ? 1 : -1)
+        })
       }
     }
   }

@@ -1,21 +1,32 @@
-// Run after patient.py. Keep the temporary source copies outside the app bundle.
+// Read the original GLBs outside public. Preserve per-part identities for rigging and selection.
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, copyFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { resolve, join } from 'node:path'
+import { existsSync } from 'node:fs'
 
-const scratch = mkdtempSync(join(tmpdir(), 'posirad-models-'))
-const packer = resolve('node_modules/.bin', process.platform === 'win32' ? 'gltfpack.cmd' : 'gltfpack')
-for (const name of ['adult', 'seated', 'supine']) {
-  const raw = join(scratch, name + '.glb')
-  const dest = resolve('src/assets/models', name)
-  copyFileSync(dest + '.glb', raw)
-  for (const [suffix, ratio] of [
-    ['', '1'],
-    ['-low', '0.24'],
-  ]) {
-    execFileSync(packer, ['-i', raw, '-o', dest + suffix + '.glb', '-si', ratio, '-cc', '-ce', 'ext'], {
-      stdio: 'inherit',
-    })
-  }
+const folder = process.argv[2]
+if (!folder)
+  throw Error('Pass the folder containing the original male_body.glb and female_body.glb')
+const names = ['male_body', 'female_body']
+for (const name of names)
+  if (!existsSync(join(folder, name + '.glb'))) throw Error('Missing ' + name + '.glb')
+const packer = resolve(
+  'node_modules/.bin',
+  process.platform === 'win32' ? 'gltfpack.cmd' : 'gltfpack',
+)
+for (const name of names) {
+  execFileSync(
+    packer,
+    [
+      '-i',
+      resolve(folder, name + '.glb'),
+      '-o',
+      resolve('public/models', name + '.parts.glb'),
+      '-kn',
+      '-ke',
+      '-vp',
+      '16',
+      '-cc',
+    ],
+    { stdio: 'inherit' },
+  )
 }

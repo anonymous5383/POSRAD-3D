@@ -14,7 +14,6 @@ import Viewport from './components/Viewport'
 import { Controls } from './components/Controls'
 import { Toggle } from './components/Toggle'
 import { Dialogs, type ModalName } from './components/Dialogs'
-import { AnatomyPanel } from './components/AnatomyPanel'
 
 export default function App() {
   const [modal, setModal] = useState<ModalName | null>(null)
@@ -158,7 +157,6 @@ export default function App() {
             expand={() => setExpanded((x) => !x)}
             panel={() => setPanel(true)}
           />
-          <AnatomyPanel />
           {panel && (
             <button
               className="backdrop small-only"

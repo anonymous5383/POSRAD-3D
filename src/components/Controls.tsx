@@ -19,15 +19,13 @@ import { Person, ViewBox } from './Illustrations'
 
 import { Toggle } from './Toggle'
 import { EquipmentPanel } from './Equipment'
+import { AnatomySettings } from './AnatomySettings'
 import { PatientPosePanel } from './PatientPosePanel'
 import { usePatientPose } from '../store/patientPose'
 import { SlidersHorizontal, Box, ListChecks } from 'lucide-react'
 import { LiveRadiograph } from './LiveRadiograph'
 export function Controls({ close }: { close: () => void }) {
   const s = useRoom()
-  const appearance = usePatientPose((state) => state.appearance)
-  const stylePatient = usePatientPose((state) => state.style)
-  const setSurfaceOpacity = usePatientPose((state) => state.setSurfaceOpacity)
   const { mode, finished, session } = useLearn()
   if (s.study && mode && !['Guided', 'Practice', 'OSCE'].includes(mode))
     return (
@@ -176,50 +174,7 @@ export function Controls({ close }: { close: () => void }) {
               </div>
             )}
           </section>
-          <section>
-            <div className="section-head">
-              <h2><Layers3 /> Anatomy visibility</h2>
-            </div>
-            <div className="grid grid-cols-3" role="group" aria-label="Anatomy visibility">
-              {(['Skin', 'Skeleton', 'Organs'] as const).map((view) => (
-                <button
-                  className="tile"
-                  key={view}
-                  aria-pressed={s.anatomyView === view}
-                  onClick={() => {
-                    s.setAnatomyView(view)
-                    stylePatient({ inside: view !== 'Skin' })
-                  }}
-                >
-                  {view}
-                </button>
-              ))}
-            </div>
-            <div className="setting">
-              <span>Show internal anatomy</span>
-              <Toggle
-                label="Show internal anatomy"
-                on={appearance.inside}
-                change={() => stylePatient({ inside: !appearance.inside })}
-              />
-            </div>
-            <div className="rotation">
-              <div className="flex items-center justify-between">
-                <label htmlFor="explore-skin-opacity">Skin opacity</label>
-                <output>{Math.round((appearance.inside ? 0.2 : 1) * 100)}%</output>
-              </div>
-              <input
-                id="explore-skin-opacity"
-                type="range"
-                min="10"
-                max="100"
-                step="1"
-                value={appearance.inside ? 20 : 100}
-                onChange={(event) => setSurfaceOpacity(+event.target.value / 100)}
-              />
-            </div>
-            <p className="subtext">These controls apply to the patient in Explore and remain synchronized with anatomy controls during an exam.</p>
-          </section>
+          <AnatomySettings />
           <section>
             <div className="section-head">
               <h2>

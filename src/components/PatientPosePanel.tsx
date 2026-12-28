@@ -1,4 +1,5 @@
-import {PatientDistance} from './Equipment'
+import { PatientDistance } from './Equipment'
+import { AnatomySettings } from './AnatomySettings'
 import { Reach } from './Reach'
 import { useMemo, useRef, useState } from 'react'
 import {
@@ -32,6 +33,7 @@ export function PatientPosePanel() {
     loadPose,
   } = usePatientPose()
   const { appearance, style } = usePatientPose()
+  const profile = useRoom((s) => s.patientType)
   const exam = useRoom((s) => !!s.study)
   const age = exam ? 'Adult' : appearance.age
   const angle = useRoom((s) => s.study?.a.rotation ?? s.yaw)
@@ -69,7 +71,7 @@ export function PatientPosePanel() {
       })
     else
       room.setPose(
-        position === 'Erect'
+        position === 'Erect' || position === 'Kneeling'
           ? 'Standing'
           : position === 'Seated'
             ? 'Seated'
@@ -95,6 +97,7 @@ export function PatientPosePanel() {
     try {
       loadPose(JSON.parse(await file.text()))
       const current = usePatientPose.getState().pose.position
+      useRoom.getState().setPatientType(usePatientPose.getState().pose.profile)
       const room = useRoom.getState()
       if (room.study)
         room.update({
@@ -102,7 +105,7 @@ export function PatientPosePanel() {
         })
       else
         room.setPose(
-          current === 'Erect'
+          current === 'Erect' || current === 'Kneeling'
             ? 'Standing'
             : current === 'Seated'
               ? 'Seated'
@@ -119,7 +122,14 @@ export function PatientPosePanel() {
       <section>
         <div className="section-head">
           <h2>Posable patient</h2>
-          <button className="small-action" onClick={resetAll}>
+          <button
+            className="small-action"
+            onClick={() => {
+              resetAll()
+              changePosition('Erect')
+              rotate(0)
+            }}
+          >
             Reset patient
           </button>
         </div>
@@ -140,7 +150,7 @@ export function PatientPosePanel() {
           <label>
             Patient
             <select
-              value={pose.profile}
+              value={profile}
               onChange={(e) =>
                 useRoom
                   .getState()
@@ -169,7 +179,6 @@ export function PatientPosePanel() {
                   style({
                     age: e.target.value as typeof age,
                     outfit: 'Gown',
-                    inside: false,
                   })
                 }
               >
@@ -265,17 +274,28 @@ export function PatientPosePanel() {
               onChange={(e) => rotate(+e.target.value)}
             />
           </label>
-          <label>
-            <input
-              type="checkbox"
-              disabled={age !== 'Adult'}
-              checked={age === 'Adult' && appearance.inside}
-              onChange={(e) => style({ inside: e.target.checked })}
-            />{' '}
-            Translucent teaching skeleton
-          </label>
+          {!exam && (
+            <label>
+              Breathing
+              <select
+                value={appearance.breath}
+                onChange={(e) => style({ breath: e.target.value })}
+              >
+                {[
+                  'Normal breathing',
+                  'Gentle shallow breathing',
+                  'Suspend breathing',
+                  'Suspend after inhalation',
+                  'Suspend on expiration',
+                ].map((b) => (
+                  <option key={b}>{b}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </section>
+      <AnatomySettings />
       <section>
         <div className="section-head">
           <h2>Positioning tools</h2>
@@ -461,48 +481,6 @@ export function PatientPosePanel() {
             ))}
           </details>
         ))}
-        <details className="pose-region">
-          <summary>Download adult models</summary>
-          <p className="subtext">
-            Rigged GLB files in metres. Choose full resolution or the smaller
-            real-time version.
-          </p>
-          {['female', 'male'].map((name) => (
-            <p key={name}>
-              <a
-                className="small-action"
-                download
-                href={'/patient/' + name + '.glb'}
-              >
-                {name} · full
-              </a>{' '}
-              <a
-                className="small-action"
-                download
-                href={'/patient/' + name + '-lod.glb'}
-              >
-                {name} · LOD
-              </a>
-            </p>
-          ))}
-          {['guide.txt', 'gown.png', 'top.png', 'skin.png'].map((name) => (
-            <a
-              className="small-action"
-              key={name}
-              download
-              href={'/patient/' + name}
-            >
-              {name}
-            </a>
-          ))}
-        </details>
-        {selectedJoint &&
-          Object.keys(patientJointConfig[selectedJoint].motions).length ===
-            0 && (
-            <p className="pose-notice">
-              This joint has no direct movement controls.
-            </p>
-          )}
       </section>
     </div>
   )

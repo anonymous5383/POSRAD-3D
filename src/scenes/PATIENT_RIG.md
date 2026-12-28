@@ -1,17 +1,18 @@
-# Posable patient module
+# PosiRad patient
 
-The patient rig is created by `createPatientRig()` in `patientRig.ts`. Its mesh is a replaceable, primitive teaching surface; the hierarchy and pose logic are separate. `PatientPoseController` owns the pose and clamps edits using `src/data/patient-rig-config.ts`. `usePatientPose` exposes those operations to React UI.
+The simulator renders one whole-body GLB at a time. The Pose panel, exam workflow and Explore controls share the patient selected in the room store. A profile change rebinds the current pose to the incoming model. The controller can hold a pose before loading finishes without drawing any substitute patient.
 
-## Add a joint
+## Assets
 
-1. Add a joint definition in `patientJointConfig` with a unique key, anatomical label, region, parent key, pivot position in metres, and a `motions` object. The parent must appear earlier in the object so it is constructed first.
-2. Add the joint key to `PatientJointId` by deriving it from the config (the type updates automatically).
-3. Add its surface segment to `bodyParts` in `patientRig.ts`, if the joint needs visible geometry. The geometry should be centered around the local pivot.
-4. Add bilateral pairs to `sidePairs` when it has a counterpart, so mirror editing and copy-side controls include it.
-5. Add a test for hierarchy, movement limits, and any custom geometry behavior.
+The application uses the named Meshopt copies in `public/models` and reads `skeleton_parts_list.csv` at runtime. See `MODELS_README.txt` for attribution and omissions. The bundled `skeleton_light.glb` is a reference for the landmarks, never an additional visible skeleton. To recreate both copies, run `npm run models -- /path/to/originals` with the two original GLBs outside the public directory. Keep named nodes and extras. The part bindings require them.
 
-## Add a movement
+## Movement and positioning
 
-Add a movement entry to the joint's `motions` map with its anatomical label, axis (`x`, `y`, or `z`), signed minimum and maximum in degrees, and optional `sign` / `sideSign`. `testRange` defines the expanded range available when limits are disabled. The panel automatically creates the slider and calls `setJointAngle(joint, movement, degrees)`; `getPose()` returns a JSON-safe snapshot. Add or adjust a preset in `patientPosePresets` when the movement is useful as a starting position.
+- `anatomyFit.ts` converts the source frame into metres, Y up and +Z anterior. It maps bone names to joint IDs and assigns organ motion by region. The original display labels remain intact.
+- `skinBinding.ts` weights the supplied skin vertices to the joint hierarchy. `patientClothing.ts` adds a weighted lap covering. The chest node drives breathing.
+- `patient-rig-config.ts` defines joint limits and presets. `patientPoseController.ts` applies edits, symmetry and profile-specific alignment. The spine uses regions and the digits use linked phalanges.
+- `patientSupport.ts` measures the posed skin even when hidden. It places the patient against the detector cover or table with the requested gap, or adjusts the stool for seated positions. Deliberate exam offsets are preserved.
 
-The range values are editable adult teaching defaults. They should be reviewed against local clinical guidance before use as clinical limits. The current primitive surface is not a validated anatomical model.
+## Verification and limits
+
+Run `npm test -- src/scenes/anatomyRig.test.ts` for checks on both supplied bodies. In the simulator check the Pose tab, change profile mid-pose, turn the patient, test breathing and inspect the skeleton at zero skin opacity. Check seated posture, couch reversal and both sides. Joint centres, skin weights, breathing, garment fit and contact are teaching approximations. Extreme combined edits can stretch skin or cause intersections. The scaled practice profiles use adult geometry. Standard regional films remain separate teaching data. The optional posed projection uses the current surface, skeleton and selected thoracic organs.

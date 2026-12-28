@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react'
 import { Vector3 } from 'three'
 import { createPatientRig } from '../scenes/patientRig'
 import { PatientPoseController } from '../scenes/patientPoseController'
-import { disposeObject } from '../scenes/model'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { configureAnatomy } from '../scenes/usePatientModel'
+import { patientFiles,jointMapFile } from '../scenes/anatomyFit'
 import { laserZ, parkZ, protocols, type Setup } from './exam'
 
 // Orthographic projection of the same posed patient for devices without WebGL.
-function silhouette(profile: 'Boy' | 'Girl', arms: boolean) {
-  const rig = createPatientRig(),
+async function silhouette(profile: 'Boy' | 'Girl', arms: boolean) {
+  const [{scene},csv]=await Promise.all([configureAnatomy(new GLTFLoader()).loadAsync(patientFiles[profile]),fetch(jointMapFile).then(r=>r.text())])
+  const rig = createPatientRig({scene,profile,csv}),
     pose = new PatientPoseController(rig)
   pose.setBodySize(170, 'Average')
   pose.setProfile(profile)
@@ -21,7 +24,7 @@ function silhouette(profile: 'Boy' | 'Girl', arms: boolean) {
   const c = canvas.getContext('2d')!,
     v = new Vector3()
   c.fillStyle = '#d1ecf4'
-  const body = rig.body
+  const body = rig.body!
   const vertices = Array.from({ length: body.geometry.attributes.position.count }, (_, i) => {
     body.getVertexPosition(i, v).applyMatrix4(body.matrixWorld)
     return [657.5 + (850 - v.y * 1000) / 2, 190 + v.x * 500] as const
@@ -35,8 +38,7 @@ function silhouette(profile: 'Boy' | 'Girl', arms: boolean) {
     c.closePath()
     c.fill()
   }
-  disposeObject(rig.root)
-  body.skeleton.dispose()
+  rig.dispose()
   return canvas
 }
 export function PositionDiagram({
@@ -55,8 +57,14 @@ export function PositionDiagram({
   const ref = useRef<HTMLCanvasElement>(null)
   const { feet, arms, x, height, region } = setup
   useEffect(() => {
-    const model = silhouette(profile, arms)
-    ref.current!.getContext('2d')!.drawImage(model, 0, 0)
+    let active=true
+    silhouette(profile, arms).then(model=>{
+      if(!active || !ref.current)return
+      const ctx=ref.current.getContext('2d')!
+      ctx.clearRect(0,0,model.width,model.height)
+      ctx.drawImage(model,0,0)
+    })
+    return ()=>{active=false}
   }, [profile, arms])
   const color = active ? '#ffcf7a' : '#64e5d2'
   return (

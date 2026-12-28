@@ -1,0 +1,91 @@
+import * as T from 'three'
+import { minimumPatientDistance, tabletop } from './placement'
+import type { PatientRig } from './patientRig'
+import type { PatientPosition } from '../data/patient-rig-config'
+
+export function breathExpansion(instruction: string | undefined, time: number) {
+  if (instruction === 'Second full inspiration') return 0.047
+  if (instruction === 'Suspend after inhalation') return 0.034
+  if (instruction === 'Suspend on expiration') return -0.022
+  if (
+    !instruction ||
+    instruction === 'Choose instruction' ||
+    instruction === 'Normal breathing' ||
+    instruction === 'Gentle shallow breathing'
+  )
+    return Math.sin(time * 2.2) * (instruction === 'Gentle shallow breathing' ? 0.012 : 0.022)
+  return 0
+}
+
+// Snapshot the posed surface in patient coordinates. Contact must be the same
+// when the skin is hidden. Reuse the snapshot for changes of yaw and gap.
+export function supportPoints(rig: PatientRig) {
+  const body = rig.body!
+  rig.root.updateWorldMatrix(true, true)
+  body.updateMatrixWorld(true)
+  const count = body.geometry.attributes.position.count
+  const points = new Float32Array(count * 3)
+  const p = new T.Vector3()
+  for (let i = 0; i < count; i++) body.getVertexPosition(i, p).toArray(points, i * 3)
+  return points
+}
+
+export function placePatient(
+  group: T.Group,
+  rig: PatientRig,
+  points: Float32Array,
+  position: PatientPosition,
+  plane: T.Vector3,
+  gap: number,
+  stool: T.Object3D,
+) {
+  const lying = position !== 'Erect' && position !== 'Seated' && position !== 'Kneeling'
+  const body = rig.body!
+  group.updateWorldMatrix(true, true)
+  const world = body.matrixWorld,
+    local = new T.Matrix4().copy(group.matrixWorld).invert().multiply(world)
+  let nearest = Infinity,
+    base = Infinity,
+    seat = Infinity
+  const p = new T.Vector3(),
+    q = new T.Vector3()
+  for (let i = 0; i < points.length; i += 3) {
+    p.fromArray(points, i).applyMatrix4(world)
+    if (lying) {
+      if (Math.abs(p.x - tabletop[0]) <= 1.16 && Math.abs(p.z - tabletop[2]) <= 0.409)
+        nearest = Math.min(nearest, p.y)
+    } else {
+      base = Math.min(base, p.y)
+      if (position === 'Seated') {
+        q.fromArray(points, i).applyMatrix4(local)
+        if (q.x * q.x + q.z * q.z < 0.219 ** 2 && q.y > 0.22) seat = Math.min(seat, q.y)
+      }
+    }
+  }
+  if (!lying) {
+    // Preserve the intentional along-detector translation in exam mode.
+    const offset = group.parent?.matrixWorld.elements[13] ?? 0
+    group.position.y += offset - base
+    if (position === 'Seated' && Number.isFinite(seat)) {
+      stool.position.y = -group.position.y - offset
+      stool.scale.y = Math.max(0.01, seat + group.position.y + offset) / 0.3735
+    }
+    for (let i = 0; i < points.length; i += 3) {
+      p.fromArray(points, i).applyMatrix4(world)
+      if (
+        Math.abs(p.y - base + offset - plane.y / 100) < 0.354 &&
+        Math.abs(p.x - plane.x / 100) < 0.334
+      )
+        nearest = Math.min(nearest, p.z)
+    }
+  }
+  if (Number.isFinite(nearest)) {
+    const clearance = minimumPatientDistance(lying ? 'table' : 'wall', plane.y) + gap
+    const axis = lying ? 'y' : 'z'
+    group.position[axis] += (plane[axis] + clearance) / 100 - nearest
+  }
+  group.updateWorldMatrix(true, true)
+  body.updateMatrixWorld(true)
+  // The skinned mesh's default rest-pose sphere would reject clicks on raised arms.
+  body.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 2.5)
+}

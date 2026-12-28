@@ -21,13 +21,14 @@ type Appearance = {
   outfit: import("../scenes/patientRig").Outfit;
   tone: number;
   color: string;
-  inside: boolean;
+  breath: string;
 };
 interface PatientPoseState {
   appearance: Appearance;
   style: (patch: Partial<Appearance>) => void;
   pose: PatientPoseData;
   selectedJoint: PatientJointId | null;
+  selectedPart: string;
   revision: number;
   setJointAngle: (
     joint: PatientJointId,
@@ -39,7 +40,6 @@ interface PatientPoseState {
   setBodySize: (heightCm: number, build: PatientBuild) => void;
   setProfile: (profile: PatientProfile) => void;
   setShoulderForward: (value: number) => void;
-  setSurfaceOpacity: (opacity: number) => void;
   setLimitsEnabled: (enabled: boolean) => void;
   setMirrorEdits: (enabled: boolean) => void;
   mirrorFrom: (side: Side) => void;
@@ -63,12 +63,13 @@ export const usePatientPose = create<PatientPoseState>((set) => {
       outfit: "Gown",
       tone: 2,
       color: "#d75b92",
-      inside: true,
+      breath: "Normal breathing",
     },
     style: (patch) =>
       set((state) => ({ appearance: { ...state.appearance, ...patch } })),
     pose: patientPoseController.getPose(),
     selectedJoint: null,
+    selectedPart: "",
     revision: 0,
     setJointAngle: (joint, movement, degrees) =>
       update(() =>
@@ -86,10 +87,6 @@ export const usePatientPose = create<PatientPoseState>((set) => {
       update(() => patientPoseController.setProfile(profile)),
     setShoulderForward: (value) =>
       update(() => patientPoseController.setShoulderForward(value)),
-    setSurfaceOpacity: (opacity) => {
-      patientPoseController.setSurfaceOpacity(opacity);
-      set((state) => ({ revision: state.revision + 1 }));
-    },
     setLimitsEnabled: (enabled) =>
       update(() => patientPoseController.setLimitsEnabled(enabled)),
     setMirrorEdits: (enabled) =>
@@ -97,19 +94,19 @@ export const usePatientPose = create<PatientPoseState>((set) => {
     mirrorFrom: (side) => update(() => patientPoseController.mirrorFrom(side)),
     selectJoint: (joint) => {
       patientPoseController.selectJoint(joint);
-      set((state) => ({ selectedJoint: joint, revision: state.revision + 1 }));
+      set({ selectedJoint: joint, selectedPart: "" });
     },
     resetJoint: (joint) =>
       update(() => patientPoseController.resetJoint(joint)),
     resetAll: () => {
       update(() => patientPoseController.resetAll());
-      set({ selectedJoint: null });
+      set({ selectedJoint: null, selectedPart: "" });
     },
     applyPreset: (name) =>
       update(() => patientPoseController.applyPreset(name)),
     loadPose: (value) => {
       update(() => patientPoseController.loadPose(value));
-      set({ selectedJoint: null });
+      set({ selectedJoint: null, selectedPart: "" });
     },
   };
 });

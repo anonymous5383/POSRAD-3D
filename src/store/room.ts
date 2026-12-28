@@ -51,6 +51,8 @@ interface LabState extends Record<Layer, boolean> {
   freeGap: number;
   setGap: (cm: number) => void;
   patientType: "Boy" | "Girl";
+  skinOpacity: number;
+  setSkinOpacity: (opacity: number) => void;
   anatomyView: "Skin" | "Skeleton" | "Organs";
   surfaceLandmarks: boolean;
   setPatientType: (patient: "Boy" | "Girl") => void;
@@ -90,6 +92,7 @@ const initial = {
   freeGap: 0,
   patientType: "Girl" as const,
   anatomyView: "Skeleton" as const,
+  skinOpacity: 0.18,
   anatomyOverrides: {} as Record<string, AnatomyOverride>,
   surfaceLandmarks: false,
   study: null,
@@ -130,9 +133,15 @@ export const useRoom = create<LabState>((set, get) => ({
         ? { study: { ...s.study, a: { ...s.study.a, patientType } } }
         : {}),
     })),
+  setSkinOpacity: (opacity) =>
+    set((s) => ({
+      skinOpacity: opacity,
+      ...(s.study ? { study: { ...s.study, opacity } } : {}),
+    })),
   setAnatomyView: (anatomyView) =>
     set((s) => ({
       anatomyView,
+      skinOpacity: anatomyView === "Skin" ? 1 : 0.18,
       ...(s.study
         ? { study: { ...s.study, opacity: anatomyView === "Skin" ? 1 : 0.18 } }
         : {}),
@@ -150,6 +159,7 @@ export const useRoom = create<LabState>((set, get) => ({
         ...initial,
         patientType: s.patientType,
         anatomyView: s.anatomyView,
+        skinOpacity: s.skinOpacity,
         panel: "Equipment",
         section: "Tube",
         revision: s.revision + 1,
@@ -162,6 +172,7 @@ export const useRoom = create<LabState>((set, get) => ({
       ...initial,
       patientType: s.patientType,
       anatomyView: s.anatomyView,
+      skinOpacity: s.skinOpacity,
       panel: "Room",
       section: "Tube",
       study: {
@@ -170,7 +181,7 @@ export const useRoom = create<LabState>((set, get) => ({
         chart,
         ghost: false,
         showLabels: true,
-        opacity: 1,
+        opacity: s.skinOpacity,
         review: null,
       },
       labels: false,

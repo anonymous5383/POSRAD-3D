@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { Box3, Euler, Matrix4, Vector3 } from 'three'
+import { Box3, Vector3 } from 'three'
 import { equipment, shot, views } from '../data/room'
-import { supineOrigin, tabletop, standingPoint } from './placement'
-import { createPatientRig } from './patientRig'
+import { tabletop, standingPoint } from './placement'
+import { testPatient } from './testPatient'
+import { PatientPoseController } from './patientPoseController'
+import { supportPoints, placePatient } from './patientSupport'
+import { Group } from 'three'
 
 describe('room views', () => {
   it.each(views)('has a finite camera and a distinct target for %s', (view) => {
@@ -21,25 +24,39 @@ describe('room views', () => {
   })
 })
 describe('posable patient geometry', () => {
-  it('rests the articulated patient on the floor at erect height', () => {
-    const model = createPatientRig().root
+  it('rests the articulated patient on the floor at erect height', async () => {
+    const rig = await testPatient('Boy')
+    const model = rig.root
     model.updateMatrixWorld(true)
-    const bounds = new Box3().setFromObject(model, true)
+    const bounds = new Box3().setFromObject(rig.body!, true)
     bounds.translate(new Vector3(...standingPoint))
     expect(Math.abs(bounds.min.y)).toBeLessThan(0.005)
     expect(bounds.max.y).toBeGreaterThan(1.6)
     expect(bounds.min.x).toBeGreaterThan(tabletop[0] + 1.16)
   })
 
-  it.each([1, -1])('fits the full supine patient within the table facing %d', (direction) => {
-    const model = createPatientRig().root
+  it.each([1, -1])('fits the full supine patient within the table facing %d', async (direction) => {
+    const rig = await testPatient('Girl')
+    const model = rig.root
+    const controller = new PatientPoseController(rig)
+    controller.setBodySize(170, 'Average')
+    const parentGroup = new Group()
+    parentGroup.add(model)
+    model.rotation.x = -Math.PI / 2
+    model.position.set(0, 0.145, 0.846)
+    parentGroup.position.set(...tabletop)
+    parentGroup.rotation.y = (direction * Math.PI) / 2
+    placePatient(
+      parentGroup,
+      rig,
+      supportPoints(rig),
+      'Supine',
+      new Vector3(0, 65, 0),
+      0,
+      new Group(),
+    )
     model.updateMatrixWorld(true)
-    const bounds = new Box3().setFromObject(model, true)
-    const local = new Matrix4()
-      .makeRotationFromEuler(new Euler(-Math.PI / 2, 0, 0))
-      .setPosition(supineOrigin[0], supineOrigin[1] + 0.037, supineOrigin[2])
-    const parent = new Matrix4().makeRotationY((direction * Math.PI) / 2).setPosition(...tabletop)
-    bounds.applyMatrix4(parent.multiply(local))
+    const bounds = new Box3().setFromObject(rig.body!, true)
     expect(bounds.min.x).toBeGreaterThan(tabletop[0] - 1.16)
     expect(bounds.max.x).toBeLessThan(tabletop[0] + 1.16)
     expect(bounds.min.z).toBeGreaterThan(tabletop[2] - 0.409)
