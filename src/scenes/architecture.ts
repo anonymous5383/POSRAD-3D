@@ -93,7 +93,7 @@ export function floorOcclusion(size: number, samples: number) {
   return pixels
 }
 export function floor(low: boolean) {
-  const n = low ? 768 : 2048
+  const n = low ? 768 : 1024
   const map = painted(n, n, (c, w, h) => {
     c.save()
     c.scale(w / 640, h / 640)
@@ -136,12 +136,12 @@ export function floor(low: boolean) {
       gradient(c, x - 18, 102, 36, 165, ['#dffcff00', '#f5fffe1d', '#dffcff00'])
     }
     c.restore()
-    const side = low ? 96 : 224
+    const side = low ? 96 : 128
     const ao = document.createElement('canvas')
     ao.width = ao.height = side
     const ctx = ao.getContext('2d')!
     const data = ctx.createImageData(side, side)
-    data.data.set(floorOcclusion(side, low ? 24 : 80))
+    data.data.set(floorOcclusion(side, low ? 24 : 36))
     ctx.putImageData(data, 0, 0)
     c.drawImage(ao, 0, 0, w, h)
     noise(c, w, h, 13)
@@ -174,7 +174,7 @@ export function contact() {
 }
 const backZ = -1.59
 function wallFinish(length: number, low: boolean) {
-  return painted(low ? 640 : 2048, low ? 320 : 1024, (c, w, h) => {
+  return painted(low ? 640 : 1024, low ? 320 : 512, (c, w, h) => {
     c.save()
     c.scale(w / (length * 100), h / 300)
     const l = length * 100
@@ -413,13 +413,10 @@ export function booth(low: boolean, refresh: () => void = () => {}) {
       ior: 1.72,
       roughnessMap: glassWear,
       roughness: 0.12,
-      transmission: low ? 0 : 0.86,
-      thickness: 0.035,
-      attenuationDistance: 0.4,
-      attenuationColor: new T.Color('#80c2ad'),
-      transparent: low,
-      opacity: low ? 0.28 : 1,
-      depthWrite: !low,
+      // Avoid a full second scene capture for the control window.
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
     }),
   )
   glass.position.set(-1.52, 1.55, 0.083)

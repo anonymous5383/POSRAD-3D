@@ -1,9 +1,8 @@
-import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import type { CameraAction } from "../store/camera";
 import { Suspense, useLayoutEffect, useMemo, useRef, useEffect } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { MeshReflectorMaterial, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import type { OrbitControls as Controller } from "three-stdlib";
 import * as T from "three";
 import { equipment, shot, type CameraShot } from "../data/room";
@@ -20,6 +19,21 @@ import { asPatientPosition } from "../data/patient-rig-config";
 import { createPatientRig } from "./patientRig";
 import { usePatientModel } from "./usePatientModel";
 import { breathExpansion, placePatient, supportPoints } from "./patientSupport";
+
+// Share one demand-render clock for ambient animation. Input, camera and
+// equipment continue to invalidate immediately at the display refresh rate.
+function AmbientFrames({ low }: { low: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+  const scene = useThree((s) => s.scene);
+  useFrame(() => { scene.userData.ambientMotion = false; }, -100);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (scene.userData.ambientMotion && !document.hidden) invalidate();
+    }, low ? 50 : 40);
+    return () => window.clearInterval(timer);
+  }, [invalidate, low, scene]);
+  return null;
+}
 
 function PatientPlacement({ low }: { low: boolean }) {
   const plane = useRoom((s) => s.data.plane);
@@ -123,9 +137,9 @@ function PatientBody({ low }: { low: boolean }) {
     invalidate();
   }, [rig, appearance, age, layer, surfaceOpacity, overrides, invalidate]);
   const instruction = study ? attempt?.breath : appearance.breath;
-  useFrame(({ clock }) => {
+  useFrame(({ clock, scene }) => {
     rig.breathe(breathExpansion(instruction, clock.elapsedTime));
-    if (breathExpansion(instruction, 0) !== breathExpansion(instruction, 0.5)) invalidate();
+    if (breathExpansion(instruction, 0) !== breathExpansion(instruction, 0.5)) scene.userData.ambientMotion = true;
   });
   const contactCache = useRef<Float32Array | null>(null);
   useLayoutEffect(() => {
@@ -380,7 +394,7 @@ function RoomModels({ low }: { low: boolean }) {
   }, -1);
   useEffect(() => () => Object.values(parts).forEach(disposeObject), [parts]);
   const quiet = reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera, clock, scene }) => {
     const { x, y, z } = camera.position;
     // Cut away near walls and the overhead assembly when outside the room.
     parts.ceiling.visible = walls && y < 2.95;
@@ -397,34 +411,13 @@ function RoomModels({ low }: { low: boolean }) {
     parts.fan.visible = parts.ceiling.visible;
     if (!quiet && parts.fan.visible) {
       items.ventilate(parts.fan, parts.aprons, clock.elapsedTime);
-      invalidate();
+      scene.userData.ambientMotion = true;
     }
   });
   return (
     <>
       {Object.entries(parts).map(([name, obj]) => {
         if (name === "tabletop") return null;
-        if (name === "floor" && !low)
-          return (
-            <mesh
-              key={name}
-              name={name}
-              geometry={parts.floor.geometry}
-              rotation-x={-Math.PI / 2}
-              receiveShadow
-            >
-              <MeshReflectorMaterial
-                map={parts.floor.material.map}
-                roughnessMap={parts.floor.material.roughnessMap}
-                roughness={0.54}
-                resolution={640}
-                blur={[128, 128]}
-                mixBlur={1}
-                mixStrength={0.32}
-                mirror={0.065}
-              />
-            </mesh>
-          );
         return <primitive key={name} name={name} object={obj} />;
       })}
       <EquipmentRig low={low} />
@@ -722,7 +715,6 @@ function SuiteLighting({ low }: { low: boolean }) {
   const { gl, scene, invalidate } = useThree();
   useLayoutEffect(() => {
     if (low) return;
-    RectAreaLightUniformsLib.init();
     const studio = new RoomEnvironment();
     const generator = new T.PMREMGenerator(gl);
     const probe = generator.fromScene(studio, 0.06);
@@ -738,21 +730,8 @@ function SuiteLighting({ low }: { low: boolean }) {
   }, [gl, scene, low, invalidate]);
   return (
     <>
-      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.72 : 1.05]} />
-      {!low &&
-        [-2.24, 0.96, 2.24].flatMap((x) =>
-          [-1.28, 1.28].map((z) => (
-            <rectAreaLight
-              rotation={[-Math.PI/2,0,0]}
-              width={.553}
-              height={1.179}
-              key={x + ":" + z}
-              position={[x, 2.948, z]}
-              color="#fff2df"
-              intensity={4.6}
-            />
-          )),
-        )}
+      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.72 : 1.38]} />
+      {!low && <pointLight position={[-1.1, 2.9, 0]} color="#fff2df" intensity={2.2} distance={5} />}
     </>
   );
 }
@@ -763,7 +742,7 @@ export default function Room({ ready }: { ready: () => void }) {
       flat={false}
       shadows={low ? false : "percentage"}
       frameloop="demand"
-      dpr={low ? 0.8 : [1, 1.8]}
+      dpr={low ? 0.8 : [1, 1.2]}
       gl={{
         antialias: !low,
         alpha: false,
@@ -779,14 +758,15 @@ export default function Room({ ready }: { ready: () => void }) {
     >
       <color attach="background" args={["#859296"]} />
       <SuiteLighting low={low} />
+      <AmbientFrames low={low} />
       {!low && <pointLight position={[1.98, 2.35, .35]} color="#fff4df" intensity={1.25} distance={2.65} />}
       <directionalLight
         color="#ffffff"
         position={[2.1, 5.35, 2.57]}
         intensity={low ? 1.48 : 0.88}
         castShadow={!low}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
         shadow-camera-top={3.6}
         shadow-camera-right={3.6}
         shadow-camera-left={-3.6}

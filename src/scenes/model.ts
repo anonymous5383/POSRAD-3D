@@ -191,10 +191,10 @@ export function disposeObject(root: T.Object3D) {
   })
 }
 export function screen() {
-  return painted(1280, 840, (c) => {
+  return painted(640, 420, (c) => {
     const w = 320,
       h = 210
-    c.scale(4, 4)
+    c.scale(2, 2)
     c.fillStyle = '#112638'
     c.fillRect(0, 0, w, h)
     c.fillStyle = '#126273'
