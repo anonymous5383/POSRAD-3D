@@ -1,0 +1,1658 @@
+[
+  {
+    "id": "abdomen-cross-table",
+    "examination": "Cross-table lateral abdomen",
+    "projection": "Horizontal lateral",
+    "side": "left",
+    "expectedFileName": "abdomen-cross-table-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "abdomen-decubitus",
+    "examination": "AP abdomen \u00b7 left lateral decubitus",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "abdomen-decubitus-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "abdomen-erect",
+    "examination": "AP abdomen \u00b7 erect",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "abdomen-erect-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "abdomen-supine",
+    "examination": "AP abdomen \u00b7 supine",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "abdomen-supine-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ac-rest",
+    "examination": "AC joints \u00b7 non-weight-bearing",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "ac-rest-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ac-stress",
+    "examination": "AC joints \u00b7 simulated weight-bearing",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "ac-stress-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-expiration",
+    "examination": "PA expiration chest",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "adult-chest-expiration-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-lao",
+    "examination": "LAO chest",
+    "projection": "PA oblique",
+    "side": "left",
+    "expectedFileName": "adult-chest-lao-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-lateral",
+    "examination": "Left lateral chest",
+    "projection": "Left lateral",
+    "side": "left",
+    "expectedFileName": "adult-chest-lateral-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-left-decubitus",
+    "examination": "Left lateral decubitus chest",
+    "projection": "Horizontal AP",
+    "side": "left",
+    "expectedFileName": "adult-chest-left-decubitus-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-lordotic",
+    "examination": "AP apical lordotic chest",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "adult-chest-lordotic-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-lpo",
+    "examination": "LPO chest",
+    "projection": "AP oblique",
+    "side": "left",
+    "expectedFileName": "adult-chest-lpo-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-mobile",
+    "examination": "AP mobile chest \u00b7 semi-erect",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "adult-chest-mobile-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-rao",
+    "examination": "RAO chest",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "adult-chest-rao-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-right-decubitus",
+    "examination": "Right lateral decubitus chest",
+    "projection": "Horizontal AP",
+    "side": "right",
+    "expectedFileName": "adult-chest-right-decubitus-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-rpo",
+    "examination": "RPO chest",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "adult-chest-rpo-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "adult-chest-supine",
+    "examination": "AP supine chest",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "adult-chest-supine-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ankle-ap",
+    "examination": "AP ankle",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "ankle-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ankle-eversion",
+    "examination": "AP ankle \u00b7 simulated eversion",
+    "projection": "AP stress comparison",
+    "side": "right",
+    "expectedFileName": "ankle-eversion-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ankle-inversion",
+    "examination": "AP ankle \u00b7 simulated inversion",
+    "projection": "AP stress comparison",
+    "side": "right",
+    "expectedFileName": "ankle-inversion-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ankle-lat",
+    "examination": "Lateral ankle",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "ankle-lat-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ankle-mortise",
+    "examination": "Mortise ankle",
+    "projection": "AP mortise",
+    "side": "right",
+    "expectedFileName": "ankle-mortise-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "beclere",
+    "examination": "Intercondylar notch \u00b7 B\u00e9cl\u00e8re",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "beclere-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "camp",
+    "examination": "Camp-Coventry \u00b7 intercondylar notch",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "camp-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "chest-pa",
+    "examination": "PA chest",
+    "projection": "Posterior to anterior",
+    "side": "right",
+    "expectedFileName": "chest-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "clavicle-ap",
+    "examination": "AP clavicle",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "clavicle-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "clavicle-axial",
+    "examination": "AP axial clavicle",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "clavicle-axial-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "clavicle-pa",
+    "examination": "PA clavicle",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "clavicle-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "coccyx-ap",
+    "examination": "AP axial coccyx",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "coccyx-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "coccyx-lateral",
+    "examination": "Lateral coccyx",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "coccyx-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "combined-lateral",
+    "examination": "Combined lateral \u00b7 sacrum and coccyx",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "combined-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "curve-lateral-lower",
+    "examination": "Scoliosis lateral \u00b7 lower",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "curve-lateral-lower-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "curve-lateral-upper",
+    "examination": "Scoliosis lateral \u00b7 upper",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "curve-lateral-upper-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "curve-pa-lower",
+    "examination": "Scoliosis PA \u00b7 lower",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "curve-pa-lower-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "curve-pa-upper",
+    "examination": "Scoliosis PA \u00b7 upper",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "curve-pa-upper-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-ap",
+    "examination": "AP elbow",
+    "projection": "Anterior to posterior",
+    "side": "right",
+    "expectedFileName": "elbow-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-coyle-coronoid",
+    "examination": "Coyle \u00b7 coronoid",
+    "projection": "Axial lateromedial",
+    "side": "right",
+    "expectedFileName": "elbow-coyle-coronoid-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-coyle-radial",
+    "examination": "Coyle \u00b7 radial head",
+    "projection": "Axial lateromedial",
+    "side": "right",
+    "expectedFileName": "elbow-coyle-radial-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-jones-forearm",
+    "examination": "Jones \u00b7 proximal forearm",
+    "projection": "Acute flexion",
+    "side": "right",
+    "expectedFileName": "elbow-jones-forearm-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-jones-humerus",
+    "examination": "Jones \u00b7 distal humerus",
+    "projection": "Acute flexion",
+    "side": "right",
+    "expectedFileName": "elbow-jones-humerus-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-lateral-oblique",
+    "examination": "Lateral oblique elbow",
+    "projection": "AP oblique with lateral rotation",
+    "side": "right",
+    "expectedFileName": "elbow-lateral-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-lateral",
+    "examination": "Lateral elbow",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "elbow-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-medial-oblique",
+    "examination": "Medial oblique elbow",
+    "projection": "AP oblique with medial rotation",
+    "side": "right",
+    "expectedFileName": "elbow-medial-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "elbow-olecranon",
+    "examination": "PA axial olecranon",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "elbow-olecranon-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "femur-ap-distal",
+    "examination": "AP femur \u00b7 distal",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "femur-ap-distal-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "femur-ap-proximal",
+    "examination": "AP femur \u00b7 proximal",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "femur-ap-proximal-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "femur-cross",
+    "examination": "Cross-table lateral femur \u00b7 distal",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "femur-cross-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "femur-lat-distal",
+    "examination": "Lateral femur \u00b7 distal",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "femur-lat-distal-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "femur-lat-proximal",
+    "examination": "Lateral femur \u00b7 proximal",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "femur-lat-proximal-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "foot-ap",
+    "examination": "AP foot",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "foot-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "foot-lat",
+    "examination": "Lateral foot",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "foot-lat-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "foot-obl",
+    "examination": "AP oblique foot",
+    "projection": "AP medial oblique",
+    "side": "right",
+    "expectedFileName": "foot-obl-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "foot-wb-ap",
+    "examination": "AP weight-bearing feet",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "foot-wb-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "foot-wb-lat",
+    "examination": "Lateral weight-bearing foot",
+    "projection": "Horizontal lateromedial",
+    "side": "right",
+    "expectedFileName": "foot-wb-lat-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "forearm-ap",
+    "examination": "AP forearm",
+    "projection": "Anterior to posterior",
+    "side": "right",
+    "expectedFileName": "forearm-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "forearm-lateral",
+    "examination": "Lateral forearm",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "forearm-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hand-fan-lateral",
+    "examination": "Fan lateral hand",
+    "projection": "Lateromedial with fingers fanned",
+    "side": "right",
+    "expectedFileName": "hand-fan-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hand-lateral-extension",
+    "examination": "Lateral extension hand",
+    "projection": "Lateromedial with digits extended",
+    "side": "right",
+    "expectedFileName": "hand-lateral-extension-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hand-pa-oblique",
+    "examination": "PA oblique hand",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "hand-pa-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hand-pa",
+    "examination": "PA hand",
+    "projection": "Dorsal to palmar",
+    "side": "right",
+    "expectedFileName": "hand-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "heel-axial",
+    "examination": "Axial calcaneus",
+    "projection": "Plantodorsal axial",
+    "side": "right",
+    "expectedFileName": "heel-axial-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "heel-lateral",
+    "examination": "Lateral calcaneus",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "heel-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hip-ap",
+    "examination": "AP hip",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "hip-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hip-clements",
+    "examination": "Clements-Nakayama hip",
+    "projection": "Modified lateral",
+    "side": "right",
+    "expectedFileName": "hip-clements-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hip-cross",
+    "examination": "Cross-table lateral hip",
+    "projection": "Horizontal lateral",
+    "side": "right",
+    "expectedFileName": "hip-cross-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hip-frog",
+    "examination": "Bilateral frog-leg hips",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "hip-frog-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hip-lauenstein",
+    "examination": "Lauenstein hip",
+    "projection": "Lateral",
+    "side": "right",
+    "expectedFileName": "hip-lauenstein-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "holmblad",
+    "examination": "Holmblad \u00b7 intercondylar notch",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "holmblad-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "hughston",
+    "examination": "Hughston \u00b7 patella",
+    "projection": "Tangential",
+    "side": "right",
+    "expectedFileName": "hughston-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "humerus-ap",
+    "examination": "AP humerus",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "humerus-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "humerus-lat",
+    "examination": "Lateral humerus",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "humerus-lat-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "humerus-trans",
+    "examination": "Transthoracic lateral humerus",
+    "projection": "Horizontal lateral",
+    "side": "right",
+    "expectedFileName": "humerus-trans-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "index-lateral",
+    "examination": "Lateral index finger",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "index-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "index-oblique",
+    "examination": "Oblique index finger",
+    "projection": "PA oblique with lateral rotation",
+    "side": "right",
+    "expectedFileName": "index-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "index-pa",
+    "examination": "PA index finger",
+    "projection": "Dorsal to palmar",
+    "side": "right",
+    "expectedFileName": "index-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "infant-andren-von-rosen",
+    "examination": "Andr\u00e9n\u2013von Rosen \u00b7 alignment review",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "infant-andren-von-rosen-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "infant-von-rosen",
+    "examination": "Von Rosen \u00b7 paediatric hip",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "infant-von-rosen-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "judet-iliac",
+    "examination": "Judet \u00b7 iliac oblique",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "judet-iliac-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "judet-obturator",
+    "examination": "Judet \u00b7 obturator oblique",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "judet-obturator-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "knee-ap",
+    "examination": "AP knee",
+    "projection": "Anterior to posterior",
+    "side": "right",
+    "expectedFileName": "knee-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "knee-lat",
+    "examination": "Lateral knee",
+    "projection": "Medial to lateral",
+    "side": "right",
+    "expectedFileName": "knee-lat-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "leg-ap",
+    "examination": "AP tibia and fibula",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "leg-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "leg-lateral",
+    "examination": "Lateral tibia and fibula",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "leg-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "little-lateral",
+    "examination": "Lateral little finger",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "little-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "little-oblique",
+    "examination": "Oblique little finger",
+    "projection": "PA oblique with lateral rotation",
+    "side": "right",
+    "expectedFileName": "little-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "little-pa",
+    "examination": "PA little finger",
+    "projection": "Dorsal to palmar",
+    "side": "right",
+    "expectedFileName": "little-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-ap",
+    "examination": "AP lumbar spine",
+    "projection": "Anterior to posterior",
+    "side": "right",
+    "expectedFileName": "lumbar-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-extension",
+    "examination": "Lumbar extension \u00b7 lateral",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "lumbar-extension-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-flexion",
+    "examination": "Lumbar flexion \u00b7 lateral",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "lumbar-flexion-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-lao",
+    "examination": "LAO lumbar oblique",
+    "projection": "PA oblique",
+    "side": "left",
+    "expectedFileName": "lumbar-lao-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-lateral",
+    "examination": "Lateral lumbar spine",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "lumbar-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-lpo",
+    "examination": "LPO lumbar oblique",
+    "projection": "AP oblique",
+    "side": "left",
+    "expectedFileName": "lumbar-lpo-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-rao",
+    "examination": "RAO lumbar oblique",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "lumbar-rao-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-rpo",
+    "examination": "RPO lumbar oblique",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "lumbar-rpo-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "lumbar-spot",
+    "examination": "L5\u2013S1 lateral spot",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "lumbar-spot-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "merchant",
+    "examination": "Merchant \u00b7 bilateral patella",
+    "projection": "Tangential",
+    "side": "right",
+    "expectedFileName": "merchant-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "middle-lateral",
+    "examination": "Lateral middle finger",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "middle-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "middle-oblique",
+    "examination": "Oblique middle finger",
+    "projection": "PA oblique with lateral rotation",
+    "side": "right",
+    "expectedFileName": "middle-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "middle-pa",
+    "examination": "PA middle finger",
+    "projection": "Dorsal to palmar",
+    "side": "right",
+    "expectedFileName": "middle-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-ap",
+    "examination": "AP cervical \u00b7 straight beam",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "neck-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-axial",
+    "examination": "AP axial cervical",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "neck-axial-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-dens",
+    "examination": "Open-mouth odontoid",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "neck-dens-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-extension",
+    "examination": "Lateral cervical \u00b7 extension",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "neck-extension-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-flexion",
+    "examination": "Lateral cervical \u00b7 flexion",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "neck-flexion-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-lao",
+    "examination": "LAO cervical oblique",
+    "projection": "PA axial oblique",
+    "side": "left",
+    "expectedFileName": "neck-lao-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-lateral",
+    "examination": "Lateral cervical \u00b7 neutral",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "neck-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-lpo",
+    "examination": "LPO cervical oblique",
+    "projection": "AP axial oblique",
+    "side": "left",
+    "expectedFileName": "neck-lpo-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-rao",
+    "examination": "RAO cervical oblique",
+    "projection": "PA axial oblique",
+    "side": "right",
+    "expectedFileName": "neck-rao-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-rpo",
+    "examination": "RPO cervical oblique",
+    "projection": "AP axial oblique",
+    "side": "right",
+    "expectedFileName": "neck-rpo-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-swimmer-tilt",
+    "examination": "Swimmer\u2019s lateral \u00b7 caudal variant",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "neck-swimmer-tilt-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "neck-swimmer",
+    "examination": "Swimmer\u2019s lateral \u00b7 horizontal",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "neck-swimmer-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "pelvis-ap",
+    "examination": "AP pelvis",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "pelvis-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "pelvis-inlet",
+    "examination": "Pelvic inlet",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "pelvis-inlet-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "pelvis-outlet",
+    "examination": "Pelvic outlet",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "pelvis-outlet-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ribs-ap-lower",
+    "examination": "AP lower ribs",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "ribs-ap-lower-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ribs-ap-upper",
+    "examination": "AP upper ribs",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "ribs-ap-upper-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ribs-lpo",
+    "examination": "LPO right upper ribs",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "ribs-lpo-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ribs-pa-lower",
+    "examination": "PA lower ribs",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "ribs-pa-lower-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ribs-pa-upper",
+    "examination": "PA upper ribs",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "ribs-pa-upper-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ribs-rao",
+    "examination": "RAO right upper ribs",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "ribs-rao-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ring-lateral",
+    "examination": "Lateral ring finger",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "ring-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ring-oblique",
+    "examination": "Oblique ring finger",
+    "projection": "PA oblique with lateral rotation",
+    "side": "right",
+    "expectedFileName": "ring-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "ring-pa",
+    "examination": "PA ring finger",
+    "projection": "Dorsal to palmar",
+    "side": "right",
+    "expectedFileName": "ring-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "rosenberg",
+    "examination": "Rosenberg \u00b7 bilateral PA weight-bearing",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "rosenberg-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sacrum-ap",
+    "examination": "AP axial sacrum",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "sacrum-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sacrum-lateral",
+    "examination": "Lateral sacrum",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "sacrum-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sc-serendipity",
+    "examination": "SC joints \u00b7 Serendipity",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "sc-serendipity-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "scaphoid-0",
+    "examination": "Scaphoid series \u00b7 0\u00b0",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "scaphoid-0-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "scaphoid-10",
+    "examination": "Scaphoid series \u00b7 10\u00b0",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "scaphoid-10-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "scaphoid-20",
+    "examination": "Scaphoid series \u00b7 20\u00b0",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "scaphoid-20-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "scaphoid-30",
+    "examination": "Scaphoid series \u00b7 30\u00b0",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "scaphoid-30-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "scapula-ap",
+    "examination": "AP scapula",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "scapula-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "scapula-lat",
+    "examination": "Lateral scapula",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "scapula-lat-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "settegast",
+    "examination": "Settegast \u00b7 patella",
+    "projection": "Tangential",
+    "side": "right",
+    "expectedFileName": "settegast-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-axial",
+    "examination": "Axial shoulder",
+    "projection": "Inferosuperior horizontal",
+    "side": "right",
+    "expectedFileName": "shoulder-axial-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-external",
+    "examination": "AP shoulder \u00b7 external rotation",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "shoulder-external-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-garth",
+    "examination": "Garth shoulder",
+    "projection": "AP oblique axial",
+    "side": "right",
+    "expectedFileName": "shoulder-garth-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-grashey",
+    "examination": "Grashey shoulder",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "shoulder-grashey-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-internal",
+    "examination": "AP shoulder \u00b7 internal rotation",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "shoulder-internal-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-outlet",
+    "examination": "Supraspinatus outlet",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "shoulder-outlet-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-stryker",
+    "examination": "Stryker notch shoulder",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "shoulder-stryker-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-west",
+    "examination": "West Point shoulder",
+    "projection": "Axillary tangent",
+    "side": "right",
+    "expectedFileName": "shoulder-west-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "shoulder-y",
+    "examination": "Scapular Y shoulder",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "shoulder-y-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "si-axial",
+    "examination": "AP axial sacroiliac joints",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "si-axial-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sinus-caldwell",
+    "examination": "Caldwell sinuses",
+    "projection": "PA axial relationship",
+    "side": "right",
+    "expectedFileName": "sinus-caldwell-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sinus-lateral",
+    "examination": "Left lateral sinuses",
+    "projection": "Horizontal lateral",
+    "side": "left",
+    "expectedFileName": "sinus-lateral-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sinus-smv",
+    "examination": "Submentovertex sinuses \u00b7 SMV",
+    "projection": "SMV",
+    "side": "right",
+    "expectedFileName": "sinus-smv-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sinus-waters",
+    "examination": "Waters sinuses",
+    "projection": "Parietoacanthial",
+    "side": "right",
+    "expectedFileName": "sinus-waters-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skull-caldwell",
+    "examination": "PA axial skull \u00b7 Caldwell",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "skull-caldwell-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skull-haas",
+    "examination": "PA axial skull \u00b7 Haas",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "skull-haas-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skull-lateral",
+    "examination": "Left lateral skull",
+    "projection": "Lateral",
+    "side": "left",
+    "expectedFileName": "skull-lateral-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skull-pa",
+    "examination": "PA skull",
+    "projection": "PA",
+    "side": "right",
+    "expectedFileName": "skull-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skull-smv",
+    "examination": "Submentovertex skull \u00b7 SMV",
+    "projection": "SMV",
+    "side": "right",
+    "expectedFileName": "skull-smv-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skull-towne",
+    "examination": "AP axial skull \u00b7 Towne",
+    "projection": "AP axial",
+    "side": "right",
+    "expectedFileName": "skull-towne-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "skyline",
+    "examination": "Skyline \u00b7 inferosuperior patella",
+    "projection": "Tangential",
+    "side": "right",
+    "expectedFileName": "skyline-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "standing-pa",
+    "examination": "PA weight-bearing knee \u00b7 unilateral",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "standing-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sternum-lat",
+    "examination": "Lateral sternum",
+    "projection": "Lateral",
+    "side": "left",
+    "expectedFileName": "sternum-lat-left.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "sternum-rao",
+    "examination": "PA oblique sternum \u00b7 RAO",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "sternum-rao-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "thoracic-ap",
+    "examination": "AP thoracic spine",
+    "projection": "AP",
+    "side": "right",
+    "expectedFileName": "thoracic-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "thoracic-lateral",
+    "examination": "Lateral thoracic spine",
+    "projection": "Right lateral",
+    "side": "right",
+    "expectedFileName": "thoracic-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "thumb-ap",
+    "examination": "AP thumb",
+    "projection": "Palmar to dorsal",
+    "side": "right",
+    "expectedFileName": "thumb-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "thumb-lateral",
+    "examination": "Lateral thumb",
+    "projection": "Lateral",
+    "side": "right",
+    "expectedFileName": "thumb-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "thumb-oblique",
+    "examination": "Oblique thumb",
+    "projection": "PA oblique",
+    "side": "right",
+    "expectedFileName": "thumb-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe1-ap",
+    "examination": "AP great toe",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "toe1-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe1-lateral",
+    "examination": "Lateral great toe",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "toe1-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe1-oblique",
+    "examination": "Oblique great toe",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "toe1-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe2-ap",
+    "examination": "AP second toe",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "toe2-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe2-lateral",
+    "examination": "Lateral second toe",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "toe2-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe2-oblique",
+    "examination": "Oblique second toe",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "toe2-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe3-ap",
+    "examination": "AP third toe",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "toe3-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe3-lateral",
+    "examination": "Lateral third toe",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "toe3-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe3-oblique",
+    "examination": "Oblique third toe",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "toe3-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe4-ap",
+    "examination": "AP fourth toe",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "toe4-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe4-lateral",
+    "examination": "Lateral fourth toe",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "toe4-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe4-oblique",
+    "examination": "Oblique fourth toe",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "toe4-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe5-ap",
+    "examination": "AP little toe",
+    "projection": "AP dorsoplantar",
+    "side": "right",
+    "expectedFileName": "toe5-ap-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe5-lateral",
+    "examination": "Lateral little toe",
+    "projection": "Mediolateral",
+    "side": "right",
+    "expectedFileName": "toe5-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "toe5-oblique",
+    "examination": "Oblique little toe",
+    "projection": "AP oblique",
+    "side": "right",
+    "expectedFileName": "toe5-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "wrist-gh",
+    "examination": "Gaynor\u2013Hart carpal tunnel",
+    "projection": "Inferosuperior tangent",
+    "side": "right",
+    "expectedFileName": "wrist-gh-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "wrist-lateral",
+    "examination": "Lateral wrist",
+    "projection": "Lateromedial",
+    "side": "right",
+    "expectedFileName": "wrist-lateral-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "wrist-marshall",
+    "examination": "Carpal canal \u00b7 Marshall",
+    "projection": "Superoinferior tangent",
+    "side": "right",
+    "expectedFileName": "wrist-marshall-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "wrist-pa-oblique",
+    "examination": "PA oblique wrist",
+    "projection": "PA oblique with lateral rotation",
+    "side": "right",
+    "expectedFileName": "wrist-pa-oblique-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "wrist-pa",
+    "examination": "PA wrist",
+    "projection": "Dorsal to palmar",
+    "side": "right",
+    "expectedFileName": "wrist-pa-right.jpg",
+    "contributor": "",
+    "source": ""
+  },
+  {
+    "id": "wrist-stecher",
+    "examination": "Stecher scaphoid",
+    "projection": "PA axial",
+    "side": "right",
+    "expectedFileName": "wrist-stecher-right.jpg",
+    "contributor": "",
+    "source": ""
+  }
+]
