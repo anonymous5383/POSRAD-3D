@@ -40,12 +40,8 @@ function PatientPlacement({ low }: { low: boolean }) {
     .clone()
     .multiplyScalar((attempt?.x ?? 0) / 100)
     .addScaledVector(plane.up, (attempt?.y ?? 0) / 100);
-  const couchX = useRoom((s) => s.couchX);
-  const couchY = useRoom((s) => s.couchY);
-  const couchZ = useRoom((s) => s.couchZ);
-  const supine = useRoom((s) => s.pose === 'Supine');
   return (
-    <group position={supine ? delta.clone().add(new T.Vector3(couchX, couchY, couchZ)) : delta}>
+    <group position={delta}>
       <PatientBody low={low} />
     </group>
   );
@@ -53,6 +49,9 @@ function PatientPlacement({ low }: { low: boolean }) {
 
 function PatientBody({ low }: { low: boolean }) {
   const roomPose = useRoom((s) => s.pose);
+  const couchX = useRoom((s) => s.couchX);
+  const couchY = useRoom((s) => s.couchY);
+  const couchZ = useRoom((s) => s.couchZ);
   const study = useRoom((s) => s.study);
   const attempt = study?.a;
   const gap = useRoom((s) => s.study?.a.lift ?? s.freeGap);
@@ -160,7 +159,8 @@ function PatientBody({ low }: { low: boolean }) {
     if (!group || !contactCache.current) return;
     const upright =
       position === "Erect" || position === "Seated" || position === "Kneeling";
-    group.position.set(...(upright ? standingPoint : tabletop));
+    if (upright) group.position.set(...standingPoint);
+    else group.position.set(tabletop[0] + couchX, tabletop[1] + couchY, tabletop[2] + couchZ);
     placePatient(
       group,
       rig,
@@ -178,6 +178,9 @@ function PatientBody({ low }: { low: boolean }) {
     rig,
     instruction,
     patientRotation,
+    couchX,
+    couchY,
+    couchZ,
     invalidate,
     attempt?.x,
     attempt?.y,
@@ -319,7 +322,7 @@ function PatientBody({ low }: { low: boolean }) {
   if (position !== "Erect" && position !== "Seated" && position !== "Kneeling")
     return (
       <>
-        <group position={tabletop}>
+        <group position={[tabletop[0] + couchX, tabletop[1] + couchY, tabletop[2] + couchZ]}>
           {gap > 0 && (
             <mesh position={[0, gap / 200, 0]}>
               <boxGeometry args={[2.08, gap / 100, 0.63]} />
@@ -330,7 +333,7 @@ function PatientBody({ low }: { low: boolean }) {
         </group>
         <group
           ref={transitionGroup}
-          position={tabletop}
+          position={[tabletop[0] + couchX, tabletop[1] + couchY, tabletop[2] + couchZ]}
           rotation-y={reversed ? half : -half}
         >
           <group
