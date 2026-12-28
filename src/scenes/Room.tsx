@@ -1,4 +1,4 @@
-import { lowerLegCentre } from "./patientSupport";
+import { standingBalance, lowerLegCentre } from "./patientSupport";
 import type { CameraAction } from "../store/camera";
 import { Suspense, useLayoutEffect, useMemo, useRef, useEffect } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
@@ -174,6 +174,10 @@ function PatientBody({ low }: { low: boolean }) {
       stool,
       upright ? undefined : group.parent?.parent?.position,
     );
+    const balance = position === "Erect" ? {...standingBalance(rig, group.userData.support), feet: Number(group.userData.support.left) + Number(group.userData.support.right), overlaps: group.userData.support.overlaps} : null;
+    const previous = usePatientPose.getState().balance;
+    if (JSON.stringify(balance) !== JSON.stringify(previous))
+      usePatientPose.setState({balance});
     if (position === "Erect") {
       const mid = lowerLegCentre(rig, group.parent?.matrixWorld.elements[13] ?? 0, attempt?.side === "L");
       useRoom.getState().setPlatform(platformCm > 0, mid);

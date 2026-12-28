@@ -219,9 +219,7 @@ export class PatientPoseController {
   setShoulderForward(value: number) {
     this.pose.shoulderForward = T.MathUtils.clamp(value, 0, 100)
     for (const id of ['shoulderLeft', 'shoulderRight'] as PatientJointId[]) {
-      const joint = this.rig.joints.get(id)!
-      joint.position.z =
-        joint.userData.rest.z + this.pose.shoulderForward * 0.0003
+      this.applyJoint(id)
     }
     return this.getPose()
   }
@@ -295,9 +293,10 @@ export class PatientPoseController {
 
   applyPreset(name: keyof typeof patientPosePresets) {
     const preset = patientPosePresets[name]
+    this.pose.shoulderForward = name === 'Standing PA' ? 100 : 0
     this.pose.joints = freshJointValues()
     this.setPatientPosition(preset.position)
-    if (name === 'Hands on hips') {
+    if (name === 'Hands on hips' || name === 'Standing PA') {
       this.reachHip('Left')
       this.reachHip('Right')
       return this.getPose()
@@ -380,6 +379,27 @@ export class PatientPoseController {
       const side = definition.side === 'right' && motion.sideSign ? -1 : 1
       angles[motion.axis] += value * (motion.sign ?? 1) * side
     }
+    // Share arm elevation with the girdle after the initial setting phase.
+    if (/^(shoulder|scapula|clavicle)/.test(joint)) {
+      const side = definition.side === 'left' ? 'Left' : 'Right'
+      const sign = side === 'Left' ? 1 : -1
+      const arm = this.pose.joints[`shoulder${side}`]
+      const elevation = Math.max(arm.abduction - arm.adduction, arm.flexion - arm.extension)
+      const share = T.MathUtils.clamp((elevation - 30) / 3, 0, 50)
+      const forward = this.pose.shoulderForward / 100
+      if (joint.startsWith('clavicle')) {
+        angles.y -= sign * forward * 14
+        angles.z += sign * (share * .25 - forward * 3)
+      } else if (joint.startsWith('scapula')) {
+        angles.z += sign * share * .75
+        angles.y -= sign * forward * 10
+        angles.x -= share * .2
+      } else {
+        this.applyJoint(`clavicle${side}`)
+        this.applyJoint(`scapula${side}`)
+        angles.z -= sign * share
+      }
+    }
     node.rotation.set(
       T.MathUtils.degToRad(angles.x),
       T.MathUtils.degToRad(angles.y),
@@ -392,6 +412,14 @@ export class PatientPoseController {
       const spread = this.rig.profile === 'Girl' ? 18 : 2
       const sign = definition.side === 'left' ? 1 : -1
       node.rotateZ(-sign * T.MathUtils.degToRad(spread))
+    }
+    // Align flexion and deviation to the fitted forearm rather than world axes.
+    if (joint.startsWith('wrist') || joint.startsWith('elbow')) {
+      const side = definition.side === 'left' ? 'Left' : 'Right'
+      const axis = this.rig.joints.get(`wrist${side}`)!.position.clone().normalize()
+      const basis = new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0), axis)
+      if (joint.startsWith('wrist')) node.quaternion.premultiply(basis).multiply(basis.invert())
+      else node.rotateZ((side === 'Left' ? 1 : -1) * .075 * Math.sin(Math.abs(node.rotation.x)))
     }
     if (joint.startsWith('forearm')) {
       const wrist = this.rig.joints.get(

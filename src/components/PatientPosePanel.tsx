@@ -1,5 +1,5 @@
 import { PatientVoice } from './PatientVoice'
-import { PatientDistance } from './Equipment'
+import { Range, PatientDistance } from './Equipment'
 import { AnatomySettings } from './AnatomySettings'
 import { Reach } from './Reach'
 import { useMemo, useRef, useState } from 'react'
@@ -19,7 +19,7 @@ const presetNames = Object.keys(
 
 export function PatientPosePanel() {
   const {
-    pose,
+    pose, balance,
     selectedJoint,
     setJointAngle,
     setPatientPosition,
@@ -143,6 +143,38 @@ export function PatientPosePanel() {
             {step ? 'Remove standing platform (' + step.toFixed(1) + ' cm)' : 'Add standing platform'}
           </button>
         )}
+        {pose.position === 'Erect' && balance && (
+          <p className={balance.unstable ? 'advice' : 'subtext'} aria-live="polite">
+            {balance.feet ? `Estimated support · Left ${balance.left}% · Right ${100-balance.left}%` : "Neither foot supported"}
+            {!balance.overlaps && " · Patient outside Bucky face"}
+            {balance.unstable && ' · Check stance and support before exposure.'}
+          </p>
+        )}
+        <details>
+          <summary>Coordinated movement</summary>
+          <Range label="Roll shoulders forward" units="%" range={[0,100]} value={pose.shoulderForward}
+            change={v => {
+              const room = useRoom.getState()
+              if (room.study?.e.parameter === 'Shoulders forward') room.update({part:v})
+              usePatientPose.getState().setShoulderForward(v)
+            }} />
+          <Range label="Trunk bend" units="°" range={[-35,75]}
+            value={pose.joints.lumbar.flexion + pose.joints.thoracic.flexion - pose.joints.lumbar.extension - pose.joints.thoracic.extension}
+            change={v => {
+              for (const joint of ['lumbar','thoracic'] as const) {
+                const share = joint === 'lumbar' ? .6 : .4
+                setJointAngle(joint,'extension', Math.max(0,-v)*share)
+                setJointAngle(joint,'flexion', Math.max(0,v)*share)
+              }
+            }} />
+          <Range label="Trunk turn with pelvis" units="°" range={[-50,50]}
+            value={pose.joints.pelvis.rotation + pose.joints.lumbar.rotation + pose.joints.thoracic.rotation}
+            change={v => {
+              setJointAngle('pelvis','rotation',v*.3)
+              setJointAngle('lumbar','rotation',v*.1)
+              setJointAngle('thoracic','rotation',v*.6)
+            }} />
+        </details>
         <div className="pose-fields">
           <label>
             Position
@@ -365,6 +397,8 @@ export function PatientPosePanel() {
               onClick={() => {
                 changePosition(patientPosePresets[preset].position)
                 applyPreset(preset)
+                const room = useRoom.getState()
+                if (room.study?.e.parameter === "Shoulders forward") room.update({part: preset === "Standing PA" ? 100 : 0})
                 rotate(
                   preset === 'Standing PA'
                     ? 180

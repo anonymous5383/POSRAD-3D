@@ -64,6 +64,9 @@ export function placePatient(
       }
     }
   }
+  let leftFoot = Infinity, rightFoot = Infinity
+  const leftAnkle = rig.joints.get('ankleLeft')!.getWorldPosition(new T.Vector3())
+  const rightAnkle = rig.joints.get('ankleRight')!.getWorldPosition(new T.Vector3())
   if (!lying) {
     // Preserve the intentional along-detector translation in exam mode.
     const offset = group.parent?.matrixWorld.elements[13] ?? 0
@@ -74,6 +77,13 @@ export function placePatient(
     }
     for (let i = 0; i < points.length; i += 3) {
       p.fromArray(points, i).applyMatrix4(world)
+      if (position === 'Erect' && p.y - base < .012) {
+        const l = p.distanceToSquared(leftAnkle), r = p.distanceToSquared(rightAnkle)
+        if (Math.min(l,r) < .18 ** 2) {
+          if (l < r) leftFoot = Math.min(leftFoot,p.y-base)
+          else rightFoot = Math.min(rightFoot,p.y-base)
+        }
+      }
       if (
         Math.abs(p.y - base + offset - plane.y / 100) < 0.354 &&
         Math.abs(p.x - plane.x / 100) < 0.334
@@ -81,6 +91,8 @@ export function placePatient(
         nearest = Math.min(nearest, p.z)
     }
   }
+  group.userData.support = {left: leftFoot < .012, right: rightFoot < .012,
+    overlaps: Number.isFinite(nearest)}
   if (Number.isFinite(nearest)) {
     const clearance = minimumPatientDistance(lying ? 'table' : 'wall', plane.y) + gap
     const axis = lying ? 'y' : 'z'
@@ -98,4 +110,27 @@ export function lowerLegCentre(rig: PatientRig, supportY: number, left: boolean)
   const ankle = rig.joints.get(left ? 'ankleLeft' : 'ankleRight')!
   const mid = (knee.matrixWorld.elements[13] + ankle.matrixWorld.elements[13]) / 2
   return Math.round((mid - supportY) * 1000) / 10
+}
+
+// Static teaching estimate. Segment weights are approximate fractions, not force readings.
+export function standingBalance(rig: PatientRig, support?: {left:boolean;right:boolean}) {
+  const point = (id: Parameters<typeof rig.joints.get>[0]) =>
+    new T.Vector3().setFromMatrixPosition(rig.joints.get(id)!.matrixWorld)
+  const left = point('ankleLeft'), right = point('ankleRight')
+  const center = point('pelvis').multiplyScalar(.22)
+    .addScaledVector(point('thoracic'), .32).addScaledVector(point('head'), .08)
+  for (const side of ['Left','Right'] as const) {
+    center.addScaledVector(point(`hip${side}`), .06)
+      .addScaledVector(point(`knee${side}`), .07)
+      .addScaledVector(point(`ankle${side}`), .01)
+      .addScaledVector(point(`elbow${side}`), .035)
+      .addScaledVector(point(`wrist${side}`), .015)
+  }
+  const axis = left.clone().sub(right).setY(0)
+  const offset = center.sub(right).setY(0)
+  const fraction = offset.dot(axis) / Math.max(.0001,axis.lengthSq())
+  const distance = offset.addScaledVector(axis,-fraction).length()
+  const lifted = support ? !support.left || !support.right : Math.abs(left.y-right.y) > .035
+  const load = lifted ? Number(support ? support.left : left.y < right.y) : T.MathUtils.clamp(fraction,0,1)
+  return { left: Math.round(load*100), unstable: lifted || distance > .13 || fraction < 0 || fraction > 1 }
 }

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { PatientPoseController, type PatientJointId } from './patientPoseController'
 import { patientJointConfig } from '../data/patient-rig-config'
 import { testPatient } from './testPatient'
-import { breathExpansion, lowerLegCentre, placePatient, supportPoints } from './patientSupport'
+import { standingBalance, breathExpansion, lowerLegCentre, placePatient, supportPoints } from './patientSupport'
 import { standingPoint, tabletop } from './placement'
 import type { PatientRig } from './patientRig'
 
@@ -32,6 +32,7 @@ describe.each(['Boy', 'Girl'] as const)('patient %s', (profile) => {
       placePatient(patient, rig, points, 'Erect', new T.Vector3(141, 60, -107), 0, new T.Group())
     }
     place()
+    expect(patient.userData.support).toMatchObject({left:true,right:true,overlaps:true})
     const mid = lowerLegCentre(rig, 0, false)
     expect(mid).toBeGreaterThan(20)
     expect(mid).toBeLessThan(50)
@@ -130,6 +131,19 @@ describe.each(['Boy', 'Girl'] as const)('patient %s', (profile) => {
     expect(center(/^Left radius/).z).toBeGreaterThan(radius.z + 0.06)
     p.setJointAngle('kneeRight', 'flexion', 90)
     expect(center(/^Right tibia/).z).toBeLessThan(shin.z - 0.09)
+  })
+  it('rolls the scapula and clavicle together and restores neutral', () => {
+    const scap = center(/^Left scapula/), clav = center(/^Left clavicle/)
+    p.setShoulderForward(100)
+    expect(center(/^Left scapula/).x).toBeGreaterThan(scap.x)
+    expect(center(/^Left clavicle/).z).toBeGreaterThan(clav.z)
+    p.setShoulderForward(0)
+    expect(center(/^Left scapula/).distanceTo(scap)).toBeLessThan(.0001)
+    rig.root.updateMatrixWorld(true)
+    const load = standingBalance(rig).left
+    p.setJointAngle('thoracic','lateralFlexion',30)
+    rig.root.updateMatrixWorld(true)
+    expect(standingBalance(rig).left).toBeLessThan(load)
   })
   it('moves chest, lungs and skin together during breathing and holds on request', () => {
     const bone = center(/Body of sternum/),

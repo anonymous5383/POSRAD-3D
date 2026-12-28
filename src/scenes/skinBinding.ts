@@ -108,12 +108,12 @@ export function skinBinding(
         influence,
       )
     } else if (arm) {
-      if (y > elbow.y - 0.034)
-        blend('shoulder' + side, 'elbow' + side, smooth(elbow.y - y, -0.052, 0.034))
-      else if (y > wrist.y + 0.035)
-        blend('elbow' + side, 'forearm' + side, smooth(elbow.y - y, 0.034, 0.23))
-      else if (y > wrist.y - 0.018)
-        blend('forearm' + side, 'wrist' + side, smooth(wrist.y - y, -0.035, 0.018))
+      if (y > elbow.y - 0.045)
+        blend('shoulder' + side, 'elbow' + side, smooth(elbow.y - y, -0.066, 0.045))
+      else if (y > wrist.y + 0.04)
+        blend('elbow' + side, 'forearm' + side, smooth(elbow.y - y, 0.045, Math.max(.09, elbow.y - wrist.y - .04)))
+      else if (y > wrist.y - 0.025)
+        blend('forearm' + side, 'wrist' + side, smooth(wrist.y - y, -0.04, 0.025))
       else digit(fingers, 'wrist', false)
     } else if (y > head.y - 0.047) {
       blend('cervical', 'head', smooth(y, head.y - 0.047, head.y + 0.018))
@@ -131,8 +131,8 @@ export function skinBinding(
         (x < 0.114 ? 'clavicle' : 'scapula') + side,
         smooth(x, 0.04, 0.138) * smooth(y, shoulder.y - 0.083, shoulder.y + 0.017),
       )
-    else if (y > thorax.y - 0.075)
-      blend('lumbar', 'chest', smooth(y, thorax.y - 0.075, thorax.y + 0.103))
+    else if (y > thorax.y - 0.085)
+      blend('lumbar', 'chest', smooth(y, thorax.y - 0.075, thorax.y + 0.115))
     else if (y > lumbar.y - 0.065)
       blend('pelvis', 'lumbar', smooth(y, lumbar.y - 0.065, lumbar.y + 0.077))
     else if (y > hip.y - 0.105)
