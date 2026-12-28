@@ -52,7 +52,8 @@ export function patientCommand(text: string) {
     patient.setPatientPosition(posture)
     if (a) room.update({ position: posture, rotation: 0, x: 0, y: 0 })
     else room.setPose(posture === 'Erect' ? 'Standing' : posture === 'Seated' ? 'Seated' : 'Supine')
-    return 'Posture · ' + posture
+    patient.respond('Understood. I am now ' + posture.toLowerCase() + '.')
+    return 'Patient: Understood. Posture · ' + posture
   }
   const instruction = breathing.get(cmd)
   if (instruction) {
@@ -66,7 +67,9 @@ export function patientCommand(text: string) {
       return 'Holding breath at the current level.'
     if (a) room.update({ breath: instruction })
     else patient.style({ breath: instruction })
-    return instruction
+    const response = instruction === 'Normal breathing' ? 'I can breathe normally now.' : instruction.includes('inhalation') ? 'I will take a deep breath in and hold it.' : instruction === 'Suspend breathing' ? 'I will hold still and hold my breath.' : 'I will follow that breathing instruction.'
+    patient.respond(response)
+    return 'Patient: ' + response
   }
   const turn = cmd.match(
     /^(?:turn|rotate|roll)(?: your body)?(?: to)?(?: the| your)? (left|right)(?: (\d{1,3}|forty five|ninety|thirty|fifteen)(?: degrees?|°)?)?$/,
@@ -87,7 +90,24 @@ export function patientCommand(text: string) {
     if (rotation < -180) rotation += 360
     if (a) room.update({ rotation })
     else room.turn(rotation)
-    return 'Body rotation ' + rotation + '°'
+    const response = turn?.[1] === 'right' ? 'I am turning towards my right.' : turn?.[1] === 'left' ? 'I am turning towards my left.' : 'I am facing forward.'
+    patient.respond(response)
+    return 'Patient: ' + response + ' · Body rotation ' + rotation + '°'
+  }
+  if (/^(?:place|put) your hands? on your hips?$/.test(cmd) || cmd === 'hands on hips') {
+    patient.setShoulderForward(0.25)
+    patient.respond('I am placing my hands on my hips.')
+    return 'Patient: I am placing my hands on my hips.'
+  }
+  if (/^(?:roll|move) your shoulders? forward$/.test(cmd) || cmd === 'shoulders forward') {
+    patient.setShoulderForward(0.8)
+    patient.respond('I am rolling my shoulders forward.')
+    return 'Patient: I am rolling my shoulders forward.'
+  }
+  if (/^(?:do not|don’t|dont) move$/.test(cmd) || cmd === 'stay still' || cmd === 'hold still') {
+    patient.respond('I will not move.')
+    if (a) room.update({ moving: false })
+    return 'Patient: I will not move.'
   }
   const move = cmd.match(
     /^(?:slide|move|shift)(?: yourself)?(?: to)?(?: the| your)? (left|right|up|down)(?: (\d{1,2}|[a-z]+) ?(?:cm|centimet(?:er|re)s?))?$/,

@@ -2,6 +2,7 @@ import { speechIssue } from './speech'
 import { useEffect, useRef, useState } from 'react'
 import { Mic, Square } from 'lucide-react'
 import { patientCommand } from '../store/commands'
+import { usePatientPose } from '../store/patientPose'
 import './voice.css'
 
 type Recognition = {
@@ -32,6 +33,7 @@ export function PatientVoice() {
   const [offlineReady, setOfflineReady] = useState(false)
   const [offlineBusy, setOfflineBusy] = useState(false)
   const [fallback, setFallback] = useState(!Speech)
+  const response = usePatientPose((s) => s.response)
   useEffect(() => {
     let mounted = true
     const engine = Speech as typeof Speech & {
@@ -171,6 +173,7 @@ export function PatientVoice() {
         </p>
       )}
       <div role="status">{status}</div>
+      {response && <div className="patient-response" role="status"><strong>Patient:</strong> {response}</div>}
       <details open={fallback || undefined}>
         <summary>Dictate or type a command</summary>
         <p>

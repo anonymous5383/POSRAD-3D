@@ -31,6 +31,8 @@ interface PatientPoseState {
   selectedPart: string;
   balance: {left:number; unstable:boolean; feet:number; overlaps:boolean} | null;
   revision: number;
+  response: string;
+  respond: (message: string) => void;
   setJointAngle: (
     joint: PatientJointId,
     movement: string,
@@ -73,6 +75,8 @@ export const usePatientPose = create<PatientPoseState>((set) => {
     selectedPart: "",
     balance: null,
     revision: 0,
+    response: '',
+    respond: (message) => set({ response: message }),
     setJointAngle: (joint, movement, degrees) =>
       update(() =>
         patientPoseController.setJointAngle(joint, movement, degrees),
