@@ -48,8 +48,34 @@ export function measurement(mode: string, p: XY[], cm: number) {
 }
 export function makePixels(f: Film, wl: number, ww: number, invert: boolean, processed: boolean) {
   const out = new Uint8ClampedArray(f.pixels.length * 4)
+  // Use a robust detector histogram for the initial display so regional
+  // projections do not appear washed out or nearly black. Slider changes still
+  // use the exact values supplied by the reviewer.
+  let level = wl
+  let width = ww
+  if (wl === 0.5 && ww === 1) {
+    const hist = new Uint32Array(256)
+    let count = 0
+    for (let i = 0; i < f.pixels.length; i++) if (f.mask[i]) {
+      hist[Math.max(0, Math.min(255, Math.floor(f.pixels[i] * 255)))]++
+      count++
+    }
+    const percentile = (q: number) => {
+      let sum = 0
+      const target = count * q
+      for (let i = 0; i < hist.length; i++) {
+        sum += hist[i]
+        if (sum >= target) return i / 255
+      }
+      return 0.5
+    }
+    const low = percentile(0.03)
+    const high = percentile(0.97)
+    level = (low + high) / 2
+    width = Math.max(0.22, high - low)
+  }
   for (let i = 0; i < f.pixels.length; i++) {
-    const v = (f.pixels[i] + (processed ? f.edge[i] * 0.62 : 0) - wl) / ww + 0.5
+    const v = (f.pixels[i] + (processed ? f.edge[i] * 0.48 : 0) - level) / width + 0.5
     out[4 * i] = out[4 * i + 1] = out[4 * i + 2] = f.mask[i] ? (invert ? 1 - v : v) * 255 : 0
     out[4 * i + 3] = 255
   }
