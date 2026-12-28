@@ -86,6 +86,7 @@ function AnatomyVisibility({ e }: { e: Exam }) {
 
 function anatomicalThumbnail(region: string) {
   const value = region.toLowerCase()
+  if (value.includes('abdomen') || value.includes('gastro') || value.includes('bowel')) return 'abdomen'
   if (value.includes('chest') || value.includes('thoracic') || value.includes('rib') || value.includes('sternum')) return 'chest'
   if (value.includes('head') || value.includes('skull') || value.includes('cervical')) return 'head'
   if (value.includes('neck')) return 'neck'
@@ -206,7 +207,7 @@ export function ExamMenu({ choose }: { choose: () => void }) {
               <div className="region-groups" aria-label="Anatomical regions">
                 {regionNames.map((r) => (
                   <button key={r} className="region-card" onClick={() => filter(r)}>
-                    <img src={'/anatomy-thumbnails/' + anatomicalThumbnail(r) + '.svg'} alt="" />
+                    <img src={'/anatomy-thumbnails-real/' + anatomicalThumbnail(r) + '.png'} alt="" />
                     <span><strong>{r[0].toUpperCase() + r.slice(1)}</strong><small>{exams.filter((e) => e.region === r).length} procedures</small></span>
                     <ChevronRight size={18} />
                   </button>
@@ -217,7 +218,7 @@ export function ExamMenu({ choose }: { choose: () => void }) {
             {(region || query) && <div className="catalogue">
               {results.map((e) => (
                 <button key={e.id} onClick={() => select(e)}>
-                  <img loading="lazy" src={'/anatomy-thumbnails/' + anatomicalThumbnail(e.region) + '.svg'} alt={e.region + ' anatomy'} />
+                  <img loading="lazy" src={'/anatomy-thumbnails-real/' + anatomicalThumbnail(e.region) + '.png'} alt={e.region + ' anatomy reference'} />
                   <span>
                     <strong>{e.name}</strong>
                     <small>
@@ -233,8 +234,9 @@ export function ExamMenu({ choose }: { choose: () => void }) {
               ))}
             </div>}
             <p>
-              Choose an anatomical region first, then select a procedure. The cards show an
-              anatomical reference for the region instead of a radiograph.
+              Choose an anatomical region first, then select a procedure. Cards use real
+              anatomy rendered from the supplied patient model. They are teaching references,
+              not pediatric-specific or diagnostic images.
             </p>
             {study && (
               <button className="action" onClick={() => select(null)}>
