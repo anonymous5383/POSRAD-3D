@@ -109,6 +109,14 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
     right = Math.min(w - 1, Math.ceil(right))
     top = Math.max(0, Math.floor(top))
     bottom = Math.min(h - 1, Math.ceil(bottom))
+    if (p.kind === 'lung' && bottom > top) {
+      const centre = w / 2
+      for (let i = 0; i < pts.length; i += 3) {
+        const t = clamp((pts[i + 1] - top) / Math.max(1, bottom - top), 0, 1)
+        const taper = 0.72 + 0.28 * Math.sin(Math.PI * t)
+        pts[i] = centre + (pts[i] - centre) * taper
+      }
+    }
     for (let t = 0; t < f.length; t += 3) {
       const i = f[t] * 3,
         j = f[t + 1] * 3,
