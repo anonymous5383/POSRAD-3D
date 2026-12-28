@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Scan } from 'lucide-react'
-import { stations, example, originalChart, type Exam } from '../data/exams'
+import { exams, stations, example, originalChart, type Exam } from '../data/exams'
 import { useRoom } from '../store/room'
 import { Rendered } from './Review'
 import { Sheet } from './Exam'
 
-// Free-room chest exposures use the same canonical PA chest profile as the
-// selected chest examination. This keeps both entry points on one projection
-// and detector/anatomy path instead of producing a different live-rig image.
-const e: Exam = {...stations[0], id:'free-room', name:'Room exposure'}
-const chart = originalChart(e)
-function captureRoom() {
+// Free-room exposures reuse the last selected examination definition. This
+// keeps every region on the same projection, anatomy asset and renderer path
+// as its guided examination, instead of maintaining a second approximation.
+const fallbackExam: Exam = stations[0]
+function captureRoom(e: Exam) {
+  const chart = originalChart(e)
   const r = useRoom.getState()
   const a = {...example(e,chart), setup:r.setup, patientType:r.patientType, rotation:0}
-  return {a}
+  return {a, e, chart}
 }
 export function RoomExposure(){
   const studying = useRoom(s=>!!s.study)
+  const lastExamId = useRoom(s=>s.lastExamId)
+  const selectedExam = exams.find((item) => item.id === lastExamId) ?? fallbackExam
   const [shot,setShot] = useState<ReturnType<typeof captureRoom>>()
   const [phase, setPhase] = useState<'idle'|'preparing'|'ready'|'exposing'>('idle')
   const [ambient, setAmbient] = useState(false)
@@ -55,7 +57,7 @@ export function RoomExposure(){
     sound(760)
     setPhase('exposing')
     window.setTimeout(() => {
-      setShot(captureRoom())
+      setShot(captureRoom(selectedExam))
       setPhase('idle')
     }, 650)
   }
@@ -96,9 +98,9 @@ export function RoomExposure(){
     </button>
     {shot && <Sheet title="Room exposure · Unscored practice" kind="review-sheet" close={close}>
       <div className="review-layout">
-        <Rendered e={e} a={shot.a} c={chart}/>
+        <Rendered e={shot.e} a={shot.a} c={shot.chart}/>
         <aside className="feedback"><h3>Explore</h3>
-        <p>PA chest projection using the same anatomy and detector path as the Chest examination. Check the projected anatomy against the field edges.</p>
+        <p>{shot.e.name} projection using the same anatomy and detector path as its examination. Check the projected anatomy against the field edges.</p>
         <button className="solid" onClick={close}>Back to room</button></aside>
       </div>
     </Sheet>}

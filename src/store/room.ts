@@ -60,6 +60,8 @@ interface LabState extends Record<Layer, boolean> {
   anatomyOverrides: Record<string, AnatomyOverride>;
   setAnatomyOverride: (part: string, patch: Partial<AnatomyOverride>) => void;
   study: Study | null;
+  /** Last selected examination, used by free-room exposure after leaving a study. */
+  lastExamId: string | null;
   start: (e: Exam | null) => void;
   update: (a: Partial<Attempt>) => void;
   display: (x: Partial<Omit<Study, "e" | "a">>) => void;
@@ -96,6 +98,7 @@ const initial = {
   anatomyOverrides: {} as Record<string, AnatomyOverride>,
   surfaceLandmarks: false,
   study: null,
+  lastExamId: null,
   pose: "Supine" as const,
   yaw: 0,
   reversed: false,
@@ -157,6 +160,7 @@ export const useRoom = create<LabState>((set, get) => ({
     if (!e) {
       set((s) => ({
         ...initial,
+        lastExamId: s.lastExamId,
         patientType: s.patientType,
         anatomyView: s.anatomyView,
         skinOpacity: s.skinOpacity,
@@ -170,6 +174,7 @@ export const useRoom = create<LabState>((set, get) => ({
       a = { ...initialExam(e, chart), patientType: get().patientType };
     set((s) => ({
       ...initial,
+      lastExamId: e.id,
       patientType: s.patientType,
       anatomyView: s.anatomyView,
       skinOpacity: s.skinOpacity,
