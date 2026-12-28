@@ -1,6 +1,6 @@
 import { Activity } from './Learn'
 import { useLearn, learn } from '../store/learn'
-import { ExamMenu, ExamPanel } from './Exam'
+import { ExamPanel } from './Exam'
 import {
   Camera,
   Eye,
@@ -98,9 +98,8 @@ export function Controls({ close }: { close: () => void }) {
             <div className="section-head">
               <h2><ScanLine /> Exposure</h2>
             </div>
-            <p className="subtext">Choose an examination or position manually. Both routes use the same exposure pipeline and image review.</p>
+            <p className="subtext">Choose an examination from the single Exams control above, then position manually here. Both use the same exposure pipeline and image review.</p>
             <div className="flex gap-2">
-              <ExamMenu choose={() => undefined} />
               <button className="tile" onClick={() => s.open('Equipment', 'Tube')}>Manual positioning</button>
             </div>
           </section>
