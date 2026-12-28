@@ -251,11 +251,18 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
               Math.max(0.015, 1 - shift(X)) *
               (1 - (0.14 * Y) / g.h),
           )
-      const rawDensity =
+      // The ray rasteriser above produces a material line integral. Convert it
+      // to detector signal with a Beer–Lambert-style response rather than a
+      // purely linear brightness sum. This is still an educational surrogate:
+      // coefficients are relative and are not a calibrated patient/detector
+      // model.
+      const lineIntegral =
         soft * (tissue[i] + organs[i]) +
         hard * (blur[i] * 0.56 + bone[i] * 0.44) * (1 + (random() - 0.5) * 0.12)
-      // Compress dense superimposed anatomy while preserving the thin cortical edges.
-      const density = e.batch ? 0.96 * (1 - Math.exp(-rawDensity * 1.27)) : rawDensity
+      const transmission = Math.exp(-Math.max(0, lineIntegral) * 1.1)
+      // Compress dense superimposed anatomy while preserving the thin cortical
+      // edges. The batch curve remains available for the existing exercises.
+      const density = e.batch ? 0.96 * (1 - transmission ** 1.27) : 1 - transmission
       const noise = ((random() + random() + random() - 1.5) * 0.028) / Math.sqrt(ratio)
       values[i] = clamp(0.045 + (density - 0.38) * gain + 0.38 - 0.15 * Math.log2(ratio) + (includeNoise ? noise : 0), 0, 1)
     }
