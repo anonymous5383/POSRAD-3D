@@ -58,6 +58,8 @@ function captureRoom(e: Exam, base?: ReturnType<typeof useRoom.getState>['study'
   return {a, e, chart}
 }
 export function RoomExposure(){
+  const machineOn = useRoom(s=>s.machineOn)
+  const toggleMachine = useRoom(s=>s.toggleMachine)
   const study = useRoom(s=>s.study)
   const setup = useRoom(s=>s.setup)
   const selectedExam = study?.e ?? examForCollimation(setup)
@@ -65,6 +67,17 @@ export function RoomExposure(){
   const [phase, setPhase] = useState<'idle'|'preparing'|'ready'|'exposing'>('idle')
   const [ambient, setAmbient] = useState(false)
   const ambientAudio = useRef<{ context: AudioContext; oscillators: OscillatorNode[]; gain: GainNode } | null>(null)
+  useEffect(() => {
+    if (!machineOn) return
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioContextClass) return
+    const context = new AudioContextClass(), gain = context.createGain()
+    gain.gain.value = 0.012
+    gain.connect(context.destination)
+    const oscillators = [55, 110].map((frequency) => { const oscillator = context.createOscillator(); oscillator.type = 'sine'; oscillator.frequency.value = frequency; oscillator.connect(gain); oscillator.start(); return oscillator })
+    ambientAudio.current = { context, oscillators, gain }
+    return () => { oscillators.forEach((oscillator) => oscillator.stop()); void context.close(); ambientAudio.current = null }
+  }, [machineOn])
   useEffect(() => () => {
     const audio = ambientAudio.current
     if (audio) {
@@ -73,6 +86,7 @@ export function RoomExposure(){
       window.setTimeout(() => void audio.context.close(), 250)
     }
   }, [])
+  if (!machineOn) return <button className="room-expose exposure-control" onClick={toggleMachine} aria-label="Turn on X-ray machine"><span className="exposure-label">Turn on machine</span></button>
   if (!study) return <ExamMenu choose={() => undefined} />
   const close=()=>setShot(undefined)
   const sound = (frequency: number) => {

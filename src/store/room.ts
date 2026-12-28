@@ -49,6 +49,8 @@ export interface AnatomyOverride {
 }
 interface LabState extends Record<Layer, boolean> {
   freeGap: number;
+  machineOn: boolean;
+  toggleMachine: () => void;
   setGap: (cm: number) => void;
   patientType: "Boy" | "Girl";
   skinOpacity: number;
@@ -92,6 +94,7 @@ interface LabState extends Record<Layer, boolean> {
 const table = newSetup("table");
 const initial = {
   freeGap: 0,
+  machineOn: false,
   patientType: "Girl" as const,
   anatomyView: "Skeleton" as const,
   skinOpacity: 0.18,
@@ -122,6 +125,7 @@ const initial = {
 };
 export const useRoom = create<LabState>((set, get) => ({
   ...initial,
+  toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
   setGap: (cm) => {
     if (!Number.isFinite(cm)) return;
     const lift = Math.max(0, Math.min(10, Math.round(cm * 100) / 100));
