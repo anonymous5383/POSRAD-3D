@@ -20,7 +20,11 @@ self.onmessage = async ({
 }) => {
   try {
     const { e, a, c, id } = data;
-    const parts = data.parts ?? await loadParts(e.asset ?? e.region);
+    const requestedAsset = e.asset ?? e.region;
+    const asset = requestedAsset === 'chest'
+      ? (a.patientType === 'Girl' ? 'chest-custom-female' : 'chest-custom')
+      : requestedAsset;
+    const parts = data.parts ?? await loadParts(asset);
     const f = render(
       e,
       a,
