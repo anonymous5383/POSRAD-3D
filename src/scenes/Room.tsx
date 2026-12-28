@@ -170,6 +170,7 @@ function PatientBody({ low }: { low: boolean }) {
       gap,
       stool,
     );
+    if (!upright) group.position.y += couchY;
     invalidate();
   }, [
     position,
