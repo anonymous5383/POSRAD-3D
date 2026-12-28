@@ -1086,3 +1086,6 @@ dialog.sacral-reference {
 .anatomy-layer-row input[type='checkbox'] { justify-self: center; accent-color: var(--mint); }
 .anatomy-layer-row input[type='number'] { width: 100%; min-width: 0; padding: 3px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); color: var(--text); }
 .anatomy-layers > .small-action { margin: 8px; }
+.machine-power { display:flex; align-items:center; gap:6px; border:1px solid #4f6472; border-radius:999px; padding:7px 10px; font-size:.78rem; font-weight:700; color:#d7e7ee; background:#17242d; }
+.machine-power.on { border-color:#4dd8b5; color:#8ff5d8; }
+.machine-power.off { border-color:#e59b75; color:#ffd0bb; }

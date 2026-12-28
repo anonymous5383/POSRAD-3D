@@ -5,7 +5,7 @@ import './learning.css'
 import { Review } from './components/Review'
 import { useEffect, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
-import { BookOpen, Keyboard, Settings2, CircleHelp, ShieldCheck, Cpu } from 'lucide-react'
+import { BookOpen, Keyboard, Settings2, CircleHelp, ShieldCheck, Cpu, Power } from 'lucide-react'
 import { useRoom, usePrefs } from './store/room'
 import { moveCamera, type CameraAction } from './store/camera'
 import { views } from './data/room'
@@ -19,6 +19,8 @@ export default function App() {
   const [panel, setPanel] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const prefs = usePrefs()
+  const machineOn = useRoom((s) => s.machineOn)
+  const toggleMachine = useRoom((s) => s.toggleMachine)
   const reviewing = useRoom((s) => !!s.study?.review)
   useEffect(() => {
     document.getElementById('app-boot')?.remove()
@@ -99,6 +101,9 @@ export default function App() {
             <span className="subtitle">Radiographic Positioning Simulator</span>
           </div>
           <nav className="flex items-center">
+            <button className={'machine-power ' + (machineOn ? 'on' : 'off')} onClick={toggleMachine} aria-pressed={machineOn} aria-label={machineOn ? 'Turn off X-ray machine' : 'Turn on X-ray machine'} title={machineOn ? 'Turn off X-ray machine' : 'Turn on X-ray machine'}>
+              <Power size={17} /> <span>Machine {machineOn ? 'ON' : 'OFF'}</span>
+            </button>
             <RoomExposure />
             <LearnButton
               begin={() => {
