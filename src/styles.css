@@ -1203,6 +1203,60 @@ footer {
     overflow: auto;
   }
 }
+
+/* Phone workspace mode: keep the patient view primary and use the controls
+   as a compact bottom sheet that can be opened only when needed. */
+@media (max-width: 659px) and (orientation: portrait) {
+  .workspace {
+    display: block;
+    min-height: 0;
+  }
+
+  .workspace .small-only {
+    display: inline-flex;
+  }
+
+  .controls,
+  .controls.panel-hidden {
+    display: none;
+    position: fixed;
+    z-index: 8;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    height: min(46dvh, 430px);
+    max-height: 46dvh;
+    border-left: 0;
+    border-top: 1px solid var(--edge);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 35px #06142366;
+  }
+
+  .panel-open .controls {
+    display: flex;
+  }
+
+  .viewport {
+    min-height: calc(100dvh - 100px);
+    height: calc(100dvh - 100px);
+  }
+
+  .viewport-bottom {
+    bottom: 10px;
+  }
+
+  .panel-tabs {
+    gap: 11px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .panel-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
 @media (min-width: 660px) and (max-width: 925px) and (orientation: portrait) {
   .controls {
     height: 265px;

@@ -195,7 +195,7 @@ export default function Viewport({
             </button>
           )}
           {!expanded && (
-            <button className="icon glass small-only" aria-label="Scene controls" onClick={panel}>
+            <button className="icon glass small-only" aria-label="Open scene controls" title="Open controls" onClick={panel}>
               <SlidersHorizontal />
             </button>
           )}
