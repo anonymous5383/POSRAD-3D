@@ -43,6 +43,21 @@ import { alignment, landmarks, project, sourceLocal } from '../utils/imaging/mod
 import { exposure } from '../utils/imaging/render'
 import { loadParts, type Part } from '../utils/imaging/model'
 
+const clinicalWorkflowSteps = [
+  ['request', 'Receive and confirm the examination request'],
+  ['identity', 'Confirm patient identity using three identifiers'],
+  ['history', 'Check clinical history, pregnancy status and precautions'],
+  ['explain', 'Explain the procedure and answer questions'],
+  ['position', 'Prepare and position the patient'],
+  ['factors', 'Select exposure factors and receptor'],
+  ['collimate', 'Collimate and place the anatomical marker'],
+  ['breath', 'Give breathing or stillness instructions'],
+  ['expose', 'Prepare the room and expose'],
+  ['review', 'Review the radiograph for coverage and quality'],
+  ['decision', 'Accept the image or reject and repeat safely'],
+  ['document', 'Document the examination and complete the workflow'],
+] as const
+
 function AnatomyVisibility({ e }: { e: Exam }) {
   const [parts, setParts] = useState<Part[]>([])
   const overrides = useRoom((s) => s.anatomyOverrides)
@@ -632,7 +647,7 @@ function EditChart({ e, chart, close }: { e: Exam; chart: Chart; close: () => vo
 }
 export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) {
   const state = useRoom(),
-    { study, update, display, open, change, setup: s } = state
+    { study, update, display, open, change, setup: s, clinicalSteps: completedSteps, setClinicalStep } = state
   const { mode, finished } = useLearn()
   const blind = noHints(mode)
   const { e, a, ghost, opacity, showLabels, chart } = study!
@@ -855,8 +870,19 @@ export function ExamPanel({ workflowOnly = false }: { workflowOnly?: boolean }) 
           <>
             <h3>
               <ClipboardList />
-              Before exposure
+              Clinical workflow
             </h3>
+            <p className="subtext">Complete the sequence in order. This is a training checklist; local policy and supervision always take priority.</p>
+            <div className="workflow-checklist" aria-label="Clinical examination sequence">
+              {clinicalWorkflowSteps.map(([id, text], index) => {
+                const priorDone = index === 0 || !!completedSteps[clinicalWorkflowSteps[index - 1][0]]
+                return <label key={id} className="task-row">
+                  <input type="checkbox" checked={!!completedSteps[id]} disabled={!priorDone && !completedSteps[id]} onChange={ev => setClinicalStep(id, ev.target.checked)} />
+                  <span>{index + 1}. {text}</span>
+                </label>
+              })}
+            </div>
+            <h4>Preparation checks</h4>
             <p className="subtext">{!blind && e.support + '. ' + e.alternative}</p>
             {checkItems.map(([id, text]) => (
               <label key={id} className="task-row">

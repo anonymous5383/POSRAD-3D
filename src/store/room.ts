@@ -80,6 +80,8 @@ interface LabState extends Record<Layer, boolean> {
   setMobileUnit: (active: boolean) => void;
   procedure: Exam[];
   toggleProcedureExam: (exam: Exam) => void;
+  clinicalSteps: Record<string, boolean>;
+  setClinicalStep: (step: string, done: boolean) => void;
   machineOn: boolean;
   toggleMachine: () => void;
   couchX: number;
@@ -136,6 +138,7 @@ const initial = {
   platformCm: 0,
   midLegCm: 26,
   mobileUnit: false,
+  clinicalSteps: {} as Record<string, boolean>,
   collision: null,
   machineOn: false,
   couchX: 0,
@@ -192,6 +195,7 @@ export const useRoom = create<LabState>((set, get) => ({
     }));
   },
   procedure: [],
+  setClinicalStep: (step, done) => set((s) => ({ clinicalSteps: { ...s.clinicalSteps, [step]: done }, revision: s.revision + 1 })),
   toggleProcedureExam: (exam) => set(({ procedure }) => ({
     procedure: procedure.some(item => item.id === exam.id)
       ? procedure.filter(item => item.id !== exam.id)
