@@ -84,6 +84,20 @@ function AnatomyVisibility({ e }: { e: Exam }) {
   </details>
 }
 
+function anatomicalThumbnail(region: string) {
+  const value = region.toLowerCase()
+  if (value.includes('chest') || value.includes('thoracic') || value.includes('rib') || value.includes('sternum')) return 'chest'
+  if (value.includes('head') || value.includes('skull') || value.includes('cervical')) return 'head'
+  if (value.includes('neck')) return 'neck'
+  if (value.includes('hand') || value.includes('finger') || value.includes('wrist')) return 'hand'
+  if (value.includes('foot') || value.includes('toe') || value.includes('ankle') || value.includes('calcaneus')) return 'foot'
+  if (value.includes('leg') || value.includes('knee') || value.includes('femur') || value.includes('tibia')) return 'leg'
+  if (value.includes('pelvis') || value.includes('hip') || value.includes('sacrum') || value.includes('coccyx')) return 'pelvis'
+  if (value.includes('arm') || value.includes('shoulder') || value.includes('elbow') || value.includes('humerus') || value.includes('clavicle')) return 'arm'
+  if (value.includes('lumbar') || value.includes('spine')) return 'torso'
+  return 'default'
+}
+
 export function Sheet({
   children,
   close,
@@ -127,20 +141,10 @@ export function ExamMenu({ choose }: { choose: () => void }) {
   const [open, set] = useState(false)
   const [query, search] = useState(''),
     [region, filter] = useState('')
-  const [scope, setScope] = useState('All')
+  const regionNames = [...new Set(exams.map((e) => e.region))].sort()
   const results = exams.filter(
     (e) =>
       (!region || e.region === region) &&
-      (scope === 'All' ||
-        (scope.startsWith('Stage ')
-          ? e.batch === scope.slice(6) ||
-            (scope === 'Stage 5J' && e.id === 'chest-pa') ||
-            (scope === 'Stage 5G' &&
-              ['lumbar-ap', 'neck-swimmer', 'neck-swimmer-tilt'].includes(e.id)) ||
-            (scope === 'Stage 5D' && ['knee-ap', 'knee-lat'].includes(e.id))
-          : scope === 'Specialist'
-            ? e.specialist
-            : !e.specialist)) &&
       query
         .toLowerCase()
         .trim()
@@ -161,7 +165,6 @@ export function ExamMenu({ choose }: { choose: () => void }) {
         className="exams-button"
         onClick={() => {
           set(true)
-          setScope('All')
           search('')
           filter('')
         }}
@@ -178,29 +181,6 @@ export function ExamMenu({ choose }: { choose: () => void }) {
               Practise with the patient model. Each view has a provisional reference,
               adjustable equipment and a scored exposure.
             </p>
-            <div className="batch-tabs">
-              {[
-                'All',
-                'Stage 5M',
-                'Stage 5L',
-                'Stage 5K',
-                'Stage 5J',
-                'Stage 5I',
-                'Stage 5H',
-                'Stage 5G',
-                'Stage 5F',
-                'Stage 5E',
-                'Stage 5D',
-                'Stage 5C',
-                'Stage 5B',
-                'Routine',
-                'Specialist',
-              ].map((t) => (
-                <button key={t} aria-pressed={scope === t} onClick={() => setScope(t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
             <div className="exam-filters">
               <input
                 type="search"
@@ -214,28 +194,36 @@ export function ExamMenu({ choose }: { choose: () => void }) {
                 value={region}
                 onChange={(ev) => filter(ev.target.value)}
               >
-                <option value="">All regions</option>
-                {[...new Set(exams.map((e) => e.region))].sort().map((r) => (
+                <option value="">Choose an anatomical region</option>
+                {regionNames.map((r) => (
                   <option key={r} value={r}>
                     {r[0].toUpperCase() + r.slice(1)}
                   </option>
                 ))}
               </select>
             </div>
-            <p aria-live="polite">
-              {results.length
-                ? results.length + ' of ' + exams.length + ' views'
-                : 'No matching views. Try a different digit or region.'}
-            </p>
-            <div className="catalogue">
+            {!region && !query && (
+              <div className="region-groups" aria-label="Anatomical regions">
+                {regionNames.map((r) => (
+                  <button key={r} className="region-card" onClick={() => filter(r)}>
+                    <img src={'/anatomy-thumbnails/' + anatomicalThumbnail(r) + '.svg'} alt="" />
+                    <span><strong>{r[0].toUpperCase() + r.slice(1)}</strong><small>{exams.filter((e) => e.region === r).length} procedures</small></span>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+              </div>
+            )}
+            {(region || query) && <p aria-live="polite">{results.length + ' procedures in ' + (region || 'all regions')}</p>}
+            {(region || query) && <div className="catalogue">
               {results.map((e) => (
                 <button key={e.id} onClick={() => select(e)}>
-                  <img loading="lazy" src={'/examples/' + e.id + '.webp'} alt="" />
+                  <img loading="lazy" src={'/anatomy-thumbnails/' + anatomicalThumbnail(e.region) + '.svg'} alt={e.region + ' anatomy'} />
                   <span>
                     <strong>{e.name}</strong>
                     <small>
                       {e.posture} ·{' '}
                       {e.station === 'wall' ? 'Wall Bucky' : tabletop(e) ? 'Tabletop' : 'Table Bucky'}
+                      {e.batch && ' · Stage ' + e.batch}
                       {e.specialist && <em> · Specialist</em>}
                       {e.synthetic && ' · Synthetic exposure'}
                     </small>
@@ -243,10 +231,10 @@ export function ExamMenu({ choose }: { choose: () => void }) {
                   <ChevronRight size={18} />
                 </button>
               ))}
-            </div>
+            </div>}
             <p>
-              These synthetic images illustrate the available exercises. Starting a view resets the
-              current setup.
+              Choose an anatomical region first, then select a procedure. The cards show an
+              anatomical reference for the region instead of a radiograph.
             </p>
             {study && (
               <button className="action" onClick={() => select(null)}>

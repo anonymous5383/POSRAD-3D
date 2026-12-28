@@ -46,6 +46,39 @@ dialog.review-sheet > section {
   gap: 7px;
   margin: 15px 0;
 }
+.region-groups {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+.region-card {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 13px 0 0;
+  gap: 14px;
+  color: var(--text);
+  text-align: left;
+  background: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.region-card:hover {
+  border-color: var(--mint);
+  background: var(--surface);
+}
+.region-card img {
+  width: 82px;
+  height: 64px;
+  object-fit: contain;
+  padding: 5px;
+  background: #10222b;
+}
+.region-card strong, .region-card small {
+  display: block;
+}
+.region-card small { color: var(--muted); margin-top: 4px; }
+.region-card svg { margin-left: auto; color: var(--mint); }
 .catalogue button {
   display: flex;
   justify-content: flex-start;
