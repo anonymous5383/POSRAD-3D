@@ -277,9 +277,21 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
         + (.35 + .4 * energy) * Math.exp(-.79 * tau) : Math.exp(-Math.max(0, lineIntegral) * 1.1)
       // Compress dense superimposed anatomy while preserving the thin cortical
       // edges. The batch curve remains available for the existing exercises.
-      const density = !posed && e.batch ? 0.96 * (1 - transmission ** 1.27) : 1 - transmission
-      const noise = ((random() + random() + random() - 1.5) * 0.028) / Math.sqrt(ratio)
-      values[i] = clamp(0.045 + (density - 0.38) * gain + 0.38 - 0.15 * Math.log2(ratio) + (includeNoise ? noise : 0), 0, 1)
+      // Detector response: a soft scatter floor, logarithmic latitude and
+      // exposure-dependent quantum mottle. This avoids the flat, vector-like
+      // appearance of a clean synthetic mask while keeping the projection
+      // deterministic for teaching comparisons.
+      const scatter = 0.055 + 0.035 * (1 - Math.min(1, Math.max(0, ratio)))
+      const attenuation = Math.max(0, 1 - Math.exp(-1.18 * tau))
+      const density = !posed && e.batch ? 0.96 * (1 - transmission ** 1.27) : attenuation
+      const heel = (0.5 - X / Math.max(1, g.w)) * 0.035
+      const broadTexture = (Math.sin(X * 0.19 + Y * 0.07) + Math.sin(X * 0.043 - Y * 0.13)) * 0.004
+      const quantum = ((random() + random() + random() - 1.5) * (0.018 + 0.018 / Math.sqrt(Math.max(0.12, ratio))))
+      const noise = includeNoise ? quantum + broadTexture + heel : 0
+      // Keep enough latitude for small phalangeal changes to remain visible
+      // after projection, while retaining a film-like shoulder in the curve.
+      const latitude = 0.27 + 0.82 * Math.pow(Math.max(0, density), 0.72)
+      values[i] = clamp(scatter + (1 - scatter) * (0.045 + (latitude - 0.38) * gain + 0.36 - 0.12 * Math.log2(Math.max(0.25, ratio))) + noise, 0, 1)
     }
   const oid = posed ? s.oid : e.depth + a.lift
   const pen = objectGeometry(g.sid, oid, s.focalSpot, 0).penumbra
