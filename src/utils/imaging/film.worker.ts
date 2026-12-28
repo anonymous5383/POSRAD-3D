@@ -22,7 +22,10 @@ self.onmessage = async ({
     const { e, a, c, id } = data;
     const requestedAsset = e.asset ?? e.region;
     const asset = requestedAsset === 'chest' ? 'chest-custom' : requestedAsset;
-    const parts = data.parts ?? await loadParts(asset);
+    const loadedParts = data.parts ?? await loadParts(asset);
+    const parts = a.patientType === 'Girl'
+      ? loadedParts.filter((part) => part.group !== 'lungs')
+      : loadedParts;
     const f = render(
       e,
       a,
