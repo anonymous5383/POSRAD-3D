@@ -1,15 +1,19 @@
+import { speechIssue } from './speech'
 import { useEffect, useRef, useState } from 'react'
 import { Mic, Square } from 'lucide-react'
 import { patientCommand } from '../store/commands'
 import './voice.css'
 
 type Recognition = {
+  processLocally?: boolean
   lang: string
   continuous: boolean
   interimResults: boolean
   start(): void
   abort(): void
-  onresult: (event: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void
+  onresult: (event: {
+    results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>
+  }) => void
   onerror: (event: { error: string }) => void
   onend: () => void
 }
@@ -24,6 +28,32 @@ export function PatientVoice() {
   const [listening, setListening] = useState(false)
   const [status, setStatus] = useState('')
   const [text, setText] = useState('')
+  const [local, setLocal] = useState(false)
+  const [fallback, setFallback] = useState(!Speech)
+  useEffect(() => {
+    let mounted = true
+    const engine = Speech as typeof Speech & {
+      available?: (options: {
+        langs: string[]
+        processLocally: boolean
+      }) => Promise<string>
+    }
+    async function check() {
+      try {
+        const result = await engine?.available?.({
+          langs: ['en-US'],
+          processLocally: true,
+        })
+        if (mounted && result === 'available') setLocal(true)
+      } catch {
+        /* Optional capability may be restricted in embedded browsers. */
+      }
+    }
+    void check()
+    return () => {
+      mounted = false
+    }
+  }, [Speech])
   function stop() {
     const mic = active.current
     active.current = null
@@ -54,6 +84,7 @@ export function PatientVoice() {
     try {
       const mic = new Speech()
       active.current = mic
+      if (local) mic.processLocally = true
       mic.lang = 'en-US'
       mic.continuous = false
       mic.interimResults = false
@@ -68,19 +99,18 @@ export function PatientVoice() {
         const heard = e.results[0][0].transcript.trim()
         finish('“' + heard + '” · ' + patientCommand(heard))
       }
-      mic.onerror = (e) =>
-        finish(
-          e.error === 'not-allowed' || e.error === 'service-not-allowed'
-            ? 'Microphone blocked. Allow access or type below.'
-            : e.error === 'no-speech'
-              ? 'No speech heard. Try again.'
-              : 'Speech unavailable. Try typing below.',
-        )
+      mic.onerror = (e) => {
+        if (active.current !== mic) return
+        if (local && e.error === 'language-not-supported') setLocal(false)
+        setFallback(true)
+        finish(speechIssue(e.error))
+      }
       mic.onend = () => finish('No command heard. Try again.')
       setListening(true)
       setStatus('Listening for one instruction…')
       mic.start()
     } catch {
+      setFallback(true)
       stop()
       setListening(false)
       setStatus('Unable to start. Type a command below.')
@@ -89,21 +119,40 @@ export function PatientVoice() {
   return (
     <div className="patient-voice">
       {Speech ? (
-        <button type="button" className="small-action" aria-pressed={listening} onClick={listen}>
+        <button
+          type="button"
+          className="small-action"
+          aria-pressed={listening}
+          onClick={listen}
+        >
           {listening ? <Square size={16} /> : <Mic size={17} />}{' '}
           {listening ? 'Stop listening' : 'Speak to patient'}
         </button>
       ) : (
         <p>Voice unavailable in this browser. Type below.</p>
       )}
-      {Speech && <p>One command per tap. Your browser may send audio to its speech service.</p>}
+      {Speech && (
+        <p>
+          One command per tap.{' '}
+          {local
+            ? 'On-device English recognition.'
+            : 'Your browser may send audio to its speech service.'}
+        </p>
+      )}
       <div role="status">{status}</div>
-      <details open={!Speech || undefined}>
-        <summary>Examples and typed commands</summary>
+      <details open={fallback || undefined}>
+        <summary>Dictate or type a command</summary>
+        <p>
+          Tap the field and use your keyboard microphone, or press Windows + H
+          on a PC. Check the words, then tap Apply.
+        </p>
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            if (!active.current) setStatus(patientCommand(text))
+            if (!active.current) {
+              setStatus(patientCommand(text))
+              setText('')
+            }
           }}
         >
           <input
@@ -120,8 +169,14 @@ export function PatientVoice() {
         </form>
         <p>Stand up · Sit down · Lie on your back · Lie on your stomach</p>
         <p>Turn right (90°) · Turn left 45 degrees · Face forward</p>
-        <p>Slide left (5 cm) · Move right 2 cm · Slide up or down on the table · Centre yourself</p>
-        <p>Use the patient’s left and right. Turn back from side-on before sliding sideways.</p>
+        <p>
+          Slide left (5 cm) · Move right 2 cm · Slide up or down on the table ·
+          Centre yourself
+        </p>
+        <p>
+          Use the patient’s left and right. Turn back from side-on before
+          sliding sideways.
+        </p>
         <p>Breathe in · Hold your breath · Breathe out · Breathe normally</p>
       </details>
     </div>
