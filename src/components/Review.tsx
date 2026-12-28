@@ -375,6 +375,7 @@ export function Review() {
   const { e, chart: c, review } = study!
   const [showPose,setShowPose]=useState(false)
   const [ref, choose] = useState(-1)
+  const [compare, setCompare] = useState(false)
   const a = useMemo(() => (ref < 0 ? review! : variant(e, c, ref)), [e, c, ref, review])
   const { rows, total } = score(e, a, c)
   const g = geometry(a.setup)
@@ -389,7 +390,18 @@ export function Review() {
   return (
     <Sheet title={e.name + ' · Image review'} kind="review-sheet" close={close}>
       <div className="review-layout">
-        <Rendered parts={showPose&&ref<0?study!.capture:undefined} key={String(showPose)+ref + '-' + repeat} a={a} e={e} c={c} />
+        <div className={compare && ref >= 0 ? 'review-compare' : ''}>
+          <div>
+            {compare && ref >= 0 && <h3 className="compare-title">Your exposure</h3>}
+            <Rendered parts={showPose&&ref<0?study!.capture:undefined} key={String(showPose)+ref + '-' + repeat} a={a} e={e} c={c} />
+          </div>
+          {compare && ref >= 0 && (
+            <div>
+              <h3 className="compare-title">Synthetic teaching reference</h3>
+              <Rendered a={review!} e={e} c={c} key={'your-' + repeat} />
+            </div>
+          )}
+        </div>
         <aside className="feedback">
           <ResultTools />
           {ref<0&&study!.capture&&<><label><input type="checkbox" checked={showPose} onChange={e=>setShowPose(e.target.checked)}/> Show pose captured at exposure</label>
@@ -405,6 +417,15 @@ export function Review() {
               ))}
             </select>
           </label>
+          {ref >= 0 && (
+            <label className="compare-toggle">
+              <input type="checkbox" checked={compare} onChange={(ev) => setCompare(ev.target.checked)} />
+              Compare with your exposure
+            </label>
+          )}
+          {compare && ref >= 0 && (
+            <p className="subtext">Both images are simulator outputs. The reference is a synthetic teaching example, not a clinical phantom or approved diagnostic standard.</p>
+          )}
           {ref > 0 && (
             <p>
               {
