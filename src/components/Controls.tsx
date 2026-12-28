@@ -28,7 +28,7 @@ export function Controls({ close }: { close: () => void }) {
   const s = useRoom()
   const { mode, finished, session } = useLearn()
   if (!s.machineOn)
-    return <aside className="controls" aria-label="Machine power"><div className="scroller"><section><div className="section-head"><h2><ScanLine /> X-ray machine</h2></div><p className="subtext">Turn on the machine before selecting an examination, adjusting the tube, or exposing.</p><button className="solid" onClick={s.toggleMachine}>Turn on machine</button></section></div></aside>
+    return <aside className="controls" aria-label="Machine power"><div className="scroller"><section><div className="section-head"><h2><ScanLine /> X-ray machine</h2></div><p className="subtext">Turn on the machine before selecting an examination, adjusting the tube, or exposing.</p><button className="machine-toggle" onClick={s.toggleMachine}>Power on</button></section></div></aside>
   if (s.study && mode && !['Guided', 'Practice', 'OSCE'].includes(mode))
     return (
       <aside className="controls">

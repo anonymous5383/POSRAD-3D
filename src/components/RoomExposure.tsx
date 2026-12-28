@@ -86,7 +86,7 @@ export function RoomExposure(){
       window.setTimeout(() => void audio.context.close(), 250)
     }
   }, [])
-  if (!machineOn) return <button className="room-expose exposure-control" onClick={toggleMachine} aria-label="Turn on X-ray machine"><span className="exposure-label">Turn on machine</span></button>
+  if (!machineOn) return <button className="room-expose exposure-control machine-toggle" onClick={toggleMachine} aria-label="Turn on X-ray machine"><span className="exposure-label">Power on</span></button>
   if (!study) return <ExamMenu choose={() => undefined} />
   const close=()=>setShot(undefined)
   const sound = (frequency: number) => {
