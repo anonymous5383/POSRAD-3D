@@ -390,7 +390,11 @@ export function Review() {
   return (
     <Sheet title={e.name + ' · Image review'} kind="review-sheet" close={close}>
       <div className="review-layout">
-        <RadiographReference e={e} warning={trouble.length ? 'Positioning or exposure needs review. The supplied radiograph is shown unchanged.' : undefined} />
+        <RadiographReference
+          e={e}
+          warning={trouble.length ? 'Positioning or exposure needs review.' : undefined}
+          fallback={<Rendered parts={showPose && ref < 0 ? study!.capture : undefined} key={String(showPose) + ref + '-' + repeat} a={a} e={e} c={c} />}
+        />
         <aside className="feedback">
           <ResultTools />
           {ref<0&&study!.capture&&<><label><input type="checkbox" checked={showPose} onChange={e=>setShowPose(e.target.checked)}/> Show pose captured at exposure</label>

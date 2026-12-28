@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Exam } from '../data/exams'
 
 type Entry = {
@@ -11,10 +11,11 @@ type Entry = {
   source: string
 }
 
-export function RadiographReference({ e, warning }: { e: Exam; warning?: string }) {
+export function RadiographReference({ e, warning, fallback }: { e: Exam; warning?: string; fallback?: ReactNode }) {
   const [entry, setEntry] = useState<Entry | null>(null)
   const [src, setSrc] = useState<string | null>(null)
   const [index, setIndex] = useState(0)
+  const [missing, setMissing] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [brightness, setBrightness] = useState(100)
   const [contrast, setContrast] = useState(100)
@@ -22,6 +23,7 @@ export function RadiographReference({ e, warning }: { e: Exam; warning?: string 
     let active = true
     setSrc(null)
     setIndex(0)
+    setMissing(false)
     setZoom(1)
     fetch('/radiographs/manifest.json')
       .then((r) => (r.ok ? r.json() : []))
@@ -29,14 +31,15 @@ export function RadiographReference({ e, warning }: { e: Exam; warning?: string 
         if (!active) return
         const found = items.find((item) => item.id === e.id) ?? null
         setEntry(found)
+        if (!found) setMissing(true)
       })
-      .catch(() => active && setEntry(null))
+      .catch(() => { if (active) { setEntry(null); setMissing(true) } })
     return () => { active = false }
   }, [e.id])
   const extensions = ['jpg', 'jpeg', 'png']
   const stem = entry?.expectedFileName.replace(/\.(jpg|jpeg|png)$/i, '')
   const candidates = stem ? extensions.map((ext) => `/radiographs/${stem}.${ext}`) : []
-  if (!entry) return <div className="radiograph-missing">No radiograph added for this projection yet</div>
+  if (!entry || missing) return fallback ?? <div className="radiograph-missing">No radiograph added for this projection yet</div>
   return (
     <section className="radiograph-reference" aria-label="Provided radiograph">
       {warning && <div className="motion-warning" role="alert">{warning}</div>}
@@ -58,7 +61,7 @@ export function RadiographReference({ e, warning }: { e: Exam; warning?: string 
       ) : (
         <div className="radiograph-missing">
           No radiograph added for this projection yet
-          {candidates[index] && <img src={candidates[index]} alt="" onLoad={(ev) => setSrc(ev.currentTarget.src)} onError={() => index + 1 < candidates.length ? setIndex(index + 1) : undefined} />}
+          {candidates[index] && <img src={candidates[index]} alt="" onLoad={(ev) => setSrc(ev.currentTarget.src)} onError={() => index + 1 < candidates.length ? setIndex(index + 1) : setMissing(true)} />}
         </div>
       )}
       <div className="radiograph-credit">
