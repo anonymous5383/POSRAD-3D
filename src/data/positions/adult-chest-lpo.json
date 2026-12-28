@@ -1,0 +1,168 @@
+{
+  "id": "adult-chest-lpo",
+  "name": "LPO chest",
+  "alias": "LPO chest",
+  "system": "Respiratory",
+  "region": "adult chest",
+  "chapter": 7,
+  "pages": "265–296",
+  "station": "wall",
+  "posture": "Erect",
+  "side": "L",
+  "ray": "AP oblique",
+  "entry": "Level of T7 through the centre of the chest.",
+  "exit": "Detector side of the chest.",
+  "position": "Place the left posterior shoulder closest to the receptor. Compare the projected left lung with its appearance on PA.",
+  "support": "Keep the teaching patient supported and stable",
+  "parameter": "Obliquity",
+  "part": 45,
+  "band": [
+    45,
+    45
+  ],
+  "max": 65,
+  "units": "°",
+  "breath": "Second full inspiration",
+  "indications": "Compare projection geometry and anatomical coverage.",
+  "borders": "Include both apices, both costophrenic angles and the outer lung margins.",
+  "criteria": [
+    "Review the expected lung and clavicle overlap",
+    "Include the apices and costophrenic angles",
+    "Check side marker and motion"
+  ],
+  "alternative": "Ask for a supported or AP alternative if standing is unsafe.",
+  "angle": 0,
+  "sid": 180,
+  "grid": false,
+  "size": 4,
+  "field": [
+    34.8,
+    42.7
+  ],
+  "depth": 13,
+  "angleRange": [
+    0,
+    0
+  ],
+  "kv": 120,
+  "mas": 2.5,
+  "tech": "Fixed synthetic image signal. Numerical exposure targets require a validated local chart.",
+  "landmarks": [
+    [
+      "Chest centre",
+      0,
+      0,
+      0
+    ],
+    [
+      "Right apex",
+      -6,
+      15,
+      0,
+      "lungs"
+    ],
+    [
+      "Left base",
+      8,
+      -21,
+      0,
+      "lungs"
+    ]
+  ],
+  "roi": [
+    24,
+    30
+  ],
+  "marker": [
+    15.899999999999999,
+    19.75
+  ],
+  "errors": [
+    "Rotation changes the projected anatomy.",
+    "Collimation can exclude peripheral lung or pleura.",
+    "Compare with the linked PA reference."
+  ],
+  "category": "Specialist simulation",
+  "contraindications": "Stop for an unsafe transfer, inability to comply, suspected unstable injury or an unresolved safety concern.",
+  "preparation": "Check identity, request, indication and side. Explain, obtain consent, review pregnancy and allergies where relevant, and clear artefacts.",
+  "protection": "Justify the view, restrict the field, follow local protection policy and review the image before any repeat.",
+  "source": "https://www.radtechonduty.com/2011/12/posterior-oblique-rpo-and-lpo.html",
+  "clark": "https://doi.org/10.1201/9781003652113-7",
+  "receptor": "DR panel",
+  "tolerance": {
+    "angle": [
+      2,
+      5
+    ],
+    "offset": [
+      0.9,
+      2.5
+    ],
+    "rotation": [
+      2,
+      6
+    ],
+    "sid": [
+      2,
+      8
+    ],
+    "field": [
+      1,
+      3
+    ],
+    "part": [
+      0,
+      5
+    ]
+  },
+  "adjustments": {
+    "paediatric": null,
+    "largeAdult": null
+  },
+  "examples": [
+    "Reference",
+    "Rotation",
+    "Cut-off",
+    "Motion"
+  ],
+  "asset": "chest",
+  "batch": "5J",
+  "min": 25,
+  "positioningOnly": true,
+  "synthetic": true,
+  "specialist": true,
+  "precaution": "Adult teaching geometry. The thorax is simplified. Use local protocols for clinical positioning and exposure.",
+  "landscape": false,
+  "anchor": [
+    0,
+    -2,
+    0
+  ],
+  "poseOps": {
+    "all": [
+      [
+        "z",
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "y",
+        45,
+        1,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "sequence": [
+    "chest-pa",
+    "adult-chest-rao",
+    "adult-chest-lao",
+    "adult-chest-rpo",
+    "adult-chest-lpo"
+  ]
+}

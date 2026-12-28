@@ -1,0 +1,311 @@
+import {
+  type Exam,
+  type Attempt,
+  type Chart,
+  getChart,
+  initialExam,
+} from "../data/exams";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { EquipmentId, Pose, Tool, View } from "../data/room";
+import {
+  adjust,
+  geometry,
+  newSetup,
+  type Setup,
+  type Station,
+  type Geometry,
+} from "../utils/physics";
+
+export type Panel = "Equipment" | "Room" | "Pose" | "Workflow";
+export type Section = "Tube" | "Collimator" | "Detector";
+interface Study {
+  e: Exam;
+  a: Attempt;
+  chart: Chart;
+  ghost: boolean;
+  showLabels: boolean;
+  opacity: number;
+  capture?: import("../utils/imaging/model").Part[];
+  review: Attempt | null;
+}
+type Layer =
+  | "walls"
+  | "grid"
+  | "labels"
+  | "patient"
+  | "reversed"
+  | "light"
+  | "borders"
+  | "central"
+  | "outline"
+  | "pip"
+  | "debug"
+  | "surfaceLandmarks";
+export interface AnatomyOverride {
+  visible?: boolean;
+  visibleXRay?: boolean;
+  density?: number;
+}
+interface LabState extends Record<Layer, boolean> {
+  freeGap: number;
+  setGap: (cm: number) => void;
+  patientType: "Boy" | "Girl";
+  anatomyView: "Skin" | "Skeleton" | "Organs";
+  surfaceLandmarks: boolean;
+  setPatientType: (patient: "Boy" | "Girl") => void;
+  setAnatomyView: (view: "Skin" | "Skeleton" | "Organs") => void;
+  anatomyOverrides: Record<string, AnatomyOverride>;
+  setAnatomyOverride: (part: string, patch: Partial<AnatomyOverride>) => void;
+  study: Study | null;
+  start: (e: Exam | null) => void;
+  update: (a: Partial<Attempt>) => void;
+  display: (x: Partial<Omit<Study, "e" | "a">>) => void;
+  pose: Pose;
+  yaw: number;
+  view: View;
+  focus: EquipmentId | null;
+  framed: boolean;
+  frame: () => void;
+  tool: Tool;
+  revision: number;
+  setPose: (pose: Pose) => void;
+  turn: (degrees: number) => void;
+  toggle: (layer: Layer) => void;
+  select: (view: View, focus?: EquipmentId) => void;
+  free: () => void;
+  setTool: (tool: Tool) => void;
+  reset: () => void;
+  panel: Panel;
+  section: Section;
+  open: (panel: Panel, section?: Section) => void;
+  setup: Setup;
+  other: Setup;
+  data: Geometry;
+  change: (patch: Partial<Omit<Setup, "station">>) => void;
+  station: (station: Station) => void;
+}
+const table = newSetup("table");
+const initial = {
+  freeGap: 0,
+  patientType: "Girl" as const,
+  anatomyView: "Skeleton" as const,
+  anatomyOverrides: {} as Record<string, AnatomyOverride>,
+  surfaceLandmarks: false,
+  study: null,
+  pose: "Supine" as const,
+  yaw: 0,
+  reversed: false,
+  patient: true,
+  walls: true,
+  grid: false,
+  labels: true,
+  view: "Free orbit" as const,
+  focus: null,
+  framed: false,
+  tool: "Orbit" as const,
+  setup: table,
+  other: newSetup("wall"),
+  data: geometry(table),
+  central: true,
+  light: true,
+  borders: true,
+  outline: true,
+  pip: false,
+  debug: false,
+};
+export const useRoom = create<LabState>((set, get) => ({
+  ...initial,
+  setGap: (cm) => {
+    if (!Number.isFinite(cm)) return;
+    const lift = Math.max(0, Math.min(10, Math.round(cm * 100) / 100));
+    if (get().study) get().update({ lift });
+    else set({ freeGap: lift });
+  },
+  setPatientType: (patientType) =>
+    set((s) => ({
+      patientType,
+      revision: s.revision + 1,
+      ...(s.study
+        ? { study: { ...s.study, a: { ...s.study.a, patientType } } }
+        : {}),
+    })),
+  setAnatomyView: (anatomyView) =>
+    set((s) => ({
+      anatomyView,
+      ...(s.study
+        ? { study: { ...s.study, opacity: anatomyView === "Skin" ? 1 : 0.18 } }
+        : {}),
+    })),
+  setAnatomyOverride: (part, patch) =>
+    set((s) => ({
+      anatomyOverrides: {
+        ...s.anatomyOverrides,
+        [part]: { ...s.anatomyOverrides[part], ...patch },
+      },
+    })),
+  start: (e) => {
+    if (!e) {
+      set((s) => ({
+        ...initial,
+        patientType: s.patientType,
+        anatomyView: s.anatomyView,
+        panel: "Equipment",
+        section: "Tube",
+        revision: s.revision + 1,
+      }));
+      return;
+    }
+    const chart = getChart(e),
+      a = { ...initialExam(e, chart), patientType: get().patientType };
+    set((s) => ({
+      ...initial,
+      patientType: s.patientType,
+      anatomyView: s.anatomyView,
+      panel: "Room",
+      section: "Tube",
+      study: {
+        e,
+        a,
+        chart,
+        ghost: false,
+        showLabels: true,
+        opacity: 1,
+        review: null,
+      },
+      labels: false,
+      pose: e.station === "wall" ? "Standing" : "Supine",
+      setup: a.setup,
+      other: newSetup(e.station === "wall" ? "table" : "wall"),
+      data: geometry(a.setup),
+      revision: s.revision + 1,
+    }));
+  },
+  update: (patch) =>
+    set((s) => {
+      if (!s.study) return s;
+      let pose = s.pose,
+        setup = patch.setup ?? s.setup,
+        other = s.other;
+      const planned = typeof patch.position === "string" ? patch.position : "";
+      const requestedPose =
+        planned === "Erect"
+          ? "Standing"
+          : planned === "Seated"
+            ? "Seated"
+            : planned === "Kneeling"
+              ? "Standing"
+              : ["Supine", "Prone", "Side-lying"].includes(planned)
+                ? "Supine"
+                : null;
+      if (requestedPose) {
+        pose = requestedPose;
+        const station: Station = requestedPose === "Supine" ? "table" : "wall";
+        if (setup.station !== station) {
+          other = setup;
+          setup = { ...s.other };
+        }
+      }
+      const a = {
+        ...s.study.a,
+        ...patch,
+        ...(patch.position && requestedPose ? { setup } : {}),
+      };
+      return {
+        study: { ...s.study, a },
+        ...(patch.setup || (patch.position && requestedPose)
+          ? {
+              setup: a.setup,
+              data: geometry(a.setup),
+              other,
+              pose,
+              revision: s.revision + 1,
+            }
+          : {}),
+      };
+    }),
+  display: (x) => set((s) => (s.study ? { study: { ...s.study, ...x } } : s)),
+  panel: "Equipment",
+  section: "Tube",
+  open: (panel, section) =>
+    set((s) => ({ panel, section: section ?? s.section })),
+  change: (patch) =>
+    set((s) => {
+      const setup = adjust(s.setup, patch);
+      return {
+        setup,
+        data: geometry(setup),
+        ...(s.study
+          ? { study: { ...s.study, a: { ...s.study.a, setup } } }
+          : {}),
+      };
+    }),
+  station: (station) => {
+    if (!get().study && get().setup.station !== station)
+      get().setPose(station === "table" ? "Supine" : "Standing");
+  },
+  revision: 0,
+  setPose: (pose) =>
+    set((s) => {
+      const moved = (pose === "Supine") !== (s.setup.station === "table");
+      const setup = moved ? s.other : s.setup;
+      return {
+        pose,
+        patient: true,
+        yaw: 0,
+        reversed: false,
+        setup,
+        data: geometry(setup),
+        other: moved ? s.setup : s.other,
+        revision: s.revision + Number(moved || s.framed),
+        ...(moved ? { focus: null, view: "Free orbit" as const } : {}),
+      };
+    }),
+  turn: (degrees) =>
+    set({ yaw: Math.min(180, Math.max(-180, Math.round(degrees))) }),
+  toggle: (layer) => set((s) => ({ [layer]: !s[layer] })),
+  select: (view, focus) =>
+    set((s) => ({
+      view,
+      framed: false,
+      focus: focus ?? null,
+      revision: s.revision + 1,
+      tool: "Orbit",
+      ...((view === "Operator" || focus === "booth") && { walls: true }),
+    })),
+  frame: () =>
+    set((s) => ({
+      patient: true,
+      view: "Free orbit",
+      tool: "Orbit",
+      framed: true,
+      focus: null,
+      revision: s.revision + 1,
+    })),
+  free: () => set({ view: "Free orbit", framed: false }),
+  setTool: (tool) => set({ tool }),
+  reset: () =>
+    get().study
+      ? get().start(get().study!.e)
+      : set((s) => ({ ...initial, revision: s.revision + 1 })),
+}));
+
+interface Preferences {
+  light: boolean;
+  low: boolean;
+  large: boolean;
+  reduced: boolean;
+  toggle: (key: "light" | "low" | "large" | "reduced") => void;
+}
+export const usePrefs = create<Preferences>()(
+  persist(
+    (set) => ({
+      light: false,
+      low: false,
+      large: false,
+      reduced: false,
+      toggle: (key) => set((s) => ({ [key]: !s[key] })),
+    }),
+    { name: "posirad-preferences-v1" },
+  ),
+);

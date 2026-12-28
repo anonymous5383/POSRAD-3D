@@ -1,0 +1,166 @@
+{
+  "id": "abdomen-supine",
+  "name": "AP abdomen · supine",
+  "alias": "AP abdomen · supine",
+  "system": "Abdomen",
+  "region": "abdomen",
+  "chapter": 8,
+  "pages": "297–312",
+  "station": "table",
+  "posture": "Supine",
+  "side": "R",
+  "ray": "AP",
+  "entry": "Level of the iliac crests.",
+  "exit": "Detector side of the chest.",
+  "position": "Centre at the iliac crests. Check that the lower field includes the pubic symphysis.",
+  "support": "Support the teaching patient in the selected pose",
+  "parameter": "Rotation adjustment",
+  "part": 0,
+  "band": [
+    0,
+    0
+  ],
+  "max": 20,
+  "units": "°",
+  "breath": "Suspend on expiration",
+  "indications": "Compare practical abdominal projection geometry.",
+  "borders": "Check the upper and lower boundaries against the selected projection.",
+  "criteria": [
+    "Compare centring and field coverage",
+    "Check rotation and marker position",
+    "Review beam orientation relative to the patient"
+  ],
+  "alternative": "Ask for a supported or AP alternative if standing is unsafe.",
+  "angle": 0,
+  "sid": 110,
+  "grid": false,
+  "size": 4,
+  "field": [
+    34,
+    42
+  ],
+  "depth": 14,
+  "angleRange": [
+    0,
+    0
+  ],
+  "kv": 120,
+  "mas": 2.5,
+  "tech": "Fixed synthetic image signal. Numerical exposure targets require a validated local chart.",
+  "landmarks": [
+    [
+      "Abdominal centre",
+      0,
+      0,
+      0
+    ],
+    [
+      "Right iliac crest",
+      -9,
+      3,
+      -3
+    ],
+    [
+      "Upper abdominal reference",
+      0,
+      15,
+      0
+    ]
+  ],
+  "roi": [
+    23,
+    24
+  ],
+  "marker": [
+    -15,
+    -13
+  ],
+  "errors": [
+    "Rotation changes the projected anatomy.",
+    "Collimation can exclude peripheral lung or pleura.",
+    "Compare with the linked PA reference."
+  ],
+  "category": "Specialist simulation",
+  "contraindications": "Stop for an unsafe transfer, inability to comply, suspected unstable injury or an unresolved safety concern.",
+  "preparation": "Check identity, request, indication and side. Explain, obtain consent, review pregnancy and allergies where relevant, and clear artefacts.",
+  "protection": "Justify the view, restrict the field, follow local protection policy and review the image before any repeat.",
+  "source": "https://www.radtechonduty.com/2011/12/ap-projection-supine-position-abdomen.html",
+  "clark": "https://doi.org/10.1201/9781003652113-8",
+  "receptor": "DR panel",
+  "tolerance": {
+    "angle": [
+      2,
+      5
+    ],
+    "offset": [
+      0.9,
+      2.5
+    ],
+    "rotation": [
+      2,
+      6
+    ],
+    "sid": [
+      2,
+      8
+    ],
+    "field": [
+      1,
+      3
+    ],
+    "part": [
+      0,
+      5
+    ]
+  },
+  "adjustments": {
+    "paediatric": null,
+    "largeAdult": null
+  },
+  "examples": [
+    "Reference",
+    "Rotation",
+    "Cut-off",
+    "Motion"
+  ],
+  "asset": "lumbar",
+  "batch": "5M",
+  "min": -20,
+  "positioningOnly": true,
+  "synthetic": true,
+  "specialist": true,
+  "precaution": "Regional teaching geometry with a lumbar patient. Bowel gas, free air, fluid levels and diaphragm contours are not anatomically validated.",
+  "landscape": false,
+  "anchor": [
+    0,
+    0,
+    0
+  ],
+  "poseOps": {
+    "all": [
+      [
+        "z",
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        "y",
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "sequence": [
+    "chest-pa",
+    "abdomen-supine",
+    "abdomen-erect",
+    "abdomen-decubitus",
+    "abdomen-cross-table"
+  ]
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0d151f" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>PosiRad 3D: Radiographic Positioning Simulator</title>
+    <style>
+      html,body { margin:0; min-height:100%; background:#0d151f; color:#eaf2f7; font-family:Arial,sans-serif; }
+      #app-boot { position:fixed; inset:0; z-index:99999; display:grid; place-items:center; padding:24px; background:#0d151f; text-align:center; }
+      #app-boot > div { max-width:420px; }
+      #app-boot h1 { margin:0 0 10px; font-size:24px; }
+      #app-boot p { color:#b4c3ce; line-height:1.6; }
+      #app-boot button { border:0; border-radius:8px; padding:11px 17px; background:#59e1ca; color:#10242b; font-size:15px; font-weight:700; }
+    </style>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="root"><div id="app-boot" role="status"><div><h1>Loading PosiRad 3D</h1><p>Starting the simulator…</p></div></div></div>
+    <script>
+      (() => {
+        const showFailure = () => {
+          if (document.querySelector('.app')) return;
+          const boot = document.getElementById('app-boot');
+          if (!boot) return;
+          boot.setAttribute('role', 'alert');
+          boot.innerHTML = '<div><h1>PosiRad could not start</h1><p>The app did not finish loading. Check your connection, then reload the page. If this message stays, the app bundle failed to load.</p><button type="button" onclick="location.reload()">Reload simulator</button></div>';
+        };
+        window.addEventListener('error', () => setTimeout(showFailure, 0), true);
+        window.addEventListener('unhandledrejection', () => setTimeout(showFailure, 0));
+        setTimeout(showFailure, 12000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

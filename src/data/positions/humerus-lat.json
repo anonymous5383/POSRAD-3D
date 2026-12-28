@@ -1,0 +1,92 @@
+{
+  "id": "humerus-lat",
+  "name": "Lateral humerus",
+  "alias": "Upper arm",
+  "system": "Musculoskeletal",
+  "region": "humerus",
+  "chapter": 2,
+  "pages": "47–107",
+  "station": "wall",
+  "posture": "Erect",
+  "side": "R",
+  "ray": "Lateromedial",
+  "entry": "Midway between shoulder and elbow.",
+  "exit": "Opposite surface on the projected line through the midshaft.",
+  "position": "Place the lateral arm against the receptor. Flex the elbow if cleared and align the epicondyles perpendicular to the receptor.",
+  "support": "Support the part comfortably and keep it still. Stop for pain or resistance",
+  "parameter": "Humeral rotation",
+  "part": 90,
+  "band": [90, 90],
+  "max": 120,
+  "min": -30,
+  "units": "°",
+  "breath": "Suspend breathing",
+  "indications": "Review humeral shaft alignment after clearance for movement.",
+  "borders": "Include the entire humerus with the shoulder and elbow.",
+  "criteria": [
+    "Epicondyles superimposed in profile",
+    "Include the entire humerus with the shoulder and elbow",
+    "Sharp target contours and correct side marker clear of anatomy"
+  ],
+  "alternative": "If positioning is unsafe, keep the limb supported as found and consult the supervising radiographer for an alternative. Do not attempt stress or reduction.",
+  "angle": 0,
+  "sid": 100,
+  "grid": false,
+  "size": 4,
+  "landscape": false,
+  "field": [23, 41],
+  "depth": 7,
+  "angleRange": [0, 0],
+  "kv": 60,
+  "mas": 5,
+  "tech": "Kalondo (2010), Appendix J, p. 120. Humerus, 7 cm, film-screen C2, no grid. Equipment selection, patient angles, field, depth and scoring tolerances are provisional simulation settings. Verify all factors locally.",
+  "chartUrl": "https://dspacecris-nc1.mandela.ac.za/bitstreams/6e3ee49a-c729-4342-9385-d26ea7363f89/download#page=135",
+  "landmarks": [
+    ["Midshaft", 0, 0, 0],
+    ["Humeral head", -16, 1, 0, "arm"],
+    ["Elbow", -21, -26, -1, "arm"]
+  ],
+  "roi": [14, 34],
+  "marker": [-9.9, 0],
+  "errors": [
+    "Rotation changes the relationship of the epicondyles.",
+    "Off-centre anatomy changes projected relationships. Recheck the anatomical landmark.",
+    "Collimation can exclude the entire humerus with the shoulder and elbow."
+  ],
+  "category": "Routine adult",
+  "contraindications": "Stop for an unsafe transfer, inability to comply, suspected unstable injury or an unresolved safety concern.",
+  "preparation": "Check identity, request, indication and side. Explain, obtain consent, review pregnancy and allergies where relevant, and clear artefacts.",
+  "protection": "Justify the view, restrict the field, follow local protection policy and review the image before any repeat.",
+  "source": "https://www.radtechonduty.com/2018/05/lateral-projection-humerus-lateromedial.html",
+  "clark": "https://doi.org/10.1201/9781003652113-2",
+  "receptor": "Cassette",
+  "tolerance": {
+    "angle": [2, 5],
+    "offset": [0.9, 2.5],
+    "rotation": [2, 6],
+    "sid": [2, 8],
+    "field": [1, 3],
+    "part": [0, 5]
+  },
+  "adjustments": {
+    "paediatric": null,
+    "largeAdult": null
+  },
+  "examples": ["Reference", "Rotation", "Cut-off", "Motion"],
+  "batch": "5B",
+  "asset": "girdle",
+  "poseOps": {
+    "arm": [["y", 90, 1, -16, 1, 0]],
+    "distal": [
+      ["y", 90, 1, -16, 1, 0],
+      ["x", -90, 0, -21, -26, -1]
+    ]
+  },
+  "anchor": [-18, -12, 0],
+  "specialist": false,
+  "precaution": "Adult practice example. Never rotate a limb with suspected fracture or dislocation. The elbow posture is preset. Verify shoulder and elbow inclusion.",
+  "direction": "Perpendicular",
+  "swing": 0,
+  "synthetic": false,
+  "sourceTitle": "RadTechOnDuty"
+}

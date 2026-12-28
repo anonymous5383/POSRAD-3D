@@ -1,0 +1,142 @@
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import type { Point } from '../data/room'
+
+export const pi = Math.PI,
+  half = pi / 2
+export const pearl = '#e6eef3',
+  shadow = '#889eb0',
+  ink = '#263e52',
+  metal = '#a3b7bf',
+  seam = '#536d80',
+  aqua = '#16acb3',
+  rubber = '#233541'
+type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void
+export function painted(w: number, h: number, draw: Draw) {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  draw(canvas.getContext('2d')!, w, h)
+  const map = new T.CanvasTexture(canvas)
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+
+const base = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.08 })
+// Each rigid assembly becomes one draw call, plus any decals and lights.
+export class Model {
+  private parts: T.BufferGeometry[] = []
+  readonly group = new T.Group()
+  constructor(public low = false) {}
+  add(g: T.BufferGeometry, at: Point, color: string, rot: Point = [0, 0, 0]) {
+    const geo = g.index ? g.toNonIndexed() : g
+    if (geo !== g) g.dispose()
+    geo.deleteAttribute('uv')
+    const c = new T.Color(color),
+      n = geo.getAttribute('position').count
+    const colors = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) c.toArray(colors, i * 3)
+    geo.setAttribute('color', new T.BufferAttribute(colors, 3))
+    geo.applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(...rot))).translate(...at)
+    this.parts.push(geo)
+  }
+  box(at: Point, size: Point, color = pearl, r = 0, rot: Point = [0, 0, 0]) {
+    const rounded = r > 0 && (!this.low || r > 0.012)
+    this.add(
+      rounded ? new RoundedBoxGeometry(...size, this.low ? 1 : 2, r) : new T.BoxGeometry(...size),
+      at,
+      color,
+      rot,
+    )
+  }
+  cylinder(at: Point, rad: number, h: number, color = metal, rot: Point = [0, 0, 0], r2 = rad) {
+    this.add(new T.CylinderGeometry(rad, r2, h, this.low ? 12 : rad > 0.04 ? 40 : 18), at, color, rot)
+  }
+  pipe(points: Point[], radius: number, color = ink) {
+    this.add(
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
+        this.low ? 12 : 32,
+        radius,
+        this.low ? 5 : 10,
+        false,
+      ),
+      [0, 0, 0],
+      color,
+    )
+  }
+  panel(
+    at: Point,
+    size: [number, number],
+    map: T.Texture,
+    rot: Point = [0, 0, 0],
+    opacity = 1,
+    lit = false,
+  ) {
+    const opts = { map, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }
+    const panel = new T.Mesh(
+      new T.PlaneGeometry(...size),
+      lit ? new T.MeshStandardMaterial({ ...opts, roughness: 0.85 }) : new T.MeshBasicMaterial(opts),
+    )
+    panel.position.set(...at)
+    panel.rotation.set(...rot)
+    panel.receiveShadow = lit
+    this.group.add(panel)
+  }
+  glow(at: Point, size: Point, color = '#83fffb', rot: Point = [0, 0, 0]) {
+    const mesh = new T.Mesh(new T.BoxGeometry(...size), new T.MeshBasicMaterial({ color }))
+    mesh.position.set(...at)
+    mesh.rotation.set(...rot)
+    this.group.add(mesh)
+  }
+  finish(at: Point = [0, 0, 0], yaw = 0, shadows = true) {
+    const geo = mergeGeometries(this.parts)
+    this.parts.forEach((g) => g.dispose())
+    this.parts = []
+    const mesh = new T.Mesh(geo, base)
+    mesh.castShadow = shadows
+    mesh.receiveShadow = true
+    this.group.add(mesh)
+    this.group.position.set(...at)
+    this.group.rotation.y = yaw
+    return this.group
+  }
+}
+export function disposeObject(root: T.Object3D) {
+  root.traverse((m) => {
+    if (m instanceof T.Mesh) {
+      m.geometry.dispose()
+      if (m.material !== base) {
+        m.material.map?.dispose()
+        m.material.dispose()
+      }
+    }
+  })
+}
+export function screen() {
+  return painted(320, 210, (c, w, h) => {
+    c.fillStyle = '#112638'
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = '#126273'
+    c.fillRect(0, 0, w, 31)
+    c.fillStyle = '#94fbf6'
+    c.font = 'bold 16px sans-serif'
+    c.fillText('POSIRAD   /   SIMULATION', 12, 22)
+    for (let i = 0; i < 3; i++) {
+      c.fillStyle = '#203f53'
+      c.fillRect(10 + i * 104, 46, 92, 80)
+      c.fillStyle = '#afced8'
+      c.font = 'bold 14px sans-serif'
+      c.fillText(['kV', 'mAs', 'SID'][i], 18 + i * 104, 68)
+      c.fillStyle = '#68f3e0'
+      c.font = '26px monospace'
+      c.fillText('– –', 26 + i * 104, 107)
+      c.fillStyle = '#355a6c'
+      c.fillRect(10 + i * 104, 136, 92, 24)
+    }
+    c.fillStyle = '#389f9d'
+    c.fillRect(12, 176, 298, 20)
+  })
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Generic teaching unit",
+  "sizes": [
+    [18, 24],
+    [24, 30],
+    [30, 40],
+    [35, 35],
+    [35, 43]
+  ],
+  "shutterAt100": [0, 55],
+  "tilt": [-35, 35],
+  "extended": { "tilt": [-45, 45], "across": [-48, 48], "table": [70, 148], "wall": [95, 265] },
+  "swing": [-25, 25],
+  "roll": [-90, 90],
+  "gridRatios": [6, 8, 10, 12],
+  "table": {
+    "centre": [-61, 65, 51],
+    "normal": [0, 1, 0],
+    "right": [0, 0, 1],
+    "up": [1, 0, 0],
+    "tubeAcross": [-38, 38],
+    "tubeAlong": [-80, 80],
+    "gap": [85, 148],
+    "detectorAlong": [-60, 60],
+    "startGap": 120,
+    "startAperture": [24, 32],
+    "gridFocus": 120
+  },
+  "wall": {
+    "centre": [141, 129, -107],
+    "normal": [0, 0, 1],
+    "right": [1, 0, 0],
+    "up": [0, 1, 0],
+    "tubeAcross": [-40, 40],
+    "tubeAlong": [-50, 60],
+    "gap": [118, 265],
+    "detectorAlong": [-50, 60],
+    "startGap": 180,
+    "startAperture": [17, 21],
+    "gridFocus": 180
+  }
+}

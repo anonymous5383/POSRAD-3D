@@ -1,0 +1,266 @@
+name,type,FMA_id,moves_with_joint,triangles_high,triangles_light
+Left hip bone,bone,FMA16587,joint_pelvis,9470,1040
+Right hip bone,bone,FMA16586,joint_pelvis,9716,1068
+Sacrum,bone,FMA16202,joint_pelvis,44416,4884
+Fifth lumbar vertebra,bone,FMA13076,joint_L5,17282,1900
+Fourth lumbar vertebra,bone,FMA13075,joint_L4,15426,1696
+Third lumbar vertebra,bone,FMA13074,joint_L3,14750,1622
+Second lumbar vertebra,bone,FMA13073,joint_L2,6946,764
+First lumbar vertebra,bone,FMA13072,joint_L1,12946,1424
+Left twelfth rib,bone,FMA8534,joint_T12,13726,1508
+Right twelfth rib,bone,FMA8533,joint_T12,13262,1458
+Twelfth thoracic vertebra,bone,FMA10081,joint_T12,6038,664
+Eleventh thoracic vertebra,bone,FMA10059,joint_T11,5652,620
+Left eleventh rib,bone,FMA8532,joint_T11,22826,2510
+Right eleventh rib,bone,FMA8531,joint_T11,22428,2466
+Left tenth rib,bone,FMA8472,joint_T10,31758,3492
+Right tenth rib,bone,FMA8445,joint_T10,31010,3410
+Tenth thoracic vertebra,bone,FMA10037,joint_T10,11928,1312
+Left ninth rib,bone,FMA8391,joint_T9,36020,3962
+Ninth thoracic vertebra,bone,FMA10014,joint_T9,11286,1240
+Right ninth rib,bone,FMA8364,joint_T9,34278,3770
+Eighth thoracic vertebra,bone,FMA9991,joint_T8,5206,572
+Left eighth rib,bone,FMA8310,joint_T8,37134,4084
+Right eighth rib,bone,FMA8283,joint_T8,36646,4030
+Left seventh rib,bone,FMA8256,joint_T7,44062,4846
+Right seventh rib,bone,FMA8229,joint_T7,43146,4746
+Seventh thoracic vertebra,bone,FMA9968,joint_T7,10740,1180
+Left sixth rib,bone,FMA8202,joint_T6,44434,4886
+Right sixth rib,bone,FMA8175,joint_T6,44634,4908
+Sixth thoracic vertebra,bone,FMA9945,joint_T6,4896,538
+Fifth thoracic vertebra,bone,FMA9922,joint_T5,9834,1080
+Left fifth rib,bone,FMA8093,joint_T5,41568,4572
+Right fifth rib,bone,FMA8066,joint_T5,41634,4578
+Fourth thoracic vertebra,bone,FMA9248,joint_T4,8930,982
+Left fourth rib,bone,FMA8148,joint_T4,37922,4170
+Right fourth rib,bone,FMA7957,joint_T4,38488,4232
+Left third rib,bone,FMA8039,joint_T3,31212,3432
+Right third rib,bone,FMA7909,joint_T3,30860,3394
+Third thoracic vertebra,bone,FMA9209,joint_T3,8910,980
+Left second rib,bone,FMA8012,joint_T2,25304,2782
+Right second rib,bone,FMA7882,joint_T2,23694,2606
+Second thoracic vertebra,bone,FMA9187,joint_T2,8360,918
+First thoracic vertebra,bone,FMA9165,joint_T1,5614,616
+Left first rib,bone,FMA7987,joint_T1,15464,1700
+Right first rib,bone,FMA7857,joint_T1,14194,1560
+Seventh cervical vertebra,bone,FMA12525,joint_C7,5222,574
+Sixth cervical vertebra,bone,FMA12524,joint_C6,6350,698
+Fifth cervical vertebra,bone,FMA12523,joint_C5,4754,522
+Fourth cervical vertebra,bone,FMA12522,joint_C4,4224,464
+Hyoid bone,bone,FMA52749,joint_C3,5534,608
+Third cervical vertebra,bone,FMA12521,joint_C3,5278,580
+Axis,bone,FMA12520,joint_C2,6870,754
+Atlas,bone,FMA12519,joint_C1,6172,678
+Body of sternum,bone,FMA7487,joint_thorax,19916,2190
+Manubrium,bone,FMA7486,joint_thorax,11882,1306
+Xiphoid process,bone,FMA7488,joint_thorax,4086,448
+Ethmoid,bone,FMA52740,joint_head,7774,854
+Frontal bone,bone,FMA52734,joint_head,33062,3636
+Left inferior nasal concha,bone,FMA54738,joint_head,1484,200
+Left lacrimal bone,bone,FMA53646,joint_head,1152,200
+Left maxilla,bone,FMA53650,joint_head,14506,1594
+Left nasal bone,bone,FMA53648,joint_head,1124,198
+Left palatine bone,bone,FMA53656,joint_head,3642,400
+Left parietal bone,bone,FMA52789,joint_head,30250,3326
+Left temporal bone,bone,FMA52739,joint_head,11208,1232
+Left zygomatic bone,bone,FMA52893,joint_head,4560,500
+Occipital bone,bone,FMA52735,joint_head,27812,3058
+Right inferior nasal concha,bone,FMA54737,joint_head,1616,198
+Right lacrimal bone,bone,FMA53645,joint_head,1114,200
+Right maxilla,bone,FMA53649,joint_head,14148,1556
+Right nasal bone,bone,FMA53647,joint_head,1024,200
+Right palatine bone,bone,FMA53655,joint_head,3592,394
+Right parietal bone,bone,FMA52788,joint_head,29734,3268
+Right temporal bone,bone,FMA52738,joint_head,11274,1240
+Right zygomatic bone,bone,FMA52892,joint_head,4612,506
+Sphenoid bone,bone,FMA52736,joint_head,15322,1684
+Vomer,bone,FMA9710,joint_head,2422,266
+Mandible,bone,FMA52748,joint_jaw,21658,2382
+Left clavicle,bone,FMA13323,joint_L_clavicle,5140,564
+Left scapula,bone,FMA13396,joint_L_scapula,121816,13398
+Left humerus,bone,FMA23131,joint_L_shoulder,16492,1814
+Left ulna,bone,FMA23468,joint_L_elbow,3538,388
+Left radius,bone,FMA23465,joint_L_forearm_rotation,2714,298
+Left capitate,bone,FMA24447,joint_L_wrist,1278,200
+Left fifth metacarpal bone,bone,FMA24473,joint_L_wrist,2146,236
+Left fourth metacarpal bone,bone,FMA24471,joint_L_wrist,2270,248
+Left hamate,bone,FMA24449,joint_L_wrist,1130,200
+Left lunate,bone,FMA24438,joint_L_wrist,866,198
+Left pisiform,bone,FMA24442,joint_L_wrist,396,200
+Left scaphoid,bone,FMA24436,joint_L_wrist,1070,200
+Left second metacarpal bone,bone,FMA24467,joint_L_wrist,3264,358
+Left third metacarpal bone,bone,FMA24469,joint_L_wrist,3040,334
+Left trapezium,bone,FMA24444,joint_L_wrist,1058,200
+Left trapezoid,bone,FMA24445,joint_L_wrist,612,198
+Left triquetral,bone,FMA24440,joint_L_wrist,698,200
+Left first metacarpal bone,bone,FMA24465,joint_L_thumb_cmc,2480,272
+Left femur,bone,FMA24475,joint_L_hip,13202,1452
+Left fibula,bone,FMA24481,joint_L_knee,4544,498
+Left patella,bone,FMA24487,joint_L_knee,1338,200
+Left tibia,bone,FMA24478,joint_L_knee,6822,750
+Left calcaneus,bone,FMA24498,joint_L_ankle,5652,620
+Left cuboid bone,bone,FMA24529,joint_L_ankle,3804,418
+Left fifth metatarsal bone,bone,FMA24516,joint_L_ankle,3688,404
+Left first metatarsal bone,bone,FMA24508,joint_L_ankle,4860,534
+Left fourth metatarsal bone,bone,FMA24514,joint_L_ankle,3118,342
+Left intermediate cuneiform bone,bone,FMA24524,joint_L_ankle,2106,230
+Left lateral cuneiform bone,bone,FMA24526,joint_L_ankle,2968,326
+Left medial cuneiform bone,bone,FMA24522,joint_L_ankle,4210,462
+Left second metatarsal bone,bone,FMA24510,joint_L_ankle,3388,372
+Left talus,bone,FMA24483,joint_L_ankle,5924,650
+Left third metatarsal bone,bone,FMA24512,joint_L_ankle,3228,354
+Navicular bone of left foot,bone,FMA24501,joint_L_ankle,3096,340
+Proximal phalanx of left thumb,bone,FMA65470,joint_L_thumb_proximal,1314,200
+Distal phalanx of left thumb,bone,FMA23951,joint_L_thumb_distal,988,200
+Proximal phalanx of left index finger,bone,FMA71915,joint_L_index_proximal,1684,198
+Middle phalanx of left index finger,bone,FMA23938,joint_L_index_middle,1138,200
+Distal phalanx of left index finger,bone,FMA23953,joint_L_index_distal,650,200
+Proximal phalanx of left middle finger,bone,FMA71908,joint_L_middle_proximal,1974,216
+Middle phalanx of left middle finger,bone,FMA23940,joint_L_middle_middle,1496,198
+Distal phalanx of left middle finger,bone,FMA23955,joint_L_middle_distal,634,200
+Proximal phalanx of left ring finger,bone,FMA71916,joint_L_ring_proximal,1616,200
+Middle phalanx of left ring finger,bone,FMA23942,joint_L_ring_middle,1344,200
+Distal phalanx of left ring finger,bone,FMA23957,joint_L_ring_distal,448,200
+Proximal phalanx of left little finger,bone,FMA66791,joint_L_little_proximal,1178,200
+Middle phalanx of left little finger,bone,FMA23944,joint_L_little_middle,884,198
+Distal phalanx of left little finger,bone,FMA23959,joint_L_little_distal,454,200
+Proximal phalanx of left big toe,bone,FMA43254,joint_L_toe1_proximal,2194,240
+Distal phalanx of left big toe,bone,FMA32651,joint_L_toe1_distal,1594,200
+Proximal phalanx of left second toe,bone,FMA32635,joint_L_toe2_proximal,1416,200
+Middle phalanx of left second toe,bone,FMA32643,joint_L_toe2_middle,686,200
+Distal phalanx of left second toe,bone,FMA32653,joint_L_toe2_distal,482,200
+Proximal phalanx of left third toe,bone,FMA32637,joint_L_toe3_proximal,1258,200
+Middle phalanx of left third toe,bone,FMA32645,joint_L_toe3_middle,638,200
+Distal phalanx of left third toe,bone,FMA32655,joint_L_toe3_distal,354,200
+Proximal phalanx of left fourth toe,bone,FMA32639,joint_L_toe4_proximal,1166,200
+Middle phalanx of left fourth toe,bone,FMA32647,joint_L_toe4_middle,546,200
+Distal phalanx of left fourth toe,bone,FMA32657,joint_L_toe4_distal,364,200
+Proximal phalanx of left little toe,bone,FMA32641,joint_L_toe5_proximal,1206,200
+Middle phalanx of left little toe,bone,FMA230988,joint_L_toe5_middle,302,200
+Distal phalanx of left little toe,bone,FMA32659,joint_L_toe5_distal,284,200
+Right clavicle,bone,FMA13322,joint_R_clavicle,5112,562
+Right scapula,bone,FMA13395,joint_R_scapula,113256,12458
+Right humerus,bone,FMA23130,joint_R_shoulder,16268,1788
+Right ulna,bone,FMA23467,joint_R_elbow,3592,394
+Right radius,bone,FMA23464,joint_R_forearm_rotation,2804,308
+Right capitate,bone,FMA24446,joint_R_wrist,1284,200
+Right fifth metacarpal bone,bone,FMA24472,joint_R_wrist,2178,238
+Right fourth metacarpal bone,bone,FMA24470,joint_R_wrist,2306,252
+Right hamate,bone,FMA24448,joint_R_wrist,1150,200
+Right lunate,bone,FMA24437,joint_R_wrist,864,200
+Right pisiform,bone,FMA24441,joint_R_wrist,396,200
+Right scaphoid,bone,FMA24435,joint_R_wrist,1074,200
+Right second metacarpal bone,bone,FMA24466,joint_R_wrist,3218,352
+Right third metacarpal bone,bone,FMA24468,joint_R_wrist,3018,330
+Right trapezium,bone,FMA24443,joint_R_wrist,1026,200
+Right trapezoid,bone,FMA23725,joint_R_wrist,616,200
+Right triquetral,bone,FMA24439,joint_R_wrist,704,200
+Right first metacarpal bone,bone,FMA24464,joint_R_thumb_cmc,2434,266
+Right femur,bone,FMA24474,joint_R_hip,12990,1428
+Right fibula,bone,FMA24480,joint_R_knee,4622,508
+Right patella,bone,FMA24486,joint_R_knee,1334,200
+Right tibia,bone,FMA24477,joint_R_knee,6850,752
+Navicular bone of right foot,bone,FMA24500,joint_R_ankle,3022,332
+Right calcaneus,bone,FMA24497,joint_R_ankle,5448,598
+Right cuboid bone,bone,FMA24528,joint_R_ankle,3634,398
+Right fifth metatarsal bone,bone,FMA24515,joint_R_ankle,3432,376
+Right first metatarsal bone,bone,FMA24507,joint_R_ankle,4886,536
+Right fourth metatarsal bone,bone,FMA24513,joint_R_ankle,2918,320
+Right intermediate cuneiform bone,bone,FMA24523,joint_R_ankle,1948,214
+Right lateral cuneiform bone,bone,FMA24525,joint_R_ankle,2702,296
+Right medial cuneiform bone,bone,FMA24521,joint_R_ankle,4114,452
+Right second metatarsal bone,bone,FMA24509,joint_R_ankle,3258,358
+Right talus,bone,FMA24482,joint_R_ankle,5962,654
+Right third metatarsal bone,bone,FMA24511,joint_R_ankle,3030,332
+Proximal phalanx of right thumb,bone,FMA24450,joint_R_thumb_proximal,1368,198
+Distal phalanx of right thumb,bone,FMA24459,joint_R_thumb_distal,1040,198
+Proximal phalanx of right index finger,bone,FMA24451,joint_R_index_proximal,1664,200
+Middle phalanx of right index finger,bone,FMA24455,joint_R_index_middle,1140,200
+Distal phalanx of right index finger,bone,FMA24460,joint_R_index_distal,656,200
+Proximal phalanx of right middle finger,bone,FMA24452,joint_R_middle_proximal,1968,216
+Middle phalanx of right middle finger,bone,FMA24456,joint_R_middle_middle,1476,198
+Distal phalanx of right middle finger,bone,FMA24461,joint_R_middle_distal,640,200
+Proximal phalanx of right ring finger,bone,FMA24453,joint_R_ring_proximal,1620,200
+Middle phalanx of right ring finger,bone,FMA24457,joint_R_ring_middle,1350,200
+Distal phalanx of right ring finger,bone,FMA24462,joint_R_ring_distal,452,200
+Proximal phalanx of right little finger,bone,FMA24454,joint_R_little_proximal,1208,198
+Middle phalanx of right little finger,bone,FMA24458,joint_R_little_middle,900,200
+Distal phalanx of right little finger,bone,FMA24463,joint_R_little_distal,466,200
+Proximal phalanx of right big toe,bone,FMA43253,joint_R_toe1_proximal,2106,230
+Distal phalanx of right big toe,bone,FMA32650,joint_R_toe1_distal,1606,200
+Proximal phalanx of right second toe,bone,FMA32634,joint_R_toe2_proximal,1362,200
+Middle phalanx of right second toe,bone,FMA32642,joint_R_toe2_middle,652,200
+Distal phalanx of right second toe,bone,FMA32652,joint_R_toe2_distal,466,200
+Proximal phalanx of right third toe,bone,FMA32636,joint_R_toe3_proximal,1222,200
+Middle phalanx of right third toe,bone,FMA32644,joint_R_toe3_middle,634,200
+Distal phalanx of right third toe,bone,FMA32654,joint_R_toe3_distal,334,198
+Proximal phalanx of right fourth toe,bone,FMA32638,joint_R_toe4_proximal,1094,200
+Middle phalanx of right fourth toe,bone,FMA32646,joint_R_toe4_middle,520,198
+Distal phalanx of right fourth toe,bone,FMA32656,joint_R_toe4_distal,362,200
+Proximal phalanx of right little toe,bone,FMA32640,joint_R_toe5_proximal,1148,200
+Middle phalanx of right little toe,bone,FMA230986,joint_R_toe5_middle,294,200
+Distal phalanx of right little toe,bone,FMA32658,joint_R_toe5_distal,274,200
+Left fifth costal cartilage,cartilage,FMA8112,joint_thorax,4536,498
+Left first costal cartilage,cartilage,FMA8005,joint_thorax,2204,242
+Left fourth costal cartilage,cartilage,FMA8167,joint_thorax,3220,354
+Left second costal cartilage,cartilage,FMA8031,joint_thorax,2350,258
+Left seventh costal cartilage,cartilage,FMA8275,joint_thorax,9902,1088
+Left sixth costal cartilage,cartilage,FMA8221,joint_thorax,5966,656
+Left third costal cartilage,cartilage,FMA8058,joint_thorax,2428,266
+Right fifth costal cartilage,cartilage,FMA8070,joint_thorax,4830,530
+Right first costal cartilage,cartilage,FMA7875,joint_thorax,2342,256
+Right fourth costal cartilage,cartilage,FMA7976,joint_thorax,3486,382
+Right second costal cartilage,cartilage,FMA7886,joint_thorax,2540,278
+Right seventh costal cartilage,cartilage,FMA8248,joint_thorax,10492,1154
+Right sixth costal cartilage,cartilage,FMA8194,joint_thorax,6078,668
+Right third costal cartilage,cartilage,FMA7913,joint_thorax,2694,296
+Intervertebral disk of fifth lumbar vertebra,disc,FMA16037,joint_L5,16178,1778
+Intervertebral disk of fourth lumbar vertebra,disc,FMA16036,joint_L4,14490,1592
+Intervertebral disk of third lumbar vertebra,disc,FMA16035,joint_L3,14270,1568
+Intervertebral disk of second lumbar vertebra,disc,FMA16034,joint_L2,13602,1496
+Intervertebral disk of first lumbar vertebra,disc,FMA16033,joint_L1,14152,1556
+Intervertebral disk of eleventh thoracic vertebra,disc,FMA13508,joint_T11,14280,1570
+Intervertebral disk of tenth thoracic vertebra,disc,FMA13507,joint_T10,11534,1268
+Intervertebral disk of ninth thoracic vertebra,disc,FMA13506,joint_T9,5040,554
+Intervertebral disk of eighth thoracic vertebra,disc,FMA13505,joint_T8,10202,1122
+Intervertebral disk of seventh thoracic vertebra,disc,FMA13504,joint_T7,10386,1142
+Intervertebral disk of sixth thoracic vertebra,disc,FMA13503,joint_T6,9058,996
+Intervertebral disk of fifth thoracic vertebra,disc,FMA13502,joint_T5,7336,806
+Intervertebral disk of fourth thoracic vertebra,disc,FMA13501,joint_T4,6308,692
+Intervertebral disk of third thoracic vertebra,disc,FMA13500,joint_T3,5174,568
+Intervertebral disk of second thoracic vertebra,disc,FMA13495,joint_T2,4970,546
+Intervertebral disk of first thoracic vertebra,disc,FMA10458,joint_T1,4280,470
+Intervertebral disk of seventh cervical vertebra,disc,FMA13900,joint_C7,3912,430
+Intervertebral disk of sixth cervical vertebra,disc,FMA13899,joint_C6,3238,356
+Intervertebral disk of fifth cervical vertebra,disc,FMA13898,joint_C5,3444,378
+Intervertebral disk of fourth cervical vertebra,disc,FMA13897,joint_C4,3516,386
+Intervertebral disk of third cervical vertebra,disc,FMA13896,joint_C3,3032,332
+Intervertebral disk of axis,disc,FMA25058,joint_C2,3014,330
+Left upper central secondary incisor tooth,tooth,FMA55682,joint_head,6444,708
+Left upper first secondary molar tooth,tooth,FMA55699,joint_head,10788,1186
+Left upper first secondary premolar tooth,tooth,FMA55690,joint_head,8058,886
+Left upper lateral secondary incisor tooth,tooth,FMA55683,joint_head,6896,758
+Left upper second secondary molar tooth,tooth,FMA55700,joint_head,9244,1016
+Left upper second secondary premolar tooth,tooth,FMA55691,joint_head,7334,806
+Left upper secondary canine tooth,tooth,FMA55799,joint_head,6966,766
+Right upper central secondary incisor tooth,tooth,FMA55681,joint_head,6446,708
+Right upper first secondary molar tooth,tooth,FMA55698,joint_head,10786,1186
+Right upper first secondary premolar tooth,tooth,FMA55689,joint_head,8054,884
+Right upper lateral secondary incisor tooth,tooth,FMA55680,joint_head,6842,752
+Right upper second secondary molar tooth,tooth,FMA55697,joint_head,9254,1016
+Right upper second secondary premolar tooth,tooth,FMA55688,joint_head,7330,806
+Right upper secondary canine tooth,tooth,FMA55798,joint_head,6966,766
+Left lower central secondary incisor tooth,tooth,FMA57143,joint_jaw,4596,504
+Left lower first secondary molar tooth,tooth,FMA55704,joint_jaw,8810,968
+Left lower first secondary premolar tooth,tooth,FMA55693,joint_jaw,5886,646
+Left lower lateral secondary incisor tooth,tooth,FMA57141,joint_jaw,4804,528
+Left lower second secondary molar tooth,tooth,FMA55703,joint_jaw,8088,888
+Left lower second secondary premolar tooth,tooth,FMA55692,joint_jaw,5620,618
+Left lower secondary canine tooth,tooth,FMA55687,joint_jaw,5906,648
+Right lower central secondary incisor tooth,tooth,FMA57142,joint_jaw,4600,504
+Right lower first secondary molar tooth,tooth,FMA55705,joint_jaw,8818,968
+Right lower first secondary premolar tooth,tooth,FMA55694,joint_jaw,5900,648
+Right lower lateral secondary incisor tooth,tooth,FMA57140,joint_jaw,4790,526
+Right lower second secondary molar tooth,tooth,FMA55706,joint_jaw,8102,890
+Right lower second secondary premolar tooth,tooth,FMA55695,joint_jaw,5624,618
+Right lower secondary canine tooth,tooth,FMA55686,joint_jaw,5894,648
