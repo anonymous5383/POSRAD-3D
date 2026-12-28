@@ -44,7 +44,7 @@ export const equipment = [
   {
     id: 'mobile',
     name: 'Mobile unit',
-    text: 'A wheeled X-ray unit can travel to the bedside. Look for the folding arm, tube head, transport handle and control panel.',
+    text: 'With power on, select Mobile X-ray under Equipment to roll the unit alongside the table. Use Tube to position the cart and arm. Wall exams use the ceiling tube.',
     anchor: [-2.2, 1.14, -0.23],
     offset: [42, -34],
     eye: [-2.47, 1.61, 2.23],

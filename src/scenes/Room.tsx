@@ -334,6 +334,7 @@ function RoomModels({ low }: { low: boolean }) {
   const patient = useRoom((s) => s.patient);
   const grid = useRoom((s) => s.grid);
   const focus = useRoom((s) => s.focus);
+  const mobileUnit = useRoom((s) => s.mobileUnit);
   const moving = useRef<T.Group>(null!);
   const reduced = usePrefs((p) => p.reduced);
   const lying = usePatientPose(
@@ -404,7 +405,7 @@ function RoomModels({ low }: { low: boolean }) {
     parts.booth.visible = walls && z > -1.389;
     parts.rear.visible = parts.desk.visible = walls && z > -3.08;
     parts.partition.visible = parts.desk.visible && y < 2.89 && z < -1.389;
-    parts.mobile.visible = focus === "mobile" || x > -2.02 || y > 2.24;
+    parts.mobile.visible = !mobileUnit && (focus === "mobile" || x > -2.02 || y > 2.24);
     parts.cart.visible = parts.aprons.visible =
       focus === "cart" || focus === "aprons" || x < 2.51 || y > 2.24;
     parts.rails.visible = y < 3.8;
@@ -418,6 +419,13 @@ function RoomModels({ low }: { low: boolean }) {
     <>
       {Object.entries(parts).map(([name, obj]) => {
         if (name === "tabletop") return null;
+        if (name === "mobile") return mobileUnit ? null : (
+          <primitive key={name} name={name} object={obj} onClick={(e: ThreeEvent<MouseEvent>) => {
+            if (e.delta > 5) return;
+            e.stopPropagation();
+            useRoom.getState().setMobileUnit(true);
+          }} />
+        );
         return <primitive key={name} name={name} object={obj} />;
       })}
       <EquipmentRig low={low} />
@@ -451,7 +459,10 @@ function Rig() {
     custom.current = false;
     let dest: CameraShot = framed ? patientView(pose, aspect) : shot(view, focus, aspect);
     const wall = setup.station === "wall";
-    if (study && !focus && (framed || view === "Free orbit")) {
+    if (useRoom.getState().mobileUnit && (focus === "mobile" || (!focus && !framed && view === "Free orbit"))) {
+      const d = Math.max(1, 1.15 / aspect);
+      dest = { eye: [-0.61 + 3.2*d, 1.15 + 1.32*d, 1 + 2.1*d], look: [-0.61, 1.12, 1] };
+    } else if (study && !focus && (framed || view === "Free orbit")) {
       // Keep the complete patient in view when changing procedures or stations.
       dest = patientView(pose, aspect);
       if (wall) {

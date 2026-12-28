@@ -333,7 +333,7 @@ function wheels(m: Model, x: number, z: number, r = 0.058) {
       m.cylinder([a, r, b], r * 0.27, r * 0.89, ink, [0, 0, half])
     }
 }
-export function mobile(low: boolean) {
+export function mobile(low: boolean, bedside = false) {
   const m = new Model(low)
   wheels(m, 0.233, 0.347, 0.087)
   m.box([0, 0.195, 0], [0.548, 0.153, 0.947], seam, 0.049)
@@ -357,6 +357,8 @@ export function mobile(low: boolean) {
   )
   m.box([0, 0.918, 0.239], [0.149, 1.254, 0.163], pearl, 0.029)
   m.box([0, 1.017, 0.322], [0.077, 0.915, 0.012], seam)
+  // The deployed cart carries the live tube assembly on a telescoping boom.
+  if (bedside) return m.finish([0, 0, 0], Math.PI)
   m.box([0, 1.467, 0.438], [0.171, 0.133, 0.671], shadow, 0.025)
   m.box([0, 1.478, 0.44], [0.178, 0.106, 0.684], pearl, 0.019)
   m.cylinder([0, 1.47, 0.238], 0.108, 0.218, seam, [0, 0, half])

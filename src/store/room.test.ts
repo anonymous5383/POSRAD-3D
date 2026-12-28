@@ -126,3 +126,28 @@ describe('scene controls', () => {
     })
   })
 })
+
+describe('mobile X-ray', () => {
+  beforeEach(() => { state().start(null) })
+  it('requires power and deploys at the table from the wall', () => {
+    state().station('wall')
+    state().setMobileUnit(true)
+    expect(state().mobileUnit).toBe(false)
+    state().toggleMachine()
+    state().setMobileUnit(true)
+    expect(state()).toMatchObject({ mobileUnit: true, pose: 'Supine', setup: { station: 'table' }, panel: 'Equipment', section: 'Tube' })
+    state().station('wall')
+    expect(state().mobileUnit).toBe(false)
+  })
+  it('moves the exposure source on all axes and preserves geometry when parked', () => {
+    state().toggleMachine()
+    state().setMobileUnit(true)
+    state().change({ along: 30, across: 12, gap: 100, tilt: 10 })
+    const geometry = state().data
+    expect(geometry.source.toArray()).toEqual([-31, 165, 63])
+    expect(geometry.ray.x).toBeGreaterThan(0)
+    state().setMobileUnit(false)
+    expect(state().mobileUnit).toBe(false)
+    expect(state().data).toBe(geometry)
+  })
+})

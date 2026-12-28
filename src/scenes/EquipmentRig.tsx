@@ -307,6 +307,11 @@ function TubeAssembly({ low }: { low: boolean }) {
   const s = useRoom((r) => r.setup)
   const g = useRoom((r) => r.data)
   const source = metres(g.source)
+  const mobile = useRoom((r) => r.mobileUnit)
+  const cart = useRef<T.Group>(null!)
+  const mast = useRef<T.Mesh>(null!)
+  const boom = useRef<T.Mesh>(null!)
+  const pivot = useRef<T.Mesh>(null!)
   const column = useRef<T.Group>(null!),
     head = useRef<T.Group>(null!),
     bridge = useRef<T.Group>(null!),
@@ -316,6 +321,7 @@ function TubeAssembly({ low }: { low: boolean }) {
     visualRotation = useRef(headOrientation(g))
   const parts = useMemo(
     () => ({
+      bedside: items.mobile(low, true),
       bridge: items.bridge(low),
       carriage: items.carriage(low),
       extension: items.column(low),
@@ -387,7 +393,19 @@ function TubeAssembly({ low }: { low: boolean }) {
     for (let i = 0; i < height; i++) c.fillRect(0, i, width, 0.25)
     c.restore()
     map.needsUpdate = true
-  }, [parts, g, s, technique, powered])
+    if (mobile) {
+      const display = parts.bedside.children.find(m => m instanceof T.Mesh && m.material.map) as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>
+      const texture = display.material.map!
+      const ctx = (texture.image as HTMLCanvasElement).getContext('2d')!
+      ctx.drawImage(map.image as HTMLCanvasElement, 0, 0, 320, 210)
+      texture.needsUpdate = true
+    }
+  }, [parts, g, s, technique, powered, mobile])
+  useLayoutEffect(() => {
+    // Switching stations must not drag a mobile arm through the room.
+    visualSource.current.copy(source)
+    visualRotation.current.copy(headOrientation(g))
+  }, [mobile, s.station])
   useFrame(({ camera, invalidate }, delta) => {
     const target = source
     const carriageY = wall.shift * 0.01
@@ -415,7 +433,18 @@ function TubeAssembly({ low }: { low: boolean }) {
         visualRotation.current.slerp(headOrientation(g), 1 - Math.exp(-delta * 9)),
       )
     const high = camera.position.y
-    column.current.visible = high < 3.8
+    column.current.visible = !mobile && high < 3.8
+    if (mobile) {
+      // Cart faces -Z. The fixed column is 239 mm forward of the wheelbase centre.
+      const postZ = 1.85 - 0.239
+      const y = current.y + 0.23
+      cart.current.position.x = current.x
+      mast.current.scale.y = y - 1.36
+      mast.current.position.set(0, (y + 1.36) / 2, postZ)
+      boom.current.scale.z = postZ - current.z
+      boom.current.position.set(0, y, (postZ + current.z) / 2)
+      pivot.current.position.set(0, y - 0.085, current.z)
+    }
     head.current.visible = high < 5.55
   })
   return (
@@ -431,6 +460,27 @@ function TubeAssembly({ low }: { low: boolean }) {
           </group>
         </group>
       </group>
+      {mobile && (
+        <group name="mobile-support" ref={cart} onClick={(event) => {
+          if (event.delta > 5 || !powered) return
+          event.stopPropagation()
+          useRoom.getState().open('Equipment', 'Tube')
+        }}>
+          <group position-z={1.85}><primitive object={parts.bedside} /></group>
+          <mesh ref={mast} castShadow>
+            <boxGeometry args={[0.105, 1, 0.115]} />
+            <meshStandardMaterial color="#80929c" metalness={0.55} roughness={0.34} />
+          </mesh>
+          <mesh ref={boom} castShadow>
+            <boxGeometry args={[0.15, 0.12, 1]} />
+            <meshStandardMaterial color="#d5dfe3" roughness={0.4} />
+          </mesh>
+          <mesh ref={pivot} castShadow>
+            <cylinderGeometry args={[0.087, 0.087, 0.23, 20]} />
+            <meshStandardMaterial color="#296673" metalness={0.3} roughness={0.42} />
+          </mesh>
+        </group>
+      )}
       <group name="tube-head" ref={head}>
         {powered && !low && (
           <pointLight position={[0, -0.126, 0.265]} intensity={0.004} distance={0.16} color="#71f6df" />
@@ -497,7 +547,7 @@ function TubeEye() {
     eye.fov = (2 * Math.atan(halfHeight) * 180) / Math.PI
     eye.lookAt(eye.position.clone().add(g.ray))
     eye.updateProjectionMatrix()
-    const hidden = ['tube-support', 'tube-head', 'teaching-lines']
+    const hidden = ['tube-support', 'mobile-support', 'tube-head', 'teaching-lines']
       .map((name) => scene.getObjectByName(name))
       .filter((x) => x?.visible)
     hidden.forEach((x) => (x!.visible = false))

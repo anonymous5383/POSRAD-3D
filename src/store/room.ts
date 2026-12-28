@@ -50,6 +50,8 @@ export interface AnatomyOverride {
 interface LabState extends Record<Layer, boolean> {
   freeOffset: {x:number;y:number};
   freeGap: number;
+  mobileUnit: boolean;
+  setMobileUnit: (active: boolean) => void;
   machineOn: boolean;
   toggleMachine: () => void;
   couchX: number;
@@ -101,6 +103,7 @@ const table = newSetup("table");
 const initial = {
   freeOffset: {x:0,y:0},
   freeGap: 0,
+  mobileUnit: false,
   machineOn: false,
   couchX: 0,
   couchY: 0,
@@ -135,6 +138,16 @@ const initial = {
 };
 export const useRoom = create<LabState>((set, get) => ({
   ...initial,
+  setMobileUnit: (active) => {
+    const room = get();
+    if (!room.machineOn || (active && room.study && room.setup.station !== "table")) return;
+    if (active) room.station("table");
+    set((s) => ({
+      mobileUnit: active, panel: "Equipment", section: "Tube",
+      view: "Free orbit", focus: null, framed: false, tool: "Orbit",
+      revision: s.revision + 1,
+    }));
+  },
   toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
   setCouch: (axis, value) => set(() => ({ [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-couchTravel[axis], Math.min(couchTravel[axis], Number(value) || 0)) })),
   setGap: (cm) => {
@@ -246,6 +259,7 @@ export const useRoom = create<LabState>((set, get) => ({
         study: { ...s.study, a },
         ...(patch.setup || (patch.position && requestedPose)
           ? {
+              mobileUnit: s.mobileUnit && a.setup.station === "table",
               setup: a.setup,
               data: geometry(a.setup),
               other,
@@ -282,6 +296,7 @@ export const useRoom = create<LabState>((set, get) => ({
       const setup = moved ? s.other : s.setup;
       return {
         pose,
+        mobileUnit: s.mobileUnit && setup.station === "table",
         patient: true,
         freeOffset: {x:0,y:0},
         yaw: 0,

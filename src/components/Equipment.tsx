@@ -278,7 +278,7 @@ function Telemetry() {
 function Tube() {
   const blind=useLearn(s=>noHints(s.mode))
   const visible=useRoom(s=>s.patient)
-  const { setup: s, change, reversed, data: g } = useRoom()
+  const { setup: s, change, reversed, data: g, mobileUnit } = useRoom()
   const wall = s.station === 'wall',
     model = unit[s.station]
   const headSign = reversed ? -1 : 1
@@ -287,7 +287,7 @@ function Tube() {
     <>
       <h3>
         <Move />
-        Tube position
+        {mobileUnit ? "Mobile unit · bedside" : "Tube position"}
       </h3>
       <Range
         label="Focal spot height"
@@ -312,14 +312,14 @@ function Tube() {
         />
       ) : (
         <Range
-          label="Longitudinal travel"
+          label={mobileUnit ? 'Roll cart along table' : 'Longitudinal travel'}
           value={s.along}
           range={model.tubeAlong}
           change={(along) => change({ along })}
         />
       )}
       <Range
-        label="Transverse travel"
+        label={mobileUnit ? 'Arm travel across table' : 'Transverse travel'}
         value={s.across}
         range={limits(s).across}
         change={(across) => change({ across })}
@@ -607,7 +607,7 @@ function Detector() {
   )
 }
 export function EquipmentPanel() {
-  const { setup: s, station, open, section, data: g, study } = useRoom()
+  const { setup: s, station, open, section, data: g, study, mobileUnit, setMobileUnit } = useRoom()
   const [compact, setCompact] = useState(false)
   return (
     <div className="equipment-body" onScroll={(e) => setCompact(e.currentTarget.scrollTop > 118)}>
@@ -619,7 +619,7 @@ export function EquipmentPanel() {
           </button>
         ) : (
           <div className="segment station" role="group" aria-label="Equipment station">
-            <button onClick={() => station('table')} aria-pressed={s.station === 'table'}>
+            <button onClick={() => mobileUnit ? setMobileUnit(false) : station('table')} aria-pressed={s.station === 'table' && !mobileUnit}>
               <BedSingle />
               Table
             </button>
@@ -628,6 +628,12 @@ export function EquipmentPanel() {
               Wall Bucky
             </button>
           </div>
+        )}
+        {(!study || s.station === 'table') && (
+          <button className="action" aria-pressed={mobileUnit}
+            onClick={() => setMobileUnit(!mobileUnit)}>
+            <Move />{mobileUnit ? 'Park mobile unit · use ceiling tube' : 'Mobile X-ray · bring to table'}
+          </button>
         )}
         <Telemetry />
       </div>
