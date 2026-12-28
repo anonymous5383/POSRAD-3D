@@ -82,7 +82,7 @@ export type Item = (typeof equipment)[number]
 export type EquipmentId = Item['id']
 
 export type CameraShot = { eye: Point; look: Point }
-const overview: CameraShot = { eye: [2.19, 2.12, 4.79], look: [-0.04, 1.069, 0.01] }
+const overview: CameraShot = { eye: [1.48, 1.98, 5.26], look: [0.21, 1.34, 0.01] }
 // These are room viewpoints, independent of radiographic projection angles.
 export function shot(view: View, focus: EquipmentId | null, aspect: number): CameraShot {
   const item = equipment.find((e) => e.id === focus)

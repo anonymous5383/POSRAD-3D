@@ -1,6 +1,17 @@
 import { it, expect } from 'vitest'
 import { Box3, Mesh, ShaderLib } from 'three'
-import { table, tabletop, bellows, liftFrame, aprons, column, collimator } from './equipment'
+import {
+  ceilingFan,
+  trolley,
+  circulate,
+  table,
+  tabletop,
+  bellows,
+  liftFrame,
+  aprons,
+  column,
+  collimator,
+} from './equipment'
 import { disposeObject } from './model'
 
 it.each([false, true])('assembles the lift and material channels in low mode %s', (low) => {
@@ -31,4 +42,30 @@ it.each([false, true])('assembles the lift and material channels in low mode %s'
     expect(base.position.y).toBe(0)
   }
   parts.forEach(disposeObject)
+})
+
+it.each([false, true])('keeps the fan clear and swings only the suspended garments, low %s', (low) => {
+  const fan = ceilingFan(low),
+    rack = aprons(low),
+    cart = trolley(low)
+  const base = new Box3().setFromObject(cart, true)
+  const pivots = rack.children.slice(0, 3).map((h) => h.position.clone())
+  const rotor = fan.getObjectByName('rotor')!
+  for (let i = 1; i <= 24; i++) {
+    const t = i * 0.25
+    circulate(fan, rack, t)
+    expect(rotor.rotation.y).toBeCloseTo(-4.3 * t)
+    const bounds = new Box3().setFromObject(fan, true)
+    expect(bounds.min.x).toBeGreaterThan(2.18)
+    expect(bounds.max.x).toBeLessThan(3.2)
+    expect(bounds.max.y).toBeLessThanOrEqual(3)
+    pivots.forEach((p, j) => {
+      const h = rack.children[j]
+      expect(h.position.equals(p)).toBe(true)
+      expect(Math.abs(h.rotation.x)).toBeLessThan(0.04)
+    })
+  }
+  expect(rack.children[0].rotation.x).not.toEqual(rack.children[1].rotation.x)
+  expect(new Box3().setFromObject(cart, true).equals(base)).toBe(true)
+  ;[fan, rack, cart].forEach(disposeObject)
 })

@@ -347,6 +347,7 @@ function RoomModels({ low }: { low: boolean }) {
       bucky: items.bucky(low),
       mobile: items.mobile(low),
       cart: items.trolley(low),
+      fan: items.ceilingFan(low),
       aprons: items.aprons(low),
     }),
     [low],
@@ -376,7 +377,8 @@ function RoomModels({ low }: { low: boolean }) {
     if (!lying) parts.tabletop.position.add(travel);
   }, -1);
   useEffect(() => () => Object.values(parts).forEach(disposeObject), [parts]);
-  useFrame(({ camera }) => {
+  const quiet = reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useFrame(({ camera, clock }) => {
     const { x, y, z } = camera.position;
     // Cut away near walls and the overhead assembly when outside the room.
     parts.ceiling.visible = walls && y < 2.95;
@@ -390,6 +392,11 @@ function RoomModels({ low }: { low: boolean }) {
     parts.cart.visible = parts.aprons.visible =
       focus === "cart" || focus === "aprons" || x < 2.51 || y > 2.24;
     parts.rails.visible = y < 3.8;
+    parts.fan.visible = parts.ceiling.visible;
+    if (!quiet && parts.fan.visible) {
+      items.circulate(parts.fan, parts.aprons, clock.elapsedTime);
+      invalidate();
+    }
   });
   return (
     <>
@@ -728,7 +735,7 @@ function SuiteLighting({ low }: { low: boolean }) {
   }, [gl, scene, low, invalidate]);
   return (
     <>
-      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.68 : 1.04]} />
+      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.87 : 1.21]} />
       {!low &&
         [-2.24, 0.96, 2.24].flatMap((x) =>
           [-1.28, 1.28].map((z) => (
@@ -768,6 +775,7 @@ export default function Room({ ready }: { ready: () => void }) {
     >
       <color attach="background" args={["#859296"]} />
       <SuiteLighting low={low} />
+      {!low && <pointLight position={[1.98, 2.35, .35]} color="#fff4df" intensity={1.25} distance={2.65} />}
       <directionalLight
         color="#ffffff"
         position={[2.1, 5.35, 2.57]}

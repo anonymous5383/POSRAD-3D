@@ -1,3 +1,4 @@
+import { PlaneGeometry, Shape, ExtrudeGeometry, Group } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Model, half, pi, pearl, shadow, seam, ink, metal, rubber, aqua, screen, painted } from './model'
 
@@ -332,77 +333,266 @@ export function mobile(low: boolean) {
 }
 export function trolley(low: boolean) {
   const m = new Model(low)
-  wheels(m, 0.311, 0.196)
-  for (const x of [-0.322, 0.322])
-    for (const z of [-0.198, 0.198]) {
-      m.cylinder([x, 0.517, z], 0.018, 0.777, metal)
-      m.cylinder([x, 0.897, z], 0.024, 0.046, ink)
+  const blue = '#297b86',
+    liner = '#b2c9c8'
+  wheels(m, 0.306, 0.19)
+  for (const s of [-1, 1]) {
+    for (const z of [-0.19, 0.19]) {
+      const x = s * 0.306
+      m.box([x, 0.517, z], [0.037, 0.78, 0.038], metal, 0.009)
+      m.box([x, 0.15, z], [0.048, 0.06, 0.055], seam, 0.009)
+      m.box([x, 0.107, z + 0.045], [0.047, 0.012, 0.048], rubber, 0.004, [0.25, 0, 0])
+      for (const y of [0.2, 0.51, 0.872]) m.cylinder([x, y, z], 0.033, 0.047, ink)
     }
-  for (const y of [0.2, 0.554, 0.863]) {
-    m.box([0, y, 0], [0.71, 0.059, 0.469], shadow, 0.018)
-    m.box([0, y + 0.031, 0], [0.695, 0.021, 0.449], pearl, 0.01)
-  }
-  for (let i = 0; i < 3; i++)
-    m.box([-0.224 + i * 0.215, 0.349, 0], [0.193, 0.19, 0.38], i === 1 ? seam : '#77b9c1', 0.024)
-  for (let i = 0; i < 3; i++)
-    m.box([0, 0.64 + i * 0.069, 0], [0.464, 0.072, 0.279], i === 1 ? '#43628a' : '#304a6b', 0.029)
-  m.box([-0.184, 0.99, 0.01], [0.225, 0.159, 0.31], '#7cc4cc', 0.019)
-  m.box([0.114, 1.003, 0.013], [0.283, 0.183, 0.308], '#5988b1', 0.011, [0, 0, pi / 4])
-  return m.finish([2.568, 0, 0.859], -1.26)
-}
-export function aprons(low: boolean) {
-  const m = new Model(low)
-  m.box([0, 1.76, 0], [1.457, 0.085, 0.112], shadow, 0.015)
-  for (let i = 0; i < 3; i++) {
-    const x = -0.449 + i * 0.45
-    m.cylinder([x, 1.731, 0.12], 0.019, 0.223, ink, [half, 0, 0])
     m.pipe(
       [
-        [x - 0.206, 1.595, 0.19],
-        [x, 1.712, 0.19],
-        [x + 0.206, 1.595, 0.19],
+        [s * 0.31, 0.87, -0.18],
+        [s * 0.388, 0.928, -0.165],
+        [s * 0.39, 0.93, 0],
+        [s * 0.388, 0.928, 0.165],
+        [s * 0.31, 0.87, 0.18],
       ],
-      0.016,
+      0.011,
       metal,
     )
-    const color = ['#196b82', '#3b5e99', '#13877e'][i]
-    const apron = new RoundedBoxGeometry(0.436, 0.855, 0.046, low ? 3 : 12, 0.021)
-    const p = apron.attributes.position
-    for (let j = 0; j < p.count; j++) {
-      const u = p.getX(j),
-        v = p.getY(j)
-      p.setZ(
-        j,
-        p.getZ(j) + (0.011 * Math.cos(u * 49 + v * 2) + 0.005 * Math.sin(u * 83 - v * 5)) * (0.74 - v),
-      )
-      p.setY(j, v + 0.017 * Math.pow(u / 0.218, 2))
-    }
-    apron.computeVertexNormals()
-    m.add(apron, [x, 1.065, 0.205], color)
-    for (const s of [-1, 1])
-      m.box([x + s * 0.136, 1.544, 0.19], [0.136, 0.258, 0.082], color, 0.034, [0, 0, -s * 0.174])
+    m.cylinder([s * 0.39, 0.93, 0], 0.016, 0.238, rubber, [half, 0, 0])
+  }
+  for (const y of [0.2, 0.51, 0.872]) {
+    m.box([0, y, 0], [0.714, 0.045, 0.486], metal, 0.013)
+    m.box([0, y + 0.022, 0], [0.7, 0.012, 0.474], pearl, 0.005)
+    m.box([0, y + 0.029, 0], [0.649, 0.004, 0.417], liner)
+    m.box([0, y + 0.046, -0.229], [0.68, 0.04, 0.012], pearl, 0.005)
+    for (const s of [-1, 1]) m.box([s * 0.344, y + 0.046, 0], [0.012, 0.04, 0.464], pearl, 0.005)
+  }
+  m.box([0, 0.695, 0], [0.597, 0.307, 0.411], seam, 0.014)
+  for (let i = 0; i < 3; i++) {
+    const y = 0.595 + i * 0.101
+    m.box([0, y, 0.212], [0.588, 0.095, 0.036], i === 2 ? blue : pearl, 0.009)
+    m.box([0, y, 0.232], [0.244, 0.042, 0.007], ink, 0.004)
     m.pipe(
       [
-        [x - 0.15, 1.51, 0.17],
-        [x, 1.46, 0.206],
-        [x + 0.15, 1.51, 0.17],
+        [-0.109, y, 0.232],
+        [-0.1, y, 0.26],
+        [0, y, 0.262],
+        [0.1, y, 0.26],
+        [0.109, y, 0.232],
       ],
-      0.037,
+      0.008,
+      metal,
+    )
+    m.box([-0.21, y, 0.233], [0.105, 0.039, 0.007], shadow, 0.003)
+    m.box([-0.21, y, 0.238], [0.096, 0.029, 0.002], pearl)
+    if (!low)
+      for (let k = 0; k < 12; k++)
+        m.box([-0.247 + k * 0.004, y, 0.24], [k % 3 === 0 ? 0.003 : 0.001, 0.018, 0.001], ink)
+    m.cylinder([0.247, y, 0.235], 0.012, 0.011, metal, [half, 0, 0])
+    m.box([0.247, y, 0.242], [0.003, 0.012, 0.002], ink)
+  }
+  // Stitched vinyl positioning bags and rolled towels on the open shelf.
+  for (let i = 0; i < 3; i++) {
+    const y = 0.266 + i * 0.066
+    m.box([-0.12, y, 0], [0.321, 0.067, 0.324], i === 1 ? '#42677d' : '#273f53', 0.03)
+    m.box([-0.12, y, 0.16], [0.28, 0.005, 0.006], shadow, 0.002)
+    m.pipe(
+      [
+        [-0.18, y, 0.16],
+        [-0.12, y - 0.015, 0.199],
+        [-0.06, y, 0.16],
+      ],
+      0.007,
+      rubber,
+    )
+    m.cylinder([0.113 + (i % 2) * 0.112, 0.288 + Math.floor(i / 2) * 0.103, 0], 0.055, 0.311, pearl, [
+      half,
+      0,
+      0,
+    ])
+    m.cylinder(
+      [0.113 + (i % 2) * 0.112, 0.288 + Math.floor(i / 2) * 0.103, 0.157],
+      0.023,
+      0.004,
+      shadow,
+      [half, 0, 0],
+    )
+  }
+  const wedge = new Shape()
+  wedge.moveTo(0, 0)
+  wedge.lineTo(0.279, 0)
+  wedge.lineTo(0, 0.15)
+  wedge.closePath()
+  m.add(
+    new ExtrudeGeometry(wedge, {
+      depth: 0.29,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
+      bevelSegments: 3,
+    }),
+    [-0.29, 0.91, -0.14],
+    '#518592',
+  )
+  for (let i = 0; i < 2; i++) {
+    m.box([0.155, 0.927 + i * 0.048, 0.09], [0.238, 0.047, 0.169], i ? blue : '#7daab0', 0.012)
+    m.box([0.155, 0.927 + i * 0.048, 0.175], [0.209, 0.003, 0.003], liner)
+  }
+  for (const x of [0.076, 0.181, 0.264]) {
+    m.cylinder([x, 0.963, -0.122], 0.038, 0.12, pearl)
+    m.cylinder([x, 1.031, -0.122], 0.026, 0.019, blue)
+    m.cylinder([x, 0.964, -0.122], 0.0385, 0.041, '#97c5cb')
+  }
+  return m.finish([2.568, 0, 0.859], -1.26)
+}
+
+// A curved bib with a scooped neckline, cutaway armholes and a weighted hem.
+// Seams, belt and pocket all follow the same surface in hanger coordinates.
+function garment(low: boolean, index: number) {
+  const m = new Model(low)
+  const color = ['#166575', '#345078', '#277e78'][index]
+  const trim = ['#92cbca', '#9cb8da', '#a6d6c8'][index]
+  const point = (u: number, t: number, d = 0): [number, number, number] => {
+    const neck = Math.max(0, 1 - (u / 0.51) ** 2)
+    const w = 0.183 + 0.032 * t - 0.046 * Math.exp(-(((t - 0.139) / 0.084) ** 2))
+    const y =
+      -0.05 -
+      t * 0.993 -
+      0.14 * neck ** 1.6 * (1 - t) ** 5 -
+      0.044 * u * u * (1 - t) ** 6 +
+      0.026 * u ** 8 * t ** 8
+    const z =
+      0.033 +
+      0.019 * (1 - u * u) +
+      (0.005 + 0.009 * t) * Math.cos(10 * u + index + t * 2) +
+      0.005 * Math.sin(18 * u - 3 * t) +
+      0.006 * Math.cos(36 * t + 3 * u) * Math.exp(-(((t - 0.48) / 0.16) ** 2))
+    return [u * w, y, z + d]
+  }
+  const nx = low ? 24 : 56,
+    ny = low ? 28 : 64
+  const field = new PlaneGeometry(1, 1, nx, ny)
+  const attr = field.attributes.position
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) attr.setXYZ(j * (nx + 1) + i, ...point((i * 2) / nx - 1, j / ny))
+  field.computeVertexNormals()
+  m.add(field, [0, 0, 0], color)
+  const path = (u: number, t: number, a: number, b: number, d: number, r: number, c: string) => {
+    const points = Array.from({ length: 33 }, (_, i) =>
+      point(u + ((a - u) * i) / 32, t + ((b - t) * i) / 32, d),
+    )
+    m.pipe(points, r, c)
+  }
+  for (const s of [-1, 1]) {
+    path(s, 0, s, 1, 0, 0.007, ink)
+    path(s * 0.953, 0, s * 0.953, 1, 0.001, 0.0016, trim)
+    const strap = point(0.72 * s, 0)
+    m.pipe(
+      [strap, [s * 0.133, -0.056, 0], [s * 0.13, -0.08, -0.023], [s * 0.13, -0.21, -0.018]],
+      0.022,
       color,
     )
-    m.pipe(
-      [
-        [x - 0.15, 1.48, 0.17],
-        [x, 1.43, 0.206],
-        [x + 0.15, 1.48, 0.17],
-      ],
-      0.004,
-      ink,
-    )
-    m.box([x, 1.166, 0.238], [0.443, 0.068, 0.04], ink, 0.012)
-    m.box([x + 0.081, 1.373, 0.238], [0.094, 0.045, 0.009], pearl, 0.002)
+    m.cylinder(point(0.735 * s, 0.038, 0.003), 0.006, 0.004, metal, [half, 0, 0])
   }
-  return m.finish([3.055, 0, -0.557], -half)
+  for (const t of [0, 1]) {
+    path(-1, t, 1, t, 0, 0.007, ink)
+    path(-1, t ? 0.989 : 0.012, 1, t ? 0.989 : 0.012, 0.002, 0.0017, trim)
+  }
+  for (let i = 0; i < 7; i++) path(-1, 0.45 + i * 0.009, 1, 0.45 + i * 0.009, 0.01, 0.0055, ink)
+  for (const t of [0.45, 0.504]) path(-1, t, 1, t, 0.016, 0.0013, trim)
+  m.box(point(0.18, 0.476, 0.023), [0.079, 0.063, 0.026], rubber, 0.007)
+  m.box(point(0.18, 0.476, 0.039), [0.044, 0.042, 0.009], seam, 0.003)
+  m.box(point(0.18, 0.476, 0.045), [0.025, 0.005, 0.002], metal)
+  for (const u of [0.2, 0.81]) path(u, 0.237, u, 0.363, 0.004, 0.002, trim)
+  for (const t of [0.237, 0.363]) path(0.2, t, 0.81, t, 0.004, t === 0.237 ? 0.005 : 0.002, trim)
+  m.box(point(0.5, 0.277, 0.012), [0.061, 0.023, 0.005], pearl, 0.002)
+  m.box(point(0.5, 0.277, 0.016), [0.045, 0.004, 0.002], color)
+  const g = m.finish()
+  g.name = 'apron-' + index
+  return g
+}
+
+export function aprons(low: boolean) {
+  const rack = new Model(low)
+  rack.box([0, 1.76, 0], [1.45, 0.087, 0.108], metal, 0.012)
+  for (let i = 0; i < 3; i++) {
+    const x = (i - 1) * 0.455
+    rack.cylinder([x, 1.731, 0.12], 0.017, 0.224, metal, [half, 0, 0])
+    rack.cylinder([x, 1.731, 0.231], 0.023, 0.012, ink, [half, 0, 0])
+    const pivot = new Model(low)
+    pivot.pipe(
+      [
+        [-0.19, -0.092, 0],
+        [-0.13, -0.06, 0],
+        [0, -0.019, 0],
+        [0.13, -0.06, 0],
+        [0.19, -0.092, 0],
+      ],
+      0.013,
+      metal,
+    )
+    pivot.cylinder([0, -0.013, 0], 0.008, 0.033, metal)
+    const hanger = pivot.finish([x, 1.731, 0.19])
+    hanger.add(garment(low, i))
+    hanger.name = 'hanger-' + i
+    rack.group.add(hanger)
+  }
+  return rack.finish([3.055, 0, -0.557], -half)
+}
+
+// Offset from the overhead tube track, directly above the apron rail.
+export function ceilingFan(low: boolean) {
+  const mount = new Model(low),
+    motor = new Model(low)
+  mount.cylinder([0, 0.361, 0], 0.085, 0.067, pearl, undefined, 0.052)
+  mount.cylinder([0, 0.224, 0], 0.017, 0.236, metal)
+  mount.cylinder([0, 0.092, 0], 0.056, 0.055, ink, undefined, 0.105)
+  mount.cylinder([0, 0.055, 0], 0.114, 0.036, metal)
+  motor.cylinder([0, 0, 0], 0.109, 0.08, pearl, undefined, 0.088)
+  motor.cylinder([0, -0.037, 0], 0.092, 0.009, aqua)
+  motor.cylinder([0, -0.05, 0], 0.087, 0.02, ink, undefined, 0.059)
+  for (let i = 0; i < 16; i++) {
+    const a = (i * pi) / 8
+    motor.box([0.064 * Math.sin(a), -0.057, 0.064 * Math.cos(a)], [0.006, 0.006, 0.025], rubber, 0.002, [
+      0,
+      a,
+      0,
+    ])
+  }
+  const blade = new Shape()
+  blade.moveTo(0.076, -0.021)
+  blade.bezierCurveTo(0.19, -0.024, 0.365, -0.112, 0.426, -0.058)
+  blade.quadraticCurveTo(0.448, 0.007, 0.388, 0.021)
+  blade.quadraticCurveTo(0.23, 0.054, 0.076, 0.023)
+  blade.closePath()
+  for (let i = 0; i < 3; i++) {
+    const a = (i * 2 * pi) / 3
+    const geo = new ExtrudeGeometry(blade, {
+      depth: 0.008,
+      bevelSize: 0.003,
+      bevelThickness: 0.003,
+      bevelSegments: 2,
+      curveSegments: low ? 5 : 12,
+    })
+    geo.rotateX(-half + 0.17).rotateY(a)
+    motor.add(geo, [0, 0.004, 0], '#c4d8dc')
+    motor.box([0.11 * Math.cos(a), -0.002, -0.11 * Math.sin(a)], [0.09, 0.014, 0.033], metal, 0.005, [
+      0,
+      a,
+      0,
+    ])
+  }
+  const rotor = motor.finish()
+  rotor.name = 'rotor'
+  mount.group.add(rotor)
+  return mount.finish([2.665, 2.6, -0.42])
+}
+
+export function circulate(fan: Group, rack: Group, time: number) {
+  const angle = time * 4.3
+  fan.getObjectByName('rotor')!.rotation.y = -angle
+  for (let i = 0; i < 3; i++) {
+    const hanger = rack.getObjectByName('hanger-' + i)!
+    const phase = angle * (0.39 + i * 0.018) + i * 1.3
+    hanger.rotation.x = -0.014 + 0.019 * Math.sin(phase) + 0.005 * Math.sin(0.53 * phase)
+    hanger.rotation.y = 0.014 * Math.cos(0.82 * phase)
+  }
 }
 export function stool(low: boolean) {
   const m = new Model(low)
