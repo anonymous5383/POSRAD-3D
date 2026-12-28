@@ -308,11 +308,6 @@ function TubeAssembly({ low }: { low: boolean }) {
   const g = useRoom((r) => r.data)
   const source = metres(g.source)
   const mobile = useRoom((r) => r.mobileUnit)
-  const mobilePosition = useRoom((r) => r.mobilePosition)
-  const mobileYaw = useRoom((r) => r.mobileYaw)
-  const mobileArmYaw = useRoom((r) => r.mobileArmYaw)
-  const mobileArmExtension = useRoom((r) => r.mobileArmExtension)
-  const mobileWirelessDetector = useRoom((r) => r.mobileWirelessDetector)
   const cart = useRef<T.Group>(null!)
   const mast = useRef<T.Mesh>(null!)
   const boom = useRef<T.Mesh>(null!)
@@ -443,12 +438,10 @@ function TubeAssembly({ low }: { low: boolean }) {
       // Cart faces -Z. The fixed column is 239 mm forward of the wheelbase centre.
       const postZ = 1.85 - 0.239
       const y = current.y + 0.23
-      cart.current.position.set(mobilePosition.x, 0, mobilePosition.z)
-      cart.current.rotation.y = mobileYaw
+      cart.current.position.x = current.x
       mast.current.scale.y = y - 1.36
       mast.current.position.set(0, (y + 1.36) / 2, postZ)
-      boom.current.rotation.y = mobileArmYaw
-      boom.current.scale.z = (postZ - current.z) * mobileArmExtension
+      boom.current.scale.z = postZ - current.z
       boom.current.position.set(0, y, (postZ + current.z) / 2)
       pivot.current.position.set(0, y - 0.085, current.z)
     }
@@ -485,14 +478,6 @@ function TubeAssembly({ low }: { low: boolean }) {
           <mesh ref={pivot} castShadow>
             <cylinderGeometry args={[0.087, 0.087, 0.23, 20]} />
             <meshStandardMaterial color="#296673" metalness={0.3} roughness={0.42} />
-          </mesh>
-          <mesh name="wireless-detector" visible={mobileWirelessDetector} position={[0, 1.04, -0.42]} castShadow>
-            <boxGeometry args={[0.52, 0.78, 0.055]} />
-            <meshStandardMaterial color="#1b343e" metalness={0.28} roughness={0.28} emissive="#09232a" emissiveIntensity={0.2} />
-          </mesh>
-          <mesh name="wheel-brake-indicator" position={[0.32, 0.08, 1.2]}>
-            <cylinderGeometry args={[0.035, 0.035, 0.012, 16]} />
-            <meshStandardMaterial color={useRoom.getState().mobileWheelLocked ? '#df5a56' : '#54d6a2'} emissive={useRoom.getState().mobileWheelLocked ? '#571b1b' : '#123f2e'} emissiveIntensity={0.6} />
           </mesh>
         </group>
       )}

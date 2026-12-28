@@ -78,19 +78,6 @@ interface LabState extends Record<Layer, boolean> {
   setPlatform: (enabled: boolean, measuredMidLeg?: number) => void;
   mobileUnit: boolean;
   setMobileUnit: (active: boolean) => void;
-  mobilePosition: { x: number; z: number };
-  mobileYaw: number;
-  mobileWheelLocked: boolean;
-  mobileArmYaw: number;
-  mobileArmExtension: number;
-  mobileWirelessDetector: boolean;
-  mobileEnvironment: "Room" | "Ward" | "Emergency" | "ICU";
-  setMobilePosition: (axis: "x" | "z", value: number) => void;
-  setMobileYaw: (value: number) => void;
-  setMobileWheelLocked: (locked: boolean) => void;
-  setMobileArm: (axis: "yaw" | "extension", value: number) => void;
-  setMobileWirelessDetector: (active: boolean) => void;
-  setMobileEnvironment: (environment: LabState["mobileEnvironment"]) => void;
   procedure: Exam[];
   toggleProcedureExam: (exam: Exam) => void;
   machineOn: boolean;
@@ -149,13 +136,6 @@ const initial = {
   platformCm: 0,
   midLegCm: 26,
   mobileUnit: false,
-  mobilePosition: { x: -2.0, z: 1.3 },
-  mobileYaw: 0,
-  mobileWheelLocked: false,
-  mobileArmYaw: 0,
-  mobileArmExtension: 0.85,
-  mobileWirelessDetector: false,
-  mobileEnvironment: "Room" as const,
   collision: null,
   machineOn: false,
   couchX: 0,
@@ -211,21 +191,6 @@ export const useRoom = create<LabState>((set, get) => ({
       revision: s.revision + 1,
     }));
   },
-  setMobilePosition: (axis, value) => set((s) => {
-    if (s.mobileWheelLocked) return s;
-    const next = Math.max(axis === "x" ? -2.45 : -2.55, Math.min(axis === "x" ? 2.45 : 2.55, Number(value) || 0));
-    return { mobilePosition: { ...s.mobilePosition, [axis]: next }, revision: s.revision + 1 };
-  }),
-  setMobileYaw: (value) => set((s) => s.mobileWheelLocked ? s : ({ mobileYaw: Number(value) || 0, revision: s.revision + 1 })),
-  setMobileWheelLocked: (locked) => set((s) => ({ mobileWheelLocked: locked, revision: s.revision + 1 })),
-  setMobileArm: (axis, value) => set((s) => ({
-    [axis === "yaw" ? "mobileArmYaw" : "mobileArmExtension"]: axis === "yaw"
-      ? Math.max(-Math.PI, Math.min(Math.PI, Number(value) || 0))
-      : Math.max(0.45, Math.min(1.4, Number(value) || 0.85)),
-    revision: s.revision + 1,
-  })),
-  setMobileWirelessDetector: (active) => set((s) => ({ mobileWirelessDetector: active, revision: s.revision + 1 })),
-  setMobileEnvironment: (mobileEnvironment) => set((s) => ({ mobileEnvironment, revision: s.revision + 1 })),
   procedure: [],
   toggleProcedureExam: (exam) => set(({ procedure }) => ({
     procedure: procedure.some(item => item.id === exam.id)

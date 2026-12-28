@@ -608,10 +608,7 @@ function Detector() {
   )
 }
 export function EquipmentPanel() {
-  const { setup: s, station, open, section, data: g, study, mobileUnit, setMobileUnit,
-    mobilePosition, mobileYaw, mobileWheelLocked, mobileArmYaw, mobileArmExtension,
-    mobileWirelessDetector, mobileEnvironment, setMobilePosition, setMobileYaw,
-    setMobileWheelLocked, setMobileArm, setMobileWirelessDetector, setMobileEnvironment } = useRoom()
+  const { setup: s, station, open, section, data: g, study, mobileUnit, setMobileUnit } = useRoom()
   const [compact, setCompact] = useState(false)
   return (
     <div className="equipment-body" onScroll={(e) => setCompact(e.currentTarget.scrollTop > 118)}>
@@ -638,29 +635,6 @@ export function EquipmentPanel() {
             onClick={() => setMobileUnit(!mobileUnit)}>
             <Move />{mobileUnit ? 'Park mobile unit · use ceiling tube' : 'Mobile X-ray · bring to table'}
           </button>
-        )}
-        {mobileUnit && (
-          <div className="review-caution" style={{ marginTop: 10 }}>
-            <strong>Mobile radiography</strong>
-            <div className="segment" role="group" aria-label="Mobile unit controls" style={{ marginTop: 8 }}>
-              <button onClick={() => setMobileWheelLocked(!mobileWheelLocked)} aria-pressed={mobileWheelLocked}>
-                {mobileWheelLocked ? 'Release wheels' : 'Lock wheels'}
-              </button>
-              <button onClick={() => setMobileWirelessDetector(!mobileWirelessDetector)} aria-pressed={mobileWirelessDetector}>
-                {mobileWirelessDetector ? 'Detector: wireless' : 'Detector: docked'}
-              </button>
-            </div>
-            <label className="field-label">Environment</label>
-            <select value={mobileEnvironment} onChange={e => setMobileEnvironment(e.target.value as typeof mobileEnvironment)}>
-              {(['Room','Ward','Emergency','ICU'] as const).map(name => <option key={name}>{name}</option>)}
-            </select>
-            <Range label="Cart left / right" value={mobilePosition.x} change={v => setMobilePosition('x', v)} range={[-2.45, 2.45]} units="m" />
-            <Range label="Cart forward / back" value={mobilePosition.z} change={v => setMobilePosition('z', v)} range={[-2.55, 2.55]} units="m" />
-            <Range label="Cart rotation" value={mobileYaw} change={setMobileYaw} range={[-3.14, 3.14]} units="rad" />
-            <Range label="Arm rotation" value={mobileArmYaw} change={v => setMobileArm('yaw', v)} range={[-3.14, 3.14]} units="rad" />
-            <Range label="Arm extension" value={mobileArmExtension} change={v => setMobileArm('extension', v)} range={[0.45, 1.4]} units="m" />
-            <p className="field-note">{mobileEnvironment} bedside AP mode · {mobileWheelLocked ? 'brakes locked' : 'brakes released'}</p>
-          </div>
         )}
         <Telemetry />
       </div>
