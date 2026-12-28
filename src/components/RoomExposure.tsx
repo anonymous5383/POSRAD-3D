@@ -2,19 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Scan } from 'lucide-react'
 import { stations, example, originalChart, type Exam } from '../data/exams'
 import { useRoom } from '../store/room'
-import { patientPoseController } from '../store/patientPose'
-import { poseProjection } from '../scenes/poseProjection'
 import { Rendered } from './Review'
 import { Sheet } from './Exam'
 
-// Only the captured rig is rendered. The template supplies worker defaults.
-const e: Exam = {...stations[0], id:'free-room', name:'Room exposure', positioningOnly:true, landmarks:[]}
+// Free-room chest exposures use the same canonical PA chest profile as the
+// selected chest examination. This keeps both entry points on one projection
+// and detector/anatomy path instead of producing a different live-rig image.
+const e: Exam = {...stations[0], id:'free-room', name:'Room exposure'}
 const chart = originalChart(e)
 function captureRoom() {
   const r = useRoom.getState()
   const a = {...example(e,chart), setup:r.setup, patientType:r.patientType, rotation:0}
-  const parts = r.patient && patientPoseController.rig.root.parent ? poseProjection(r.data.plane) : []
-  return {a,parts}
+  return {a}
 }
 export function RoomExposure(){
   const studying = useRoom(s=>!!s.study)
@@ -97,9 +96,9 @@ export function RoomExposure(){
     </button>
     {shot && <Sheet title="Room exposure · Unscored practice" kind="review-sheet" close={close}>
       <div className="review-layout">
-        <Rendered e={e} a={shot.a} c={chart} parts={shot.parts}/>
+        <Rendered e={e} a={shot.a} c={chart}/>
         <aside className="feedback"><h3>Explore</h3>
-        <p>{shot.parts.length?'Check the projected anatomy against the field edges. This schematic image uses your current pose and detector.':'No patient captured. Check patient visibility and wait for the room to load.'}</p>
+        <p>PA chest projection using the same anatomy and detector path as the Chest examination. Check the projected anatomy against the field edges.</p>
         <button className="solid" onClick={close}>Back to room</button></aside>
       </div>
     </Sheet>}
