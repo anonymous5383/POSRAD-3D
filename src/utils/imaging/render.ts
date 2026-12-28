@@ -70,6 +70,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
   const w = Math.round(g.w * scale),
     h = Math.round(g.h * scale),
     N = w * h
+  const posed = parts.some(p => p.group === 'posed')
   const tissue = new Float32Array(N),
     bone = new Float32Array(N),
     organs = new Float32Array(N)
@@ -150,7 +151,8 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
             d = (dy * ux - dx * uy) / det
           if (b < 0 || d < 0 || b + d > 1) continue
           const idx = y * w + x
-          work[idx] += parity * (src.z - 1 / (za + b * dz1 + d * dz2))
+          const depth = src.z - 1 / (za + b * dz1 + d * dz2)
+          work[idx] += parity * (posed ? clamp(depth, 0, src.z) : depth)
           if (os) rim[idx] += wall
         }
     }
@@ -166,6 +168,11 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
           )
         work[id] = 0
         if (os) {
+          if (posed) {
+            bone[id] += huScale * Math.min(length, 10) * 0.55 + huScale * Math.min(length, rim[id] * .075)
+            rim[id] = 0
+            continue
+          }
           const limb = e.region === 'knee' || e.region === 'wrist' || !!e.asset
           const shaft = clamp((Math.abs((y - h / 2) / scale) - 3) / 6, 0, 1)
           const thick =
@@ -186,6 +193,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
         } else if (p.kind === 'skin') tissue[id] = Math.max(tissue[id], Math.min(28, length) * huScale)
         else {
           const coeff =
+            p.kind === 'lung' ? -0.76 : p.kind === 'organ' ? 0.04 : p.kind === 'cartilage' ? 0.16 :
             p.kind === 'air'
               ? -0.83
               : p.kind === 'airway'
@@ -208,7 +216,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
   let seed = 43265
   const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) | 0) >>> 0) / 4294967296
   const [soft, hard] =
-    e.batch === '5G' || e.batch === '5H'
+    posed ? [0.041, 0.18] : e.batch === '5G' || e.batch === '5H'
       ? [0.012, 0.17]
       : e.asset === 'neck'
         ? [0.014, 0.18]
@@ -232,7 +240,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
   const grid = s.grid === 'None' ? 0 : s.ratio,
     focus = s.gridFocus ?? e.sid
   const shift = (x: number) => grid * Math.abs((s.across - x) / s.gap + x / focus)
-  const orient = e.region === 'chest' ? -1 : 1
+  const orient = !posed && e.region === 'chest' ? -1 : 1
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = y * w + x,
@@ -263,18 +271,22 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
       const lineIntegral =
         softMu * soft * (tissue[i] + organs[i]) +
         boneMu * hard * (blur[i] * 0.56 + bone[i] * 0.44) * (1 + (random() - 0.5) * 0.12)
-      const transmission = Math.exp(-Math.max(0, lineIntegral) * 1.1)
+      // Two relative spectral bands approximate preferential absorption of softer photons.
+      const tau = Math.max(0, lineIntegral)
+      const transmission = posed ? (0.65 - .4 * energy) * Math.exp(-1.55 * tau)
+        + (.35 + .4 * energy) * Math.exp(-.79 * tau) : Math.exp(-Math.max(0, lineIntegral) * 1.1)
       // Compress dense superimposed anatomy while preserving the thin cortical
       // edges. The batch curve remains available for the existing exercises.
-      const density = e.batch ? 0.96 * (1 - transmission ** 1.27) : 1 - transmission
+      const density = !posed && e.batch ? 0.96 * (1 - transmission ** 1.27) : 1 - transmission
       const noise = ((random() + random() + random() - 1.5) * 0.028) / Math.sqrt(ratio)
       values[i] = clamp(0.045 + (density - 0.38) * gain + 0.38 - 0.15 * Math.log2(ratio) + (includeNoise ? noise : 0), 0, 1)
     }
-  const oid = e.depth + a.lift
+  const oid = posed ? s.oid : e.depth + a.lift
   const pen = objectGeometry(g.sid, oid, s.focalSpot, 0).penumbra
   const radius = Math.min(10, Math.round(((pen / 10) * scale) / 2))
   const motion = a.moving ? Math.min(45, Math.round(0.0038 * a.ms * scale)) : 0
   const pixels = filter(values, w, h, radius + motion, radius)
+  if (posed) for (let i = 0; i < N; i++) if (!mask[i]) pixels[i] = 0
   const broad = filter(pixels, w, h, 6, 6),
     edge = new Float32Array(N)
   for (let i = 0; i < N; i++) edge[i] = pixels[i] - broad[i]

@@ -400,7 +400,7 @@ export function Rendered({ a, e, c, quiz, parts }: { parts?:import("../utils/ima
 export function Review() {
   const { study, display, update } = useRoom()
   const { e, chart: c, review } = study!
-  const [showPose,setShowPose]=useState(false)
+  const [showPose,setShowPose]=useState(true)
   const [ref, choose] = useState(-1)
   const a = useMemo(() => (ref < 0 ? review! : variant(e, c, ref)), [e, c, ref, review])
   const { rows, total } = score(e, a, c)
@@ -416,15 +416,16 @@ export function Review() {
   return (
     <Sheet title={e.name + ' · Image review'} kind="review-sheet" close={close}>
       <div className="review-layout">
-        <RadiographReference
+        {showPose && ref < 0 && study!.capture?.length ?
+          <Rendered parts={study!.capture} a={a} e={e} c={c} /> : <RadiographReference
           e={e}
           warning={trouble.length ? 'Positioning or exposure needs review.' : undefined}
           fallback={<Rendered parts={showPose && ref < 0 ? study!.capture : undefined} key={String(showPose) + ref + '-' + repeat} a={a} e={e} c={c} />}
-        />
+        />}
         <aside className="feedback">
           <ResultTools />
           {ref<0&&study!.capture&&<><label><input type="checkbox" checked={showPose} onChange={e=>setShowPose(e.target.checked)}/> Show pose captured at exposure</label>
-          <p className="subtext">{showPose?'Schematic projection of the actual pose. Uncheck to see the regional image.':'Regional exam image.'} Scores use the existing positioning rubric.</p></>}
+          <p className="subtext">{showPose?'Simulated attenuation through the captured 3D patient. Uncheck to see the regional image.':'Regional exam image.'} Scores use the existing positioning rubric.</p></>}
           <label>
             View
             <select aria-label="Review image" value={ref} onChange={(ev) => choose(+ev.target.value)}>

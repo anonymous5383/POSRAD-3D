@@ -1,3 +1,5 @@
+import { usePatientPose } from '../store/patientPose'
+import { poseProjection } from '../scenes/poseProjection'
 import { useEffect, useRef, useState } from 'react'
 import { Scan } from 'lucide-react'
 import { exams, stations, example, getChart, originalChart, type Exam } from '../data/exams'
@@ -55,7 +57,8 @@ function captureRoom(e: Exam, base?: ReturnType<typeof useRoom.getState>['study'
   // it verbatim prevents regional models (for example pelvis) from falling
   // outside the field and producing a blank image.
   const a = base ? { ...base.a, setup: useRoom.getState().setup } : example(e, chart)
-  return {a, e, chart}
+  const room = useRoom.getState()
+  return {a, e, chart, parts: room.patient ? poseProjection(room.data.plane) : []}
 }
 export function RoomExposure(){
   const machineOn = useRoom(s=>s.machineOn)
@@ -109,12 +112,23 @@ export function RoomExposure(){
       window.setTimeout(() => { sound(520); setPhase('ready') }, 1200)
       return
     }
+    const snapshot = captureRoom(selectedExam, study)
+    // Watch only the selected exposure interval, excluding the review delay.
+    const poseRevision = usePatientPose.getState().revision
+    const start = snapshot.a
+    const moved = () => {
+      const now = useRoom.getState().study?.a
+      return usePatientPose.getState().revision !== poseRevision || !!now &&
+        (now.x !== start.x || now.y !== start.y || now.rotation !== start.rotation ||
+         now.lift !== start.lift || now.platformCm !== start.platformCm)
+    }
     sound(760)
     setPhase('exposing')
     window.setTimeout(() => {
-      setShot(captureRoom(selectedExam, study))
+      if (moved()) snapshot.a = { ...start, moving: true }
+      setShot(snapshot)
       setPhase('idle')
-    }, 650)
+    }, start.ms)
   }
   const toggleAmbient = () => {
     if (ambientAudio.current) {
@@ -153,9 +167,9 @@ export function RoomExposure(){
     </button>
     {shot && <Sheet title="Room exposure · Unscored practice" kind="review-sheet" close={close}>
       <div className="review-layout">
-        <Rendered e={shot.e} a={shot.a} c={shot.chart}/>
+        {shot.parts.length ? <Rendered e={shot.e} a={shot.a} c={shot.chart} parts={shot.parts}/> : <p>Patient unavailable. Show the patient and wait for the model to load.</p>}
         <aside className="feedback"><h3>Explore</h3>
-        <p>{shot.e.name} projection using the same anatomy and detector path as its examination. Check the projected anatomy against the field edges.</p>
+        <p>{shot.e.name} · Simulated projection of the captured 3D patient. Check the projected anatomy against the field edges.</p>
         <button className="solid" onClick={close}>Back to room</button></aside>
       </div>
     </Sheet>}

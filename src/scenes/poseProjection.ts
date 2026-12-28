@@ -5,8 +5,8 @@ import { patientPoseController } from '../store/patientPose'
 
 // Snapshot after the scene updates. Project in detector centimetres so moving
 // the beam or patient uses exactly the same axes as the light field.
-export function poseProjection(plane: Plane) {
-  const { root, body } = patientPoseController.rig
+export function poseProjection(plane: Plane, rig = patientPoseController.rig) {
+  const { root, body } = rig
   if (!body || !root.parent) return []
   root.updateWorldMatrix(true, true)
   body.updateMatrixWorld(true)
@@ -16,7 +16,7 @@ export function poseProjection(plane: Plane) {
     if (!(mesh instanceof T.Mesh) || (!mesh.userData.internal && mesh !== body)) return
     const geo = mesh.geometry
     const organ = mesh.userData.layer === 'Organs'
-    if (organ && !/lung|heart|trachea|bronch/i.test(mesh.name)) return
+
     const vertices = new Float32Array(geo.attributes.position.count * 3)
     for (let i = 0; i < vertices.length / 3; i++) {
       mesh
@@ -24,7 +24,9 @@ export function poseProjection(plane: Plane) {
         .applyMatrix4(mesh.matrixWorld)
         .multiplyScalar(100)
         .sub(plane.origin)
-      vertices.set([point.dot(plane.right), point.dot(plane.up), point.dot(plane.normal)], 3 * i)
+      vertices[3*i] = point.dot(plane.right)
+      vertices[3*i+1] = point.dot(plane.up)
+      vertices[3*i+2] = point.dot(plane.normal)
     }
     parts.push({
       label: mesh.name,
@@ -33,17 +35,15 @@ export function poseProjection(plane: Plane) {
         mesh === body
           ? 'skin'
           : !organ
-            ? 'bone'
+            ? (/cartilage|intervertebral disk/i.test(mesh.name) ? 'cartilage' : 'bone')
             : /heart/i.test(mesh.name)
               ? 'heart'
               : /bronch|trachea/i.test(mesh.name)
                 ? 'airway'
-                : 'lung',
+                : /lung|pulmonary lobe/i.test(mesh.name) ? 'lung' : 'organ',
       vertices,
-      indices:
-        geo.attributes.position.count > 65535
-          ? new Uint32Array(geo.index!.array)
-          : new Uint16Array(geo.index!.array),
+      indices: geo.index ? geo.index.array.slice() as Uint16Array | Uint32Array
+        : Uint32Array.from({ length: geo.attributes.position.count }, (_, i) => i),
     })
   })
   return parts

@@ -177,10 +177,10 @@ export function LiveRadiograph() {
     <section className="live-radiograph" aria-label="Live X-ray preview">
       <div className="live-film-head">
         <h3>X-ray image preview</h3>
-        <span>{film ? "Live synthetic view" : "Rendering…"}</span>
+        <span>{film ? (posed ? "3D patient" : "Regional reference") : "Rendering…"}</span>
       </div>
-      <label><input type="checkbox" checked={posed} onChange={e=>setPosed(e.target.checked)}/> Project current 3D pose</label>
-      {posed&&<p className="subtext">Experimental skeleton and lung projection. Compare both images after exposure. Scores use the exam rubric.</p>}
+      <label><input type="checkbox" checked={posed} onChange={e=>setPosed(e.target.checked)}/> Preview captured-pose simulation</label>
+      {posed&&<p className="subtext">Mesh-based patient projection. Scores use the exam rubric.</p>}
       <div className="live-film-body">
         {film ? (
           <canvas
