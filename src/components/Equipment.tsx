@@ -457,10 +457,11 @@ export function Options({
   )
 }
 export function PatientDistance() {
-  const {study,freeGap,setup,data,setGap}=useRoom()
+  const {study,freeGap,setup,data,setGap,collision}=useRoom()
   const min=minimumPatientDistance(setup.station,data.plane.origin.y)
   const lift=study?.a.lift ?? freeGap
   return <>
+    {collision?.messages.length ? <div className="review-caution" role="alert"><TriangleAlert size={15}/>{collision.messages[0]} Movement was blocked.</div> : null}
     <Range label="Patient to detector" note="Nearest surface to image plane"
       value={min+lift} range={[min,min+10]} change={cm=>setGap(cm-min)} />
     <button className="action" disabled={!lift} onClick={()=>setGap(0)}>

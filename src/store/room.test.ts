@@ -1,4 +1,5 @@
 import { exams } from '../data/exams'
+import { collisions } from './room'
 import { alignment, landmarks, project, sourceLocal, onField } from '../utils/imaging/model'
 import { beforeEach, describe, it, expect } from 'vitest'
 import { useRoom } from './room'
@@ -189,6 +190,16 @@ describe('standing step', () => {
     expect(state().setup).toEqual(table)
     expect(state().platformCm).toBe(0)
   })
+})
+
+it('blocks equipment movements that enter clearance or leave the room', () => {
+  state().start(null)
+  state().toggleMachine()
+  const before = state().setup
+  expect(collisions({ ...state(), setup: { ...before, gap: 0.1 }, data: state().data }).detectorPatient).toBe(true)
+  state().setMobileUnit(true)
+  const outside = { ...state(), mobileUnit: true, data: { ...state().data, source: state().data.source.clone().set(300, 100, 0) } }
+  expect(collisions(outside).mobileWall).toBe(true)
 })
 
 it('keeps power and the ordered procedure while switching views and returning to the room', () => {

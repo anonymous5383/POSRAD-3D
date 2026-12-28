@@ -19,6 +19,28 @@ import {
 
 export type Panel = "Equipment" | "Room" | "Pose" | "Workflow";
 export type Section = "Tube" | "Collimator" | "Detector";
+export interface CollisionState {
+  tubePatient: boolean;
+  detectorPatient: boolean;
+  tableEquipment: boolean;
+  mobileWall: boolean;
+  feetSupport: boolean;
+  messages: string[];
+}
+export function collisions(state: Pick<LabState, "setup" | "data" | "mobileUnit" | "couchY" | "platformCm">): CollisionState {
+  const s = state.setup, g = state.data, messages: string[] = [];
+  const detectorPatient = s.gap < (s.station === "wall" ? 2.5 : 0.2);
+  const tubePatient = s.gap < (s.station === "wall" ? 28 : 8);
+  const tableEquipment = Math.abs(state.couchY) > 0.135 || (s.station === "table" && s.shift < -60);
+  const mobileWall = state.mobileUnit && (g.source.x < -245 || g.source.x > 245 || g.source.z < -255 || g.source.z > 255);
+  const feetSupport = state.platformCm > 0 && state.couchY < -0.13;
+  if (tubePatient) messages.push("Tube head is inside the patient clearance zone.");
+  if (detectorPatient) messages.push("Detector is penetrating the patient clearance zone.");
+  if (tableEquipment) messages.push("Tabletop travel would intersect the couch base or equipment.");
+  if (mobileWall) messages.push("Mobile unit is outside the room clearance boundary.");
+  if (feetSupport) messages.push("Patient platform is below the supporting surface.");
+  return { tubePatient, detectorPatient, tableEquipment, mobileWall, feetSupport, messages };
+}
 interface Study {
   e: Exam;
   a: Attempt;
@@ -48,6 +70,7 @@ export interface AnatomyOverride {
   density?: number;
 }
 interface LabState extends Record<Layer, boolean> {
+  collision: CollisionState | null;
   freeOffset: {x:number;y:number};
   freeGap: number;
   platformCm: number;
@@ -113,6 +136,7 @@ const initial = {
   platformCm: 0,
   midLegCm: 26,
   mobileUnit: false,
+  collision: null,
   machineOn: false,
   couchX: 0,
   couchY: 0,
@@ -174,7 +198,11 @@ export const useRoom = create<LabState>((set, get) => ({
       : [...procedure, exam],
   })),
   toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
-  setCouch: (axis, value) => set(() => ({ [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-couchTravel[axis], Math.min(couchTravel[axis], Number(value) || 0)) })),
+  setCouch: (axis, value) => set((s) => {
+    const next = { ...s, [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-couchTravel[axis], Math.min(couchTravel[axis], Number(value) || 0)) };
+    const collision = collisions(next);
+    return collision.messages.length ? { collision } : { ...next, collision: null };
+  }),
   setGap: (cm) => {
     if (!Number.isFinite(cm)) return;
     const lift = Math.max(0, Math.min(10, Math.round(cm * 100) / 100));
@@ -317,12 +345,15 @@ export const useRoom = create<LabState>((set, get) => ({
   change: (patch) =>
     set((s) => {
       const setup = adjust(s.setup, patch);
+      const next = { ...s, setup, data: geometry(setup) };
+      if (collisions(next).messages.length) return { collision: collisions(next) };
       return {
         setup,
         data: geometry(setup),
         ...(s.study
           ? { study: { ...s.study, a: { ...s.study.a, setup } } }
           : {}),
+        collision: null,
       };
     }),
   station: (station) => {
