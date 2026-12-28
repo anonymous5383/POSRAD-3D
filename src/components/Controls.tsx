@@ -1,6 +1,6 @@
 import { Activity } from './Learn'
 import { useLearn, learn } from '../store/learn'
-import { ExamPanel } from './Exam'
+import { ExamMenu, ExamPanel } from './Exam'
 import {
   Camera,
   Eye,
@@ -94,6 +94,16 @@ export function Controls({ close }: { close: () => void }) {
         </section></div>
       ) : (
         <div className="scroller">
+          <section>
+            <div className="section-head">
+              <h2><ScanLine /> Exposure</h2>
+            </div>
+            <p className="subtext">Choose an examination or position manually. Both routes use the same exposure pipeline and image review.</p>
+            <div className="flex gap-2">
+              <ExamMenu choose={() => undefined} />
+              <button className="tile" onClick={() => s.open('Equipment', 'Tube')}>Manual positioning</button>
+            </div>
+          </section>
           <section>
             <div className="section-head">
               <h2>
