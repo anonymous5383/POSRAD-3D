@@ -130,7 +130,7 @@ describe('scene controls', () => {
 })
 
 describe('mobile X-ray', () => {
-  beforeEach(() => { state().start(null) })
+  beforeEach(() => { state().start(null); useRoom.setState({machineOn:false}) })
   it('requires power and deploys at the table from the wall', () => {
     state().station('wall')
     state().setMobileUnit(true)
@@ -144,6 +144,7 @@ describe('mobile X-ray', () => {
   it('moves the exposure source on all axes and preserves geometry when parked', () => {
     state().toggleMachine()
     state().setMobileUnit(true)
+    expect(state().mobileUnit).toBe(true)
     state().change({ along: 30, across: 12, gap: 100, tilt: 10 })
     const geometry = state().data
     expect(geometry.source.toArray()).toEqual([-31, 165, 63])
@@ -188,4 +189,21 @@ describe('standing step', () => {
     expect(state().setup).toEqual(table)
     expect(state().platformCm).toBe(0)
   })
+})
+
+it('keeps power and the ordered procedure while switching views and returning to the room', () => {
+  useRoom.setState({machineOn:true, procedure:[]})
+  const [first, second] = exams
+  state().toggleProcedureExam(first)
+  state().toggleProcedureExam(second)
+  for (const exam of [first,second,null]) {
+    state().start(exam)
+    expect(state().machineOn).toBe(true)
+    expect(state().study?.e.id).toBe(exam?.id)
+    expect(state().procedure).toEqual([first,second])
+  }
+  state().toggleProcedureExam(first)
+  expect(state().procedure).toEqual([second])
+  state().toggleMachine()
+  expect(state().machineOn).toBe(false)
 })

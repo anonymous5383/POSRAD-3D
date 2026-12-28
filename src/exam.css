@@ -1089,3 +1089,21 @@ dialog.sacral-reference {
 .machine-power { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:1px solid #4f6472; border-radius:50%; color:#d7e7ee; background:#17242d; line-height:1; }
 .machine-power.on { border-color:#4dd8b5; color:#8ff5d8; }
 .machine-power.off { border-color:#e59b75; color:#ffd0bb; }
+
+.procedure-row { display:grid; grid-template-columns:minmax(0,1fr) 78px; gap:6px }
+.catalogue .procedure-add { justify-content:center; padding:0; color:var(--mint); font-size:.85em; min-height:44px }
+.procedure-add[aria-pressed=true], .procedure-list [aria-current=step] {background:color-mix(in srgb,var(--mint) 13%,var(--deep)); color:var(--mint)}
+.procedure-list {padding:12px; border:1px solid var(--line); border-radius:12px; margin-bottom:14px}
+.procedure-list > div, .procedure-list li {display:flex; align-items:center; justify-content:space-between; gap:6px}
+.procedure-list ol {margin:6px 0; padding:0; max-height:25vh; overflow:auto}
+.procedure-list li {border-top:1px solid var(--line)}
+.procedure-list button:not(.action) {padding:6px; min-height:40px; font-size:.87em; text-align:left; border-radius:6px}
+.procedure-list li button:first-child {flex:1}
+.procedure-list button:hover {color:var(--mint)}
+.procedure-list .action {height:auto; min-height:42px; padding:6px}
+@media(max-width:520px){
+  .procedure-row {grid-template-columns:minmax(0,1fr) 66px}
+  .procedure-row button:first-child {gap:7px;padding-right:6px}
+  .procedure-row button svg {display:none}
+  .procedure-row img {width:48px;object-fit:contain}
+}

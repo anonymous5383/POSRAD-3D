@@ -1,13 +1,13 @@
 import { usePatientPose } from '../store/patientPose'
 import { poseProjection } from '../scenes/poseProjection'
 import { useEffect, useRef, useState } from 'react'
-import { Scan } from 'lucide-react'
+import { Scan, Volume2, VolumeX } from 'lucide-react'
 import { exams, stations, example, getChart, originalChart, type Exam } from '../data/exams'
 import { useRoom } from '../store/room'
 import type { Setup } from '../utils/physics'
 import { alignment } from '../utils/imaging/model'
 import { Rendered } from './Review'
-import { ExamMenu, Sheet } from './Exam'
+import { Sheet } from './Exam'
 
 // Free-room exposures reuse the last selected examination definition. This
 // keeps every region on the same projection, anatomy asset and renderer path
@@ -67,7 +67,13 @@ export function RoomExposure(){
   const selectedExam = study?.e ?? examForCollimation(setup)
   const [shot,setShot] = useState<ReturnType<typeof captureRoom>>()
   const [phase, setPhase] = useState<'idle'|'preparing'|'ready'|'exposing'>('idle')
-  const [ambient, setAmbient] = useState(false)
+  const pending = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    setPhase('idle')
+    setShot(undefined)
+    return () => window.clearTimeout(pending.current)
+  }, [study?.e.id])
+  const [ambient, setAmbient] = useState(true)
   const ambientAudio = useRef<{ context: AudioContext; oscillators: OscillatorNode[]; gain: GainNode } | null>(null)
   useEffect(() => {
     if (!machineOn) return
@@ -89,7 +95,7 @@ export function RoomExposure(){
     }
   }, [])
   if (!machineOn) return null
-  if (!study) return <ExamMenu choose={() => undefined} />
+  if (!study) return null
   const close=()=>setShot(undefined)
   const sound = (frequency: number) => {
     const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -109,7 +115,7 @@ export function RoomExposure(){
     if (phase === 'idle') {
       sound(180)
       setPhase('preparing')
-      window.setTimeout(() => { sound(520); setPhase('ready') }, 1200)
+      pending.current = window.setTimeout(() => { sound(520); setPhase('ready') }, 1200)
       return
     }
     const snapshot = captureRoom(selectedExam, study)
@@ -124,7 +130,7 @@ export function RoomExposure(){
     }
     sound(760)
     setPhase('exposing')
-    window.setTimeout(() => {
+    pending.current = window.setTimeout(() => {
       if (moved()) snapshot.a = { ...start, moving: true }
       setShot(snapshot)
       setPhase('idle')
@@ -159,8 +165,8 @@ export function RoomExposure(){
     setAmbient(true)
   }
   return <>
-    <button className={'machine-sound ' + (ambient ? 'on' : '')} onClick={toggleAmbient} aria-pressed={ambient} title="Toggle continuous X-ray machine sound">
-      {ambient ? 'Machine sound on' : 'Machine sound'}
+    <button className={'machine-sound ' + (ambient ? 'on' : '')} aria-label="Machine sound" onClick={toggleAmbient} aria-pressed={ambient} title="Toggle continuous X-ray machine sound">
+      {ambient ? <Volume2 size={16}/> : <VolumeX size={16}/>}
     </button>
     <button className={'room-expose exposure-control '+phase} aria-label={phase==='ready'?'Export exposure':'Expose'} title={phase==='idle'?'Press to prepare exposure':phase==='preparing'?'Preparing exposure':phase==='exposing'?'Exposure in progress':'Press again to export exposure'} onClick={expose} disabled={phase==='preparing'||phase==='exposing'}>
       <span className="exposure-ring"><Scan size={19}/></span><span className="exposure-label">{phase==='idle'?'Expose':phase==='preparing'?'Preparing…':phase==='exposing'?'Exposing…':'Export'}</span>

@@ -170,9 +170,11 @@ export function ExamMenu({ choose }: { choose: () => void }) {
         .split(/\s+/)
         .every((q) => (e.name + ' ' + e.alias + ' ' + e.region).toLowerCase().includes(q)),
   )
-  const scenario = useLearn((s) => s.mode === 'Scenario')
-  const { study, start } = useRoom()
+  const { study, start, procedure, toggleProcedureExam } = useRoom()
+  const active = procedure.findIndex(item => item.id === study?.e.id)
+  const next = procedure[active + 1]
   const select = (e: Exam | null) => {
+    if (e && study?.e.id === e.id) { set(false); return }
     learn({ mode: null, finished: false, expired: false })
     start(e)
     choose()
@@ -190,16 +192,28 @@ export function ExamMenu({ choose }: { choose: () => void }) {
         aria-label="Examinations"
       >
         <ScanLine size={18} />
-        <span>{scenario ? 'Exams' : (study?.e.name ?? 'Exams')}</span>
+        <span>Exams</span>
         <ChevronDown size={15} />
       </button>
       {open && (
         <Sheet close={() => set(false)} title="Choose an examination" kind="study-sheet library">
           <div className="sheet-body">
-            <p>
-              Practise with the patient model. Each view has a provisional reference,
-              adjustable equipment and a scored exposure.
-            </p>
+            {study && <p>Current exam · <strong>{study.e.name}</strong></p>}
+            <p>Open an exam to start it now, or use + Add to group views into one procedure. Switching exams resets the current positioning.</p>
+            {procedure.length > 0 && <section className="procedure-list" aria-label="Current procedure">
+              <div><strong>Procedure · {procedure.length}</strong>
+                <button onClick={() => useRoom.setState({procedure: []})}>Clear list</button>
+              </div>
+              <ol>{procedure.map((item, index) => <li key={item.id}>
+                <button aria-current={active === index ? 'step' : undefined} onClick={() => select(item)}>
+                  {index+1}. {item.name}{active === index ? ' · Current' : ''}
+                </button>
+                <button aria-label={'Remove ' + item.name} onClick={() => toggleProcedureExam(item)}>Remove</button>
+              </li>)}</ol>
+              {next && <button className="action" onClick={() => select(next)}>
+                {active < 0 ? 'Start' : 'Next'} · {next.name}
+              </button>}
+            </section>}
             <div className="exam-filters">
               <input
                 type="search"
@@ -235,7 +249,8 @@ export function ExamMenu({ choose }: { choose: () => void }) {
             {(region || query) && <p aria-live="polite">{results.length + ' procedures in ' + (region || 'all regions')}</p>}
             {(region || query) && <div className="catalogue">
               {results.map((e) => (
-                <button key={e.id} onClick={() => select(e)}>
+                <div className="procedure-row" key={e.id}>
+                <button onClick={() => select(e)}>
                   <img loading="lazy" src={'/anatomy-thumbnails-real/' + anatomicalThumbnail(e.region) + '.png'} alt={e.region + ' anatomy reference'} />
                   <span>
                     <strong>{e.name}</strong>
@@ -249,6 +264,12 @@ export function ExamMenu({ choose }: { choose: () => void }) {
                   </span>
                   <ChevronRight size={18} />
                 </button>
+                <button className="procedure-add" aria-label={'Include ' + e.name + ' in procedure'}
+                  aria-pressed={procedure.some(item => item.id === e.id)}
+                  onClick={() => toggleProcedureExam(e)}>
+                  {procedure.some(item => item.id === e.id) ? '✓ Added' : '+ Add'}
+                </button>
+                </div>
               ))}
             </div>}
             <p>

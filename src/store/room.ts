@@ -55,6 +55,8 @@ interface LabState extends Record<Layer, boolean> {
   setPlatform: (enabled: boolean, measuredMidLeg?: number) => void;
   mobileUnit: boolean;
   setMobileUnit: (active: boolean) => void;
+  procedure: Exam[];
+  toggleProcedureExam: (exam: Exam) => void;
   machineOn: boolean;
   toggleMachine: () => void;
   couchX: number;
@@ -165,6 +167,12 @@ export const useRoom = create<LabState>((set, get) => ({
       revision: s.revision + 1,
     }));
   },
+  procedure: [],
+  toggleProcedureExam: (exam) => set(({ procedure }) => ({
+    procedure: procedure.some(item => item.id === exam.id)
+      ? procedure.filter(item => item.id !== exam.id)
+      : [...procedure, exam],
+  })),
   toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
   setCouch: (axis, value) => set(() => ({ [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-couchTravel[axis], Math.min(couchTravel[axis], Number(value) || 0)) })),
   setGap: (cm) => {
@@ -205,6 +213,7 @@ export const useRoom = create<LabState>((set, get) => ({
     if (!e) {
       set((s) => ({
         ...initial,
+        machineOn: s.machineOn,
         lastExamId: s.lastExamId,
         patientType: s.patientType,
         anatomyView: s.anatomyView,
@@ -219,6 +228,7 @@ export const useRoom = create<LabState>((set, get) => ({
       a = { ...initialExam(e, chart), patientType: get().patientType };
     set((s) => ({
       ...initial,
+      machineOn: s.machineOn,
       lastExamId: e.id,
       patientType: s.patientType,
       anatomyView: s.anatomyView,
@@ -365,7 +375,7 @@ export const useRoom = create<LabState>((set, get) => ({
   reset: () =>
     get().study
       ? get().start(get().study!.e)
-      : set((s) => ({ ...initial, revision: s.revision + 1 })),
+      : set((s) => ({ ...initial, machineOn: s.machineOn, revision: s.revision + 1 })),
 }));
 
 interface Preferences {

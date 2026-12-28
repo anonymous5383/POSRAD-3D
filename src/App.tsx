@@ -1,3 +1,4 @@
+import { ExamMenu } from './components/Exam'
 import { RoomExposure } from './components/RoomExposure'
 import { LearnButton } from './components/Learn'
 import { useLearn } from './store/learn'
@@ -104,7 +105,8 @@ export default function App() {
             <button className={'machine-power ' + (machineOn ? 'on' : 'off')} onClick={toggleMachine} aria-pressed={machineOn} aria-label={machineOn ? 'Turn off X-ray machine' : 'Turn on X-ray machine'} title={machineOn ? 'Turn off X-ray machine' : 'Turn on X-ray machine'}>
               <Power size={16} strokeWidth={2.4} />
             </button>
-            <RoomExposure />
+            {machineOn && <ExamMenu choose={() => { setPanel(false); setExpanded(false) }} />}
+            {machineOn && <RoomExposure />}
             <LearnButton
               begin={() => {
                 setExpanded(false)
