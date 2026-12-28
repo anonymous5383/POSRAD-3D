@@ -5,7 +5,7 @@ import { useRoom } from '../store/room'
 import type { Setup } from '../utils/physics'
 import { alignment } from '../utils/imaging/model'
 import { Rendered } from './Review'
-import { Sheet } from './Exam'
+import { ExamMenu, Sheet } from './Exam'
 
 // Free-room exposures reuse the last selected examination definition. This
 // keeps every region on the same projection, anatomy asset and renderer path
@@ -48,19 +48,19 @@ function examForCollimation(setup: Setup) {
   }
   return best
 }
-function captureRoom(e: Exam) {
+function captureRoom(e: Exam, base?: ReturnType<typeof useRoom.getState>['study']) {
   const chart = originalChart(e)
   // Do not substitute the free-room detector setup or rotation here. The
   // guided examination's complete Attempt is the canonical projection; using
   // it verbatim prevents regional models (for example pelvis) from falling
   // outside the field and producing a blank image.
-  const a = example(e, chart)
+  const a = base ? { ...base.a, setup: useRoom.getState().setup } : example(e, chart)
   return {a, e, chart}
 }
 export function RoomExposure(){
-  const studying = useRoom(s=>!!s.study)
+  const study = useRoom(s=>s.study)
   const setup = useRoom(s=>s.setup)
-  const selectedExam = examForCollimation(setup)
+  const selectedExam = study?.e ?? examForCollimation(setup)
   const [shot,setShot] = useState<ReturnType<typeof captureRoom>>()
   const [phase, setPhase] = useState<'idle'|'preparing'|'ready'|'exposing'>('idle')
   const [ambient, setAmbient] = useState(false)
@@ -73,7 +73,7 @@ export function RoomExposure(){
       window.setTimeout(() => void audio.context.close(), 250)
     }
   }, [])
-  if(studying)return null
+  if (!study) return <ExamMenu choose={() => undefined} />
   const close=()=>setShot(undefined)
   const sound = (frequency: number) => {
     const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -99,7 +99,7 @@ export function RoomExposure(){
     sound(760)
     setPhase('exposing')
     window.setTimeout(() => {
-      setShot(captureRoom(selectedExam))
+      setShot(captureRoom(selectedExam, study))
       setPhase('idle')
     }, 650)
   }
