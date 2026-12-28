@@ -17,7 +17,7 @@ import {
   type Geometry,
 } from "../utils/physics";
 
-export type Panel = "Equipment" | "Room" | "Pose" | "Workflow";
+export type Panel = "Equipment" | "Room" | "Pose" | "Workflow" | "Scenario";
 export type Section = "Tube" | "Collimator" | "Detector";
 export interface CollisionState {
   tubePatient: boolean;

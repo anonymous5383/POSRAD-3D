@@ -24,6 +24,7 @@ import { PatientPosePanel } from './PatientPosePanel'
 import { usePatientPose } from '../store/patientPose'
 import { SlidersHorizontal, Box, ListChecks } from 'lucide-react'
 import { LiveRadiograph } from './LiveRadiograph'
+import { ClinicalScenario } from './ClinicalScenario'
 export function Controls({ close }: { close: () => void }) {
   const s = useRoom()
   const { mode, finished, session } = useLearn()
@@ -63,6 +64,10 @@ export function Controls({ close }: { close: () => void }) {
             <ListChecks />
             Workflow
           </button>}
+          <button aria-pressed={s.panel === 'Scenario'} onClick={() => s.open('Scenario')}>
+            <ListChecks />
+            Scenario
+          </button>
         </div>
         <div className="flex items-center gap-2">
           {mode ? (
@@ -87,6 +92,8 @@ export function Controls({ close }: { close: () => void }) {
         <PatientPosePanel />
       ) : s.panel === 'Workflow' && s.study ? (
         <ExamPanel key={s.study.e.id + session} workflowOnly />
+      ) : s.panel === 'Scenario' ? (
+        <ClinicalScenario />
       ) : s.study ? (
         <div className="scroller exam-overview"><section>
           <div className="section-head"><h2><Box />Exam</h2></div>
