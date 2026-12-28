@@ -40,8 +40,12 @@ function PatientPlacement({ low }: { low: boolean }) {
     .clone()
     .multiplyScalar((attempt?.x ?? 0) / 100)
     .addScaledVector(plane.up, (attempt?.y ?? 0) / 100);
+  const couchX = useRoom((s) => s.couchX);
+  const couchY = useRoom((s) => s.couchY);
+  const couchZ = useRoom((s) => s.couchZ);
+  const supine = useRoom((s) => s.pose === 'Supine');
   return (
-    <group position={delta}>
+    <group position={supine ? delta.clone().add(new T.Vector3(couchX, couchY, couchZ)) : delta}>
       <PatientBody low={low} />
     </group>
   );
