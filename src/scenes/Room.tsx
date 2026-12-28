@@ -394,6 +394,7 @@ function RoomModels({ low }: { low: boolean }) {
       desk: arch.consoleDesk(low),
       partition: arch.partition(low),
       table: items.table(low),
+      tabletop: items.tabletop(low),
       rails: items.rails(low),
 
       bucky: items.bucky(low),
@@ -423,7 +424,7 @@ function RoomModels({ low }: { low: boolean }) {
   return (
     <>
       {Object.entries(parts).map(([name, obj]) => (
-        name === 'table' ? <group key={name} position={[couchX, couchY, couchZ]}><primitive name={name} object={obj} /></group> : <primitive key={name} name={name} object={obj} />
+        name === 'tabletop' ? <group key={name} position={[couchX, couchY, couchZ]}><primitive name={name} object={obj} /></group> : <primitive key={name} name={name} object={obj} />
       ))}
       <EquipmentRig low={low} />
       {patient && (

@@ -40,16 +40,18 @@ export function table(low: boolean) {
       m.box([x + dx, 0.073, 0.4], [0.082, 0.03, 0.095], rubber, 0.01, [0.17, 0, 0])
     m.box([x, 0.52, 0.322], [0.196, 0.013, 0.014], aqua)
   }
+  return m.finish([-0.61, 0, 0.51])
+}
+
+// The patient support surface is a separate moving component. The couch frame
+// remains fixed while this surface follows the couch controls.
+export function tabletop(low: boolean) {
+  const m = new Model(low)
   m.box([0, 0.692, 0], [1.96, 0.049, 0.753], ink, 0.015)
   m.box([0, 0.732, 0], [2.31, 0.057, 0.807], shadow, 0.019)
   m.box([0, 0.756, 0], [2.32, 0.058, 0.818], pearl, 0.019)
   m.box([0, 0.78, 0], [2.266, 0.021, 0.789], '#b3ccd4', 0.009)
   m.box([0, 0.736, 0.408], [2.253, 0.006, 0.004], aqua)
-  for (const s of [-1, 1]) {
-    m.box([s * 1.11, 0.725, 0], [0.09, 0.071, 0.817], seam, 0.019)
-    m.box([s * 1.11, 0.764, 0], [0.095, 0.019, 0.81], metal, 0.007)
-    for (const dx of [-0.73, 0.73]) m.cylinder([dx, 0.584, 0.358 * s], 0.013, 0.4, metal, [0, 0, half])
-  }
   return m.finish([-0.61, 0, 0.51])
 }
 export function tray(low: boolean) {
