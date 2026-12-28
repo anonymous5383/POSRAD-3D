@@ -40,19 +40,20 @@ const assets = import.meta.glob('../../assets/radiographs/*.bin', {
 }) as Record<string, string>
 const cache = new Map<string, Promise<Part[]>>()
 export function loadParts(region: string) {
-  let p = cache.get(region)
+  const assetRegion = region === 'chest' ? 'chest-custom' : region
+  let p = cache.get(assetRegion)
   if (!p) {
-    p = fetch(assets['../../assets/radiographs/' + region + '.bin'])
+    p = fetch(assets['../../assets/radiographs/' + assetRegion + '.bin'])
       .then((r) => {
         if (!r.ok) throw new Error('Anatomy data unavailable')
         return r.arrayBuffer()
       })
       .then((b) => decode(new Uint8Array(b)))
       .catch((err) => {
-        cache.delete(region)
+        cache.delete(assetRegion)
         throw err
       })
-    cache.set(region, p)
+    cache.set(assetRegion, p)
   }
   return p
 }
