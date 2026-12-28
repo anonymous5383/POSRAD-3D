@@ -193,7 +193,10 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
         } else if (p.kind === 'skin') tissue[id] = Math.max(tissue[id], Math.min(28, length) * huScale)
         else {
           const coeff =
-            p.kind === 'lung' ? -0.76 : p.kind === 'organ' ? 0.04 : p.kind === 'cartilage' ? 0.16 :
+            // Lung parenchyma is low attenuation, but not a negative absorber:
+            // keeping it near zero prevents patchy black fields and lets the
+            // detector tone curve provide the normal dark-lung appearance.
+            p.kind === 'lung' ? -0.12 : p.kind === 'organ' ? 0.04 : p.kind === 'cartilage' ? 0.16 :
             p.kind === 'air'
               ? -0.83
               : p.kind === 'airway'
@@ -201,7 +204,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
                 : p.kind === 'gas'
                   ? -0.62
                   : p.kind === 'heart'
-                    ? 0.46
+                    ? 0.62
                     : p.kind === 'vessel'
                       ? 1.1
                       : 0.21
@@ -228,12 +231,12 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
               ? [0.023, 0.29]
               : e.region === 'knee'
                 ? [0.018, 0.14]
-                : e.asset === 'chest'
-                  ? [0.026, 0.093]
+                  : e.asset === 'chest'
+                  ? [0.018, 0.145]
                   : e.region === 'wrist' || !!e.asset
                     ? [0.045, 0.29]
-                    : e.region === 'chest'
-                      ? [0.026, 0.093]
+                      : e.region === 'chest'
+                      ? [0.018, 0.145]
                       : [0.012, 0.1]
   const gain = e.positioningOnly ? 1 : (c.kv / a.kv) ** 1.4
   const blur = filter(bone, w, h, 1, 1)
