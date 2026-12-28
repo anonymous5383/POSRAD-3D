@@ -106,6 +106,24 @@ export function transform(e: Exam, a: Attempt, group = 'main', side = 1) {
       .multiply(new Matrix4().makeScale(width, 1, 1))
       .multiply(new Matrix4().makeTranslation(pivot[0], pivot[1], pivot[2]))
   }
+  // Chest projection calibration. The regional chest mesh is wider and higher
+  // than the detector silhouette after the PA 180° transform; keep the lungs
+  // as paired tapered fields and place the cardiac silhouette just left of the
+  // midline and inferior to the hila. These are teaching-model offsets, not
+  // patient-specific measurements.
+  if (e.region === 'chest' || e.asset === 'chest') {
+    if (group === 'lungs') {
+      matrix
+        .multiply(new Matrix4().makeTranslation(0, 0.45, 0))
+        .multiply(new Matrix4().makeScale(0.94, 1.06, 1))
+        .multiply(new Matrix4().makeTranslation(0, -0.45, 0))
+    } else if (group === 'heart') {
+      matrix
+        .multiply(new Matrix4().makeTranslation(1.15, -1.1, 0))
+        .multiply(new Matrix4().makeScale(1.06, 1.04, 1))
+        .multiply(new Matrix4().makeTranslation(-1.15, 1.1, 0))
+    }
+  }
   // A wrong posture must change the projected geometry as well as lose the
   // posture rubric mark. These are visual teaching offsets, not patient-motion
   // measurements or clinical angles.
