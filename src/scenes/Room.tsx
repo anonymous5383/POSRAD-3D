@@ -22,7 +22,7 @@ import { breathExpansion, placePatient, supportPoints } from "./patientSupport";
 
 function PatientPlacement({ low }: { low: boolean }) {
   const plane = useRoom((s) => s.data.plane);
-  const attempt = useRoom((s) => s.study?.a);
+  const attempt = useRoom((s) => s.study?.a ?? s.freeOffset);
   const delta = plane.right
     .clone()
     .multiplyScalar((attempt?.x ?? 0) / 100)
@@ -38,6 +38,7 @@ function PatientBody({ low }: { low: boolean }) {
   const roomPose = useRoom((s) => s.pose);
   const study = useRoom((s) => s.study);
   const attempt = study?.a;
+  const offset = useRoom((s) => s.study?.a ?? s.freeOffset);
   const gap = useRoom((s) => s.study?.a.lift ?? s.freeGap);
   const posture = attempt?.position;
   const appearance = usePatientPose((s) => s.appearance);
@@ -156,8 +157,8 @@ function PatientBody({ low }: { low: boolean }) {
     instruction,
     patientRotation,
     invalidate,
-    attempt?.x,
-    attempt?.y,
+    offset.x,
+    offset.y,
     reversed,
     detector,
     gap,

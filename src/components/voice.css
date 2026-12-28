@@ -1,0 +1,49 @@
+.patient-voice {
+  margin: 0.7rem 0 1rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.patient-voice > button.small-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 42px;
+  background: #143b41;
+  color: #a7f6ec;
+  border-color: #347773;
+}
+.patient-voice > button[aria-pressed='true'] {
+  background: #662e39;
+  color: white;
+  border-color: #fc9093;
+}
+.patient-voice p {
+  margin: 0.4rem 0;
+  color: #abbecd;
+}
+.patient-voice summary {
+  cursor: pointer;
+  color: #81ddd2;
+  padding: 0.3rem 0;
+}
+.patient-voice [role='status']:not(:empty) {
+  padding: 0.45rem;
+  border-left: 2px solid #61d6ca;
+  overflow-wrap: anywhere;
+}
+.patient-voice form {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+.patient-voice input {
+  min-width: 0;
+  flex: 1;
+  padding: 0.45rem;
+  border-radius: 0.4rem;
+  background: #0c141e;
+  color: white;
+  border: 1px solid #497481;
+}

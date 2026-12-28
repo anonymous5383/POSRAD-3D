@@ -1,3 +1,4 @@
+import { PatientVoice } from './PatientVoice'
 import { PatientDistance } from './Equipment'
 import { AnatomySettings } from './AnatomySettings'
 import { Reach } from './Reach'
@@ -133,6 +134,7 @@ export function PatientPosePanel() {
             Reset patient
           </button>
         </div>
+        <PatientVoice key={exam ? 'exam' : 'free'} />
         <div className="pose-fields">
           <label>
             Position

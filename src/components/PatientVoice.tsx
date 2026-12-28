@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from 'react'
+import { Mic, Square } from 'lucide-react'
+import { patientCommand } from '../store/commands'
+import './voice.css'
+
+type Recognition = {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  start(): void
+  abort(): void
+  onresult: (event: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void
+  onerror: (event: { error: string }) => void
+  onend: () => void
+}
+type SpeechWindow = Window & {
+  SpeechRecognition?: new () => Recognition
+  webkitSpeechRecognition?: new () => Recognition
+}
+export function PatientVoice() {
+  const browser = window as SpeechWindow
+  const Speech = browser.SpeechRecognition ?? browser.webkitSpeechRecognition
+  const active = useRef<Recognition | null>(null)
+  const [listening, setListening] = useState(false)
+  const [status, setStatus] = useState('')
+  const [text, setText] = useState('')
+  function stop() {
+    const mic = active.current
+    active.current = null
+    mic?.abort()
+  }
+  useEffect(() => {
+    function cancel() {
+      if (active.current) {
+        stop()
+        setListening(false)
+        setStatus('Listening cancelled.')
+      }
+    }
+    document.addEventListener('visibilitychange', cancel)
+    return () => {
+      document.removeEventListener('visibilitychange', cancel)
+      stop()
+    }
+  }, [])
+  function listen() {
+    if (active.current) {
+      stop()
+      setListening(false)
+      setStatus('Cancelled.')
+      return
+    }
+    if (!Speech) return
+    try {
+      const mic = new Speech()
+      active.current = mic
+      mic.lang = 'en-US'
+      mic.continuous = false
+      mic.interimResults = false
+      function finish(message: string) {
+        if (active.current !== mic) return
+        active.current = null
+        setListening(false)
+        setStatus(message)
+      }
+      mic.onresult = (e) => {
+        if (active.current !== mic || !e.results[0]?.isFinal) return
+        const heard = e.results[0][0].transcript.trim()
+        finish('“' + heard + '” · ' + patientCommand(heard))
+      }
+      mic.onerror = (e) =>
+        finish(
+          e.error === 'not-allowed' || e.error === 'service-not-allowed'
+            ? 'Microphone blocked. Allow access or type below.'
+            : e.error === 'no-speech'
+              ? 'No speech heard. Try again.'
+              : 'Speech unavailable. Try typing below.',
+        )
+      mic.onend = () => finish('No command heard. Try again.')
+      setListening(true)
+      setStatus('Listening for one instruction…')
+      mic.start()
+    } catch {
+      stop()
+      setListening(false)
+      setStatus('Unable to start. Type a command below.')
+    }
+  }
+  return (
+    <div className="patient-voice">
+      {Speech ? (
+        <button type="button" className="small-action" aria-pressed={listening} onClick={listen}>
+          {listening ? <Square size={16} /> : <Mic size={17} />}{' '}
+          {listening ? 'Stop listening' : 'Speak to patient'}
+        </button>
+      ) : (
+        <p>Voice unavailable in this browser. Type below.</p>
+      )}
+      {Speech && <p>One command per tap. Your browser may send audio to its speech service.</p>}
+      <div role="status">{status}</div>
+      <details open={!Speech || undefined}>
+        <summary>Examples and typed commands</summary>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (!active.current) setStatus(patientCommand(text))
+          }}
+        >
+          <input
+            aria-label="Patient command"
+            placeholder="Breathe in"
+            value={text}
+            disabled={listening}
+            maxLength={90}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button className="small-action" disabled={listening || !text.trim()}>
+            Apply
+          </button>
+        </form>
+        <p>Stand up · Sit down · Lie on your back · Lie on your stomach</p>
+        <p>Turn right (90°) · Turn left 45 degrees · Face forward</p>
+        <p>Slide left (5 cm) · Move right 2 cm · Slide up or down on the table · Centre yourself</p>
+        <p>Use the patient’s left and right. Turn back from side-on before sliding sideways.</p>
+        <p>Breathe in · Hold your breath · Breathe out · Breathe normally</p>
+      </details>
+    </div>
+  )
+}

@@ -48,6 +48,7 @@ export interface AnatomyOverride {
   density?: number;
 }
 interface LabState extends Record<Layer, boolean> {
+  freeOffset: {x:number;y:number};
   freeGap: number;
   machineOn: boolean;
   toggleMachine: () => void;
@@ -98,6 +99,7 @@ interface LabState extends Record<Layer, boolean> {
 export const couchTravel = {x:.58, y:.14, z:.16}
 const table = newSetup("table");
 const initial = {
+  freeOffset: {x:0,y:0},
   freeGap: 0,
   machineOn: false,
   couchX: 0,
@@ -281,6 +283,7 @@ export const useRoom = create<LabState>((set, get) => ({
       return {
         pose,
         patient: true,
+        freeOffset: {x:0,y:0},
         yaw: 0,
         reversed: false,
         setup,
