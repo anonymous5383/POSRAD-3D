@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Scan } from 'lucide-react'
-import { exams, stations, example, originalChart, type Exam } from '../data/exams'
+import { exams, stations, example, getChart, originalChart, type Exam } from '../data/exams'
 import { useRoom } from '../store/room'
+import type { Setup } from '../utils/physics'
 import { Rendered } from './Review'
 import { Sheet } from './Exam'
 
@@ -9,6 +10,36 @@ import { Sheet } from './Exam'
 // keeps every region on the same projection, anatomy asset and renderer path
 // as its guided examination, instead of maintaining a second approximation.
 const fallbackExam: Exam = stations[0]
+function geometryDistance(a: Setup, b: Setup) {
+  // Compare the actual collimation geometry, normalized so centimetres and
+  // degrees contribute proportionally. Station is a hard anatomical split.
+  if (a.station !== b.station) return 1000
+  return Math.hypot(
+    (a.across - b.across) / 12,
+    (a.along - b.along) / 12,
+    (a.width - b.width) / 20,
+    (a.height - b.height) / 20,
+    (a.tilt - b.tilt) / 30,
+    (a.swing - b.swing) / 30,
+    (a.roll - b.roll) / 30,
+  )
+}
+function examForCollimation(setup: Setup, lastExamId: string | null) {
+  let best = fallbackExam
+  let bestScore = Number.POSITIVE_INFINITY
+  for (const exam of exams) {
+    const canonical = example(exam, getChart(exam)).setup
+    let score = geometryDistance(setup, canonical)
+    // Keep the explicitly selected exam as a tie-breaker, but never allow a
+    // stale exam to beat a clearly closer collimated region.
+    if (exam.id === lastExamId) score -= 0.08
+    if (score < bestScore) {
+      best = exam
+      bestScore = score
+    }
+  }
+  return best
+}
 function captureRoom(e: Exam) {
   const chart = originalChart(e)
   // Do not substitute the free-room detector setup or rotation here. The
@@ -21,7 +52,8 @@ function captureRoom(e: Exam) {
 export function RoomExposure(){
   const studying = useRoom(s=>!!s.study)
   const lastExamId = useRoom(s=>s.lastExamId)
-  const selectedExam = exams.find((item) => item.id === lastExamId) ?? fallbackExam
+  const setup = useRoom(s=>s.setup)
+  const selectedExam = examForCollimation(setup, lastExamId)
   const [shot,setShot] = useState<ReturnType<typeof captureRoom>>()
   const [phase, setPhase] = useState<'idle'|'preparing'|'ready'|'exposing'>('idle')
   const [ambient, setAmbient] = useState(false)
