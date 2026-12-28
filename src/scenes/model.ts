@@ -37,14 +37,17 @@ base.onBeforeCompile = (shader) => {
   shader.fragmentShader =
     'varying vec2 surfaceRM;\n' +
     shader.fragmentShader
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = surfaceRM.x;')
+      .replace(
+        '#include <roughnessmap_fragment>',
+        'float roughnessFactor = surfaceRM.x;\n#ifdef USE_ROUGHNESSMAP\n roughnessFactor *= 0.61 + 0.49 * texture2D(roughnessMap,vRoughnessMapUv).g;\n#endif\n',
+      )
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = surfaceRM.y;')
 }
 // Tileable fine grain and hairline abrasion, shared by the rigid assemblies.
 let grain: T.DataTexture | undefined
 export function microFinish() {
   if (grain) return grain
-  const n = 512,
+  const n = 1024,
     bytes = new Uint8Array(n * n * 4)
   let seed = 71
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
@@ -72,7 +75,8 @@ export function microFinish() {
 }
 const satin = base.clone()
 satin.bumpMap = microFinish()
-satin.bumpScale = 0.00032
+satin.bumpScale = 0.00019
+satin.roughnessMap = microFinish()
 satin.onBeforeCompile = base.onBeforeCompile
 // Each rigid assembly becomes one draw call, plus any decals and lights.
 export class Model {
@@ -88,11 +92,11 @@ export class Model {
       rm = new Float32Array(pos.count * 2)
     const finish =
       color === metal
-        ? [0.29, 0.82]
+        ? [0.265, 0.91]
         : color === rubber || color === ink
           ? [0.76, 0.01]
           : color === pearl || color === shadow
-            ? [0.39, 0.13]
+            ? [0.36, 0.045]
             : [0.55, 0.055]
     for (let i = 0; i < pos.count; i++) {
       rm.set(finish, 2 * i)
@@ -180,13 +184,17 @@ export function disposeObject(root: T.Object3D) {
       m.geometry.dispose()
       if (m.material !== base && m.material !== satin) {
         m.material.map?.dispose()
+        if (m.material.roughnessMap !== grain) m.material.roughnessMap?.dispose()
         m.material.dispose()
       }
     }
   })
 }
 export function screen() {
-  return painted(320, 210, (c, w, h) => {
+  return painted(1280, 840, (c) => {
+    const w = 320,
+      h = 210
+    c.scale(4, 4)
     c.fillStyle = '#112638'
     c.fillRect(0, 0, w, h)
     c.fillStyle = '#126273'

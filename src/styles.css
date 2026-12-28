@@ -396,8 +396,10 @@ footer .switch {
   white-space: nowrap;
   padding: 0 12px;
   height: 32px;
-  border-radius: 7px;
-  background: rgb(18 33 39 / 76%);
+  border-radius: 3px;
+  background: rgb(12 28 37 / 78%);
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
   backdrop-filter: blur(7px);
   border: 1px solid rgb(232 247 248 / 28%);
   color: #f5fbfc;

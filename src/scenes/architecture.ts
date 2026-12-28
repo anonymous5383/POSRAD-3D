@@ -51,6 +51,47 @@ function noise(c: Ctx, w: number, h: number, amount: number) {
   }
   c.putImageData(pixels, 0, 0)
 }
+// Bake short cosine-weighted rays against stationary equipment envelopes.
+// Canvas +Y follows room +Z. Leave the floating top out of this static pass.
+export function floorOcclusion(size: number, samples: number) {
+  const pixels = new Uint8ClampedArray(size * size * 4)
+  const boxes = [
+    [-1.355, -0.037, 0.22, 0.186, 0.834],
+    [-1.19, -0.26, 0.51, 0.35, 0.77],
+    [1.185, 1.635, 0.09, -1.55, -1.125],
+    [1.28, 1.54, 2.29, -1.5, -1.27],
+    [-3.2, 3.2, 3, -1.61, -1.57],
+    [-3.2, 3.2, 3, 3.17, 3.2],
+    [-3.2, -3.17, 3, -3.2, 3.2],
+    [3.17, 3.2, 3, -3.2, 3.2],
+    [-2.25, -0.18, 0.97, 2.72, 3.2],
+  ]
+  const dirs = Array.from({ length: samples }, (_, i) => {
+    const t = (i + 0.5) / samples,
+      angle = i * 2.39996323 + 0.35
+    return [1 / (Math.sqrt(t) * Math.cos(angle)), 1 / (Math.sqrt(t) * Math.sin(angle)), Math.sqrt(1 - t)]
+  })
+  for (let j = 0; j < size; j++)
+    for (let i = 0; i < size; i++) {
+      const x = 6.4 * ((i + 0.5) / size - 0.5),
+        z = 6.4 * ((j + 0.5) / size - 0.5)
+      let shade = 0
+      for (const b of boxes) {
+        if (x < b[0] - 0.66 || x > b[1] + 0.66 || z < b[3] - 0.66 || z > b[4] + 0.66) continue
+        for (const d of dirs) {
+          const a = (b[0] - x) * d[0],
+            c = (b[1] - x) * d[0],
+            e = (b[3] - z) * d[1],
+            f = (b[4] - z) * d[1]
+          const near = Math.max(0, Math.min(a, c), Math.min(e, f))
+          if (near < Math.min(0.66, Math.max(a, c), Math.max(e, f), b[2] / d[2]))
+            shade += (1 - near / 0.66) ** 2
+        }
+      }
+      pixels[4 * (j * size + i) + 3] = Math.min(99, (shade * 130) / samples)
+    }
+  return pixels
+}
 export function floor(low: boolean) {
   const n = low ? 768 : 2048
   const map = painted(n, n, (c, w, h) => {
@@ -95,11 +136,34 @@ export function floor(low: boolean) {
       gradient(c, x - 18, 102, 36, 165, ['#dffcff00', '#f5fffe1d', '#dffcff00'])
     }
     c.restore()
+    const side = low ? 96 : 224
+    const ao = document.createElement('canvas')
+    ao.width = ao.height = side
+    const ctx = ao.getContext('2d')!
+    const data = ctx.createImageData(side, side)
+    data.data.set(floorOcclusion(side, low ? 24 : 80))
+    ctx.putImageData(data, 0, 0)
+    c.drawImage(ao, 0, 0, w, h)
     noise(c, w, h, 13)
   })
+  const wear = painted(n, n, (c, w, h) => {
+    c.fillStyle = '#ebebeb'
+    c.fillRect(0, 0, w, h)
+    c.scale(w / 640, h / 640)
+    soft(c, 342, 432, 244, 106, '#757575b0')
+    soft(c, 423, 230, 84, 215, '#909090a0')
+    for (let i = 0; i < 580; i++) {
+      c.beginPath()
+      c.strokeStyle = i % 2 ? '#ffffff42' : '#36363632'
+      c.lineWidth = 0.25
+      c.arc(110 + Math.random() * 430, 190 + Math.random() * 289, 20 + Math.random() * 70, i, i + 0.26)
+      c.stroke()
+    }
+  })
+  wear.colorSpace = T.NoColorSpace
   const floor = new T.Mesh(
     new T.PlaneGeometry(6.4, 6.4),
-    new T.MeshStandardMaterial({ map, roughness: 0.43, roughnessMap: microFinish() }),
+    new T.MeshStandardMaterial({ map, roughness: 0.43, roughnessMap: wear }),
   )
   floor.rotation.x = -half
   floor.receiveShadow = true
@@ -110,7 +174,7 @@ export function contact() {
 }
 const backZ = -1.59
 function wallFinish(length: number, low: boolean) {
-  return painted(low ? 512 : 1024, low ? 256 : 512, (c, w, h) => {
+  return painted(low ? 640 : 2048, low ? 320 : 1024, (c, w, h) => {
     c.save()
     c.scale(w / (length * 100), h / 300)
     const l = length * 100
@@ -128,7 +192,13 @@ function wallFinish(length: number, low: boolean) {
     gradient(c, 0, 182, l, 12, ['#335062bb', '#35506a55', '#35506a00'])
     gradient(c, 0, 283, l, 17, ['#35455900', '#20395162'])
     c.restore()
-    noise(c, w, h, 7)
+    noise(c, w, h, 8)
+    for (let i = 0; i < 95; i++) {
+      const x = Math.random() * w,
+        y = h * (0.81 + 0.14 * Math.random())
+      c.fillStyle = i % 3 ? '#42546022' : '#ffffff44'
+      c.fillRect(x, y, Math.random() * w * 0.007, 1)
+    }
   })
 }
 function trefoil() {
@@ -211,6 +281,21 @@ function wall(m: Model, length: number) {
   m.glow([0, 2.81, 0.07], [length, 0.02, 0.042], '#e1fffc')
 }
 function door(m: Model, x: number) {
+  for (const y of [0.26, 1.07, 1.94]) {
+    m.box([x - 0.555, y, 0.135], [0.055, 0.13, 0.005], metal, 0.002)
+    for (const dy of [-0.047, 0.047])
+      m.cylinder([x - 0.545, y + dy, 0.14], 0.004, 0.004, ink, [half, 0, 0])
+  }
+  m.box([x, 2.081, 0.163], [0.33, 0.062, 0.064], metal, 0.006)
+  m.pipe(
+    [
+      [x - 0.097, 2.112, 0.18],
+      [x - 0.31, 2.15, 0.237],
+      [x - 0.36, 2.19, 0.115],
+    ],
+    0.009,
+    ink,
+  )
   m.box([x, 1.106, 0.052], [1.226, 2.217, 0.105], ink, 0.022)
   m.box([x, 1.086, 0.108], [1.156, 2.173, 0.046], '#668399', 0.013)
   m.box([x, 0.203, 0.134], [1.142, 0.322, 0.012], metal)
@@ -223,7 +308,18 @@ function door(m: Model, x: number) {
   m.box([x + 0.465, 1.08, 0.191], [0.055, 0.225, 0.015], metal, 0.006)
   m.cylinder([x + 0.46, 1.106, 0.207], 0.022, 0.044, metal, [half, 0, 0])
   m.box([x, 2.339, 0.028], [0.348, 0.092, 0.078], ink, 0.009)
-  m.glow([x, 2.339, 0.071], [0.292, 0.058, 0.017], '#6df6cd')
+  m.panel(
+    [x, 2.339, 0.07],
+    [0.325, 0.073],
+    painted(640, 144, (c) => {
+      c.fillStyle = '#a72825'
+      c.fillRect(0, 0, 640, 144)
+      c.fillStyle = '#fff4d5'
+      c.font = 'bold 68px sans-serif'
+      c.textAlign = 'center'
+      c.fillText('X-RAY ROOM', 320, 98)
+    }),
+  )
 }
 // Three backlit teaching films on the examination side of the control wall.
 export function filmViewer(m: Model, load: (file: string) => T.Texture) {
@@ -295,14 +391,32 @@ export function booth(low: boolean, refresh: () => void = () => {}) {
     m.box([-1.52, 1.55 + side * 0.55, 0.06], [2.1, 0.075, 0.148], metal, 0.009)
     m.box([-1.52 + side * 0.974, 1.55, 0.103], [0.015, 1.065, 0.03], rubber)
   }
+  const glassWear = painted(low ? 256 : 1024, low ? 128 : 512, (c, w, h) => {
+    c.fillStyle = '#727272'
+    c.fillRect(0, 0, w, h)
+    for (let i = 0; i < 48; i++)
+      soft(
+        c,
+        w * (0.82 + 0.12 * Math.random()),
+        h * (0.63 + 0.26 * Math.random()),
+        w * 0.012,
+        h * 0.038,
+        '#ffffff22',
+      )
+    noise(c, w, h, 15)
+  })
+  glassWear.colorSpace = T.NoColorSpace
   const glass = new T.Mesh(
     new T.BoxGeometry(1.96, 1.04, 0.035),
     new T.MeshPhysicalMaterial({
       color: '#a4c9c5',
       ior: 1.72,
+      roughnessMap: glassWear,
       roughness: 0.12,
       transmission: low ? 0 : 0.86,
       thickness: 0.035,
+      attenuationDistance: 0.4,
+      attenuationColor: new T.Color('#80c2ad'),
       transparent: low,
       opacity: low ? 0.28 : 1,
       depthWrite: !low,
@@ -314,6 +428,7 @@ export function booth(low: boolean, refresh: () => void = () => {}) {
   m.panel([-0.177, 1.542, 0.01], [0.24, 0.252], trefoil())
   m.box([1.41, 1.51, 0.026], [1.284, 2.984, 0.052], '#317586')
   m.box([1.41, 0.064, 0.058], [1.284, 0.128, 0.019], ink)
+  m.box([0.359, 2.073, 0.005], [0.611, 0.565, 0.01], pearl, 0.004)
   m.panel(
     [0.359, 2.073, 0.012],
     [0.596, 0.55],
@@ -344,7 +459,41 @@ export function booth(low: boolean, refresh: () => void = () => {}) {
 export function sideWall(side: 'left' | 'right' | 'front' | 'rear', low: boolean) {
   const m = new Model(low)
   wall(m, 6.4)
-  if (side === 'left') door(m, 0.905)
+  if (side === 'left') {
+    door(m, 0.905)
+    // Bedhead services on the clear wall between the entry and control partition.
+    m.box([-0.59, 1.435, 0.041], [1.23, 0.172, 0.078], pearl, 0.012)
+    for (const dy of [-0.072, 0.072]) m.box([-0.59, 1.435 + dy, 0.083], [1.205, 0.004, 0.005], metal)
+    for (const [i, name] of ['O₂', 'AIR', 'VAC'].entries()) {
+      const x = -1 + i * 0.167
+      m.cylinder([x, 1.42, 0.093], 0.044, 0.03, metal, [half, 0, 0])
+      m.cylinder([x, 1.42, 0.112], 0.035, 0.012, [pearl, ink, '#deba48'][i], [half, 0, 0])
+      m.cylinder([x, 1.42, 0.12], 0.019, 0.012, metal, [half, 0, 0])
+      m.cylinder([x, 1.42, 0.127], 0.01, 0.004, rubber, [half, 0, 0])
+      m.panel(
+        [x, 1.48, 0.082],
+        [0.066, 0.021],
+        painted(192, 64, (c) => {
+          c.fillStyle = '#263945'
+          c.font = 'bold 52px sans-serif'
+          c.textAlign = 'center'
+          c.fillText(name, 96, 52)
+        }),
+        [0, 0, 0],
+        1,
+        true,
+      )
+    }
+    for (const x of [-0.44, -0.33, -0.22, -0.11]) {
+      m.box([x, 1.43, 0.084], [0.087, 0.087, 0.013], shadow, 0.004)
+      m.box([x, 1.43, 0.092], [0.078, 0.078, 0.008], pearl, 0.003)
+      if (x < -0.3) m.box([x, 1.43, 0.097], [0.029, 0.02, 0.004], ink)
+      else
+        for (const dx of [-0.011, 0.011])
+          m.cylinder([x + dx, 1.43, 0.097], 0.004, 0.004, ink, [half, 0, 0])
+    }
+    m.box([-0.144, 2.188, 0.015], [0.056, 1.33, 0.029], pearl, 0.003)
+  }
   if (side === 'front') {
     door(m, -1.823)
     for (let i = 0; i < 4; i++) {
@@ -410,6 +559,16 @@ export function ceiling(low: boolean) {
   for (let j = -4; j <= 4; j++) {
     m.box([0, 2.998, j * 0.64], [6.4, 0.01, 0.008], shadow)
     m.box([j * 0.64, 2.998, 0], [0.008, 0.01, 6.4], shadow)
+  }
+  for (const x of [-1.36, 1.61]) {
+    m.box([x, 2.987, 0.32], [0.604, 0.012, 0.602], seam)
+    m.box([x, 2.978, 0.32], [0.586, 0.012, 0.585], pearl)
+    for (const a of [-0.262, 0.262])
+      for (const b of [-0.262, 0.262]) m.cylinder([x + a, 2.97, 0.32 + b], 0.006, 0.005, metal)
+  }
+  for (const x of [-1.79, 1.85]) {
+    m.box([x, 2.94, 0.429], [0.114, 0.075, 3.53], shadow, 0.007)
+    for (let i = 0; i < 17; i++) m.box([x, 2.898, -1.19 + i * 0.2], [0.119, 0.014, 0.024], metal)
   }
   for (const z of [-0.64, 1.92]) {
     m.box([-0.64, 2.984, z], [0.59, 0.022, 0.55], metal)

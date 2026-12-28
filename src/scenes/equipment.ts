@@ -12,6 +12,14 @@ export function table(low: boolean) {
     for (const dx of [-0.05, 0.05])
       m.box([x + dx, 0.073, 0.4], [0.082, 0.03, 0.095], rubber, 0.01, [0.17, 0, 0])
   }
+  for (const side of [-1, 1]) {
+    m.box([side * 0.49, 0.186, 0.304], [0.281, 0.064, 0.012], seam, 0.006)
+    for (let i = -7; i <= 7; i++)
+      m.box([side * 0.49 + i * 0.016, 0.186, 0.311], [0.007, 0.035, 0.003], ink, 0.001)
+    m.box([side * 0.688, 0.104, 0.32], [0.055, 0.069, 0.014], metal, 0.006)
+    for (const y of [0.088, 0.12])
+      m.cylinder([side * 0.688, y, 0.33], 0.004, 0.005, rubber, [half, 0, 0])
+  }
   return m.finish([-0.61, 0, 0.51])
 }
 export function bellows(low: boolean) {
@@ -51,6 +59,10 @@ export function tabletop(low: boolean) {
   m.box([0, 0.692, 0], [1.96, 0.049, 0.753], ink, 0.015)
   m.box([0, 0.732, 0], [2.31, 0.057, 0.807], rubber, 0.019)
   m.box([0, 0.756, 0], [2.32, 0.058, 0.818], pearl, 0.019)
+  for (const side of [-1, 1]) {
+    m.box([0, 0.72, side * 0.403], [2.17, 0.018, 0.009], metal, 0.004)
+    for (let i = -10; i <= 10; i++) m.box([i * 0.1, 0.756, side * 0.41], [0.002, 0.015, 0.001], ink)
+  }
   const pad = new RoundedBoxGeometry(2.266, 0.021, 0.789, low ? 1 : 10, 0.009)
   const vertices = pad.attributes.position
   for (let i = 0; i < vertices.count; i++) {
@@ -142,6 +154,11 @@ export function column(low: boolean) {
     for (let i = 0; i < 4; i++)
       m.box([sign * 0.092, 2.43 - i * 0.103, 0.118], [0.034, 0.017, 0.019], ink, 0.005)
   }
+  for (let j = 0; j < 12; j++) {
+    const u = j / 11
+    m.box([-0.126, 2.17 + 0.37 * u, 0.067], [0.031, 0.028, 0.051], ink, 0.004)
+    m.cylinder([-0.126, 2.17 + 0.37 * u, 0.094], 0.006, 0.003, metal, [half, 0, 0])
+  }
   m.cylinder([0, 2.125, 0], 0.155, 0.107, pearl)
   m.cylinder([0, 2.096, 0], 0.159, 0.025, aqua)
   return m.finish([0, -2.56, 0])
@@ -185,6 +202,17 @@ export function tube(low: boolean) {
       m.box([side * 0.194, 1.95 + i * 0.054, 0.271], [0.012, 0.002, 0.002], pearl)
     }
   }
+  for (const side of [-1, 1])
+    for (let j = 0; j < 8; j++) {
+      const a = (j * pi) / 4
+      m.cylinder(
+        [side * 0.353, 1.935 + 0.102 * Math.cos(a), -0.017 + 0.102 * Math.sin(a)],
+        0.006,
+        0.006,
+        ink,
+        [0, 0, half],
+      )
+    }
   m.panel([0, 1.955, 0.275], [0.318, 0.206], screen())
   m.glow([0, 1.808, 0.253], [0.132, 0.006, 0.01])
   return m.finish([0, -1.935, -0.021])
@@ -203,6 +231,21 @@ export function collimator(low: boolean) {
     m.glow([sign * 0.042, 1.656, 0.192], [0.01, 0.005, 0.002], '#baf6df')
     for (let i = -4; i <= 4; i++) m.box([sign * 0.161, 1.68, i * 0.016], [0.003, 0.043, 0.006], seam)
   }
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 24; k++) {
+      const a = (k * pi) / 12
+      m.cylinder(
+        [side * 0.09 + 0.031 * Math.sin(a), 1.657 + 0.031 * Math.cos(a), 0.193],
+        0.0016,
+        0.028,
+        ink,
+        [half, 0, 0],
+      )
+    }
+    m.box([side * 0.09, 1.669, 0.215], [0.003, 0.014, 0.002], ink)
+    m.box([side * 0.109, 1.535, 0.021], [0.018, 0.017, 0.092], rubber, 0.003)
+    m.cylinder([side * 0.109, 1.526, 0.021], 0.006, 0.004, '#713132')
+  }
   m.box([0, 1.58, 0.021], [0.303, 0.046, 0.269], ink, 0.01)
   m.box([0, 1.552, 0.021], [0.241, 0.022, 0.201], metal, 0.005)
   m.box([0, 1.537, 0.021], [0.196, 0.008, 0.165], rubber)
@@ -215,6 +258,10 @@ export function bucky(low: boolean) {
   m.box([0, 1.161, -0.046], [0.248, 2.28, 0.209], pearl, 0.034)
   m.box([0, 1.17, 0.052], [0.149, 2.195, 0.023], seam, 0.006)
   m.box([0, 1.16, 0.069], [0.05, 2.165, 0.025], shadow)
+  for (let i = 0; i <= 95; i++) {
+    const w = i % 5 === 0 ? 0.027 : 0.013
+    m.box([-0.057 + w / 2, 0.256 + i * 0.02, 0.063], [w, 0.0015, 0.002], ink)
+  }
   m.box([0, 2.297, -0.048], [0.248, 0.064, 0.208], ink, 0.023)
   m.glow([0, 2.297, 0.059], [0.12, 0.011, 0.005])
   for (const s of [-1, 1]) {
@@ -439,6 +486,23 @@ export function trolley(low: boolean) {
     m.cylinder([x, 1.031, -0.122], 0.026, 0.019, blue)
     m.cylinder([x, 0.964, -0.122], 0.0385, 0.041, '#97c5cb')
   }
+  // Sliding caliper and radiopaque markers on the folded pads.
+  m.box([0.152, 1.003, 0.096], [0.218, 0.005, 0.014], metal, 0.002)
+  for (const x of [0.061, 0.204]) {
+    m.box([x, 1.009, 0.078], [0.012, 0.011, 0.073], metal, 0.002)
+    m.box([x, 1.009, 0.043], [0.035, 0.009, 0.009], metal, 0.002)
+  }
+  for (let i = 0; i < 2; i++) {
+    const x = 0.112 + i * 0.06
+    m.box([x, 1.003, 0.141], [0.045, 0.006, 0.042], i ? '#236294' : '#ad3f3b', 0.003)
+    m.box([x - 0.01, 1.007, 0.141], [0.004, 0.002, 0.028], pearl)
+    m.box([x, 1.007, i ? 0.153 : 0.129], [0.022, 0.002, 0.004], pearl)
+    if (!i) {
+      m.box([x, 1.007, 0.141], [0.022, 0.002, 0.004], pearl)
+      m.box([x + 0.01, 1.007, 0.135], [0.004, 0.002, 0.013], pearl)
+      m.box([x + 0.005, 1.007, 0.148], [0.004, 0.002, 0.018], pearl, 0, [0, 0.65, 0])
+    }
+  }
   return m.finish([2.568, 0, 0.859], -1.26)
 }
 
@@ -494,6 +558,26 @@ function garment(low: boolean, index: number) {
     path(-1, t, 1, t, 0, 0.007, ink)
     path(-1, t ? 0.989 : 0.012, 1, t ? 0.989 : 0.012, 0.002, 0.0017, trim)
   }
+  // Curved thyroid shield hangs forward of the bib.
+  for (let j = 0; j < 17; j++) {
+    const u = (j - 8) / 8
+    m.box(
+      [u * 0.101, -0.087 + 0.043 * u * u, 0.1 - 0.052 * u * u],
+      [0.021, 0.093 - 0.027 * u * u, 0.017],
+      color,
+      0.006,
+      [0, 0.82 * u, 0],
+    )
+  }
+  for (const dy of [-0.045, 0.045])
+    m.pipe(
+      Array.from({ length: 17 }, (_, j): [number, number, number] => {
+        const u = (j - 8) / 8
+        return [u * 0.101, -0.087 + 0.043 * u * u + dy * (1 - 0.29 * u * u), 0.109 - 0.052 * u * u]
+      }),
+      0.004,
+      trim,
+    )
   for (let i = 0; i < 7; i++) path(-1, 0.45 + i * 0.009, 1, 0.45 + i * 0.009, 0.01, 0.0055, ink)
   for (const t of [0.45, 0.504]) path(-1, t, 1, t, 0.016, 0.0013, trim)
   m.box(point(0.18, 0.476, 0.023), [0.079, 0.063, 0.026], rubber, 0.007)

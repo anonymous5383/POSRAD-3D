@@ -75,9 +75,9 @@ export function useLightField(root: T.Object3D, anatomy = false) {
          vec2 aa=max(fwidth(uv),vec2(.0004));
          float boundary=1.-smoothstep(.5,2.,min(edge.x/aa.x,edge.y/aa.y));
          float crosshair=1.-smoothstep(.00045,.001+max(aa.x,aa.y),min(uv.x,uv.y));
-         float optical= smoothstep(-.0015,.0015,min(edge.x,edge.y))/(1.+.22*depth*depth);
-        vec4 light=vec4(1.,.92,.69,fill? ${anatomy ? '0.15' : '0.36'} :0.);
-         if(edges)light=mix(light,vec4(1.,.95,.62,1.),boundary);
+         float optical= smoothstep(-.002,.003,min(edge.x,edge.y))/((1.+.28*dot(uv,uv))*(1.+.26*depth*depth));
+        vec4 light=vec4(1.,.965,.86,fill? ${anatomy ? '0.15' : '0.36'} :0.);
+         if(edges)light=mix(light,vec4(1.,.98,.88,.66),boundary);
          if(fill)light=mix(light,vec4(1.,.09,.035,${anatomy ? '0.45' : '0.91'}),crosshair);
          light.a*=optical; gl_FragColor=light;
        }`,
@@ -102,7 +102,7 @@ export function useLightField(root: T.Object3D, anatomy = false) {
     })
     const update = (s: ReturnType<typeof useRoom.getState>) => {
       const { data: g, setup } = s
-      mat.visible = (s.light || s.borders) && !g.closed
+      mat.visible = s.machineOn && (s.light || s.borders) && !g.closed
       uniforms.source.value.copy(metres(g.source))
       uniforms.normal.value.copy(g.plane.normal)
       uniforms.gap.value = setup.gap * 0.01
@@ -127,6 +127,8 @@ export function useLightField(root: T.Object3D, anatomy = false) {
 function Beam() {
   const g = useRoom((s) => s.data)
   const light = useRoom((s) => s.light)
+  const powered = useRoom((s) => s.machineOn)
+  const frame = g.hits ? (g.spill ? '#f6b94a' : '#49d7b3') : '#ff6259'
   const borders = useRoom((s) => s.borders)
   const central = useRoom((s) => s.central)
   const source = metres(g.source)
@@ -145,21 +147,21 @@ function Beam() {
     return new Float32Array(positions)
   }, [g])
   return (
-    <group name="teaching-lines">
+    <group name="teaching-lines" visible={powered && !g.closed}>
       {central && (
         <>
           <Line
             points={[exit(hit), hit]}
-            color="#ffce71"
+            color="#ff6551"
             lineWidth={2}
             transparent
-            opacity={0.97}
+            opacity={0.34}
             depthWrite={false}
             renderOrder={4}
           />
           <mesh position={hit} renderOrder={10}>
             <sphereGeometry args={[0.009, 12, 12]} />
-            <meshBasicMaterial color="#ffc34d" transparent depthTest={false} depthWrite={false} />
+            <meshBasicMaterial color="#ff5243" transparent depthTest={false} depthWrite={false} />
           </mesh>
         </>
       )}
@@ -169,9 +171,9 @@ function Beam() {
             <bufferAttribute attach="attributes-position" args={[sides, 3]} />
           </bufferGeometry>
           <meshBasicMaterial
-            color="#ffdc7b"
+            color="#fff6dc"
             transparent
-            opacity={0.034}
+            opacity={0.012}
             side={T.DoubleSide}
             depthWrite={false}
           />
@@ -179,24 +181,12 @@ function Beam() {
       )}
       {borders && !g.closed && (
         <>
-          {corners.map((p, i) => (
-            <Line
-              key={i}
-              points={[exit(p), p]}
-              color="#ffeac2"
-              lineWidth={1.2}
-              transparent
-              opacity={0.43}
-              depthWrite={false}
-              renderOrder={3}
-            />
-          ))}
           <Line
             points={[...corners, corners[0]]}
-            color="#ffce64"
+            color={frame}
             lineWidth={1.6}
             transparent
-            opacity={0.97}
+            opacity={0.7}
             depthTest={false}
             depthWrite={false}
             renderOrder={7}
@@ -339,6 +329,7 @@ function TubeAssembly({ low }: { low: boolean }) {
   useLightField(parts.bucky)
   useEffect(() => () => Object.values(parts).forEach(disposeObject), [parts])
   const powered = useRoom((r) => r.machineOn)
+  const lamp = useRoom((r) => r.light)
   const technique = useRoom((r) => r.study?.a)
   const buckyRef = useRef<T.Group>(null!)
   const other = useRoom((r) => r.other)
@@ -381,20 +372,27 @@ function TubeAssembly({ low }: { low: boolean }) {
     })
     c.fillStyle = '#95d5df'
     c.font = '15px sans-serif'
-    c.fillText('cm    /    jaws at 100 cm', 16, height - 18)
+    c.font = 'bold 13px monospace'
+    c.fillText('cm @ 100   /   ' + g.incidence.toFixed(1) + '°', 10, upright ? 306 : 175)
     if (technique) {
       c.fillStyle = '#d5fff7'
       c.font = 'bold 17px monospace'
-      c.fillText(technique.kv + ' kVp     ' + technique.mas + ' mAs', 12, 200)
+      c.fillText(technique.kv + ' kVp     ' + technique.mas + ' mAs', 12, upright ? 286 : 200)
     }
+    if (!powered) {
+      c.fillStyle = '#101a21'
+      c.fillRect(0, 0, width, height)
+    }
+    c.fillStyle = 'rgba(0,0,0,.09)'
+    for (let i = 0; i < height; i++) c.fillRect(0, i, width, 0.25)
     c.restore()
     map.needsUpdate = true
-  }, [parts, g, s, technique])
+  }, [parts, g, s, technique, powered])
   useFrame(({ camera, invalidate }, delta) => {
     const target = source
     const carriageY = wall.shift * 0.01
     const b = buckyRef.current.position
-    b.y = T.MathUtils.damp(b.y, carriageY, 18, Math.min(delta, 0.06))
+    b.y = T.MathUtils.damp(b.y, carriageY, 10, Math.min(delta, 0.06))
     if (
       Math.abs(b.y - carriageY) > 0.0001 ||
       visualSource.current.distanceToSquared(target) > 1e-8 ||
@@ -437,9 +435,24 @@ function TubeAssembly({ low }: { low: boolean }) {
         {powered && !low && (
           <pointLight position={[0, -0.126, 0.265]} intensity={0.004} distance={0.16} color="#71f6df" />
         )}
+        {powered && lamp && !low && !g.closed && (
+          <pointLight position={[0, -0.41, 0]} distance={0.35} intensity={0.014} color="#fff1d4" />
+        )}
         <primitive object={parts.tube} />
         <group rotation-y={-rad(s.roll)}>
           <primitive object={parts.collimator} />
+          {[-1, 1].map((sign) => (
+            <group key={sign}>
+              <mesh position={[sign * (0.047 + Math.min(0.047, s.width * 0.00095)), -0.405, 0]}>
+                <boxGeometry args={[0.094, 0.002, 0.16]} />
+                <meshStandardMaterial color="#424c55" metalness={0.74} roughness={0.38} />
+              </mesh>
+              <mesh position={[0, -0.408, sign * (0.04 + Math.min(0.04, s.height * 0.0008))]}>
+                <boxGeometry args={[0.19, 0.002, 0.08]} />
+                <meshStandardMaterial color="#313944" metalness={0.72} roughness={0.35} />
+              </mesh>
+            </group>
+          ))}
         </group>
       </group>
       <group name="table-tray" position-x={table.shift * 0.01}>

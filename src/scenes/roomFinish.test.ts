@@ -1,5 +1,5 @@
 import { fanBank, ventilate } from './equipment'
-import { filmViewer } from './architecture'
+import { filmViewer, floorOcclusion } from './architecture'
 import { Model } from './model'
 import { Texture } from 'three'
 import { readFileSync } from 'node:fs'
@@ -127,4 +127,12 @@ it('mounts three bundled WebP films above the dispenser and powers the viewer fr
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+it('bakes stronger contact at the base than on open vinyl', () => {
+  const occlusion = floorOcclusion(128, 64)
+  const at = (x: number, z: number) =>
+    occlusion[4 * (Math.floor(64 + z * 20) * 128 + Math.floor(64 + x * 20)) + 3]
+  expect(at(-0.61, 0.51)).toBeGreaterThan(at(1, 1))
+  expect(at(3.14, 1)).toBeGreaterThan(at(1, 1))
 })

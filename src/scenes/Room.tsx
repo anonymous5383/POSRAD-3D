@@ -1,3 +1,4 @@
+import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import type { CameraAction } from "../store/camera";
 import { Suspense, useLayoutEffect, useMemo, useRef, useEffect } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
@@ -365,7 +366,7 @@ function RoomModels({ low }: { low: boolean }) {
   }, [travel, lying, invalidate]);
   useFrame(({ scene }, dt) => {
     const p = moving.current.position;
-    if (lying) p.lerp(travel, reduced ? 1 : 1 - Math.exp(-14 * Math.min(dt, 0.05)));
+    if (lying) p.lerp(travel, reduced ? 1 : 1 - Math.exp(-9 * Math.min(dt, 0.05)));
     if (lying && p.distanceToSquared(travel) > 1e-9) invalidate();
     else if (lying) p.copy(travel);
     const height = lying ? p.y : travel.y;
@@ -416,11 +417,11 @@ function RoomModels({ low }: { low: boolean }) {
                 map={parts.floor.material.map}
                 roughnessMap={parts.floor.material.roughnessMap}
                 roughness={0.54}
-                resolution={384}
-                blur={[180, 180]}
+                resolution={640}
+                blur={[128, 128]}
                 mixBlur={1}
-                mixStrength={0.17}
-                mirror={0}
+                mixStrength={0.32}
+                mirror={0.065}
               />
             </mesh>
           );
@@ -721,13 +722,14 @@ function SuiteLighting({ low }: { low: boolean }) {
   const { gl, scene, invalidate } = useThree();
   useLayoutEffect(() => {
     if (low) return;
+    RectAreaLightUniformsLib.init();
     const studio = new RoomEnvironment();
     const generator = new T.PMREMGenerator(gl);
     const probe = generator.fromScene(studio, 0.06);
     studio.dispose();
     generator.dispose();
     scene.environment = probe.texture;
-    scene.environmentIntensity = 0.32;
+    scene.environmentIntensity = 0.42;
     invalidate();
     return () => {
       scene.environment = null;
@@ -736,17 +738,18 @@ function SuiteLighting({ low }: { low: boolean }) {
   }, [gl, scene, low, invalidate]);
   return (
     <>
-      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.87 : 1.21]} />
+      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.72 : 1.05]} />
       {!low &&
         [-2.24, 0.96, 2.24].flatMap((x) =>
           [-1.28, 1.28].map((z) => (
-            <pointLight
+            <rectAreaLight
+              rotation={[-Math.PI/2,0,0]}
+              width={.553}
+              height={1.179}
               key={x + ":" + z}
-              position={[x, 2.86, z]}
+              position={[x, 2.948, z]}
               color="#fff2df"
-              intensity={1.48}
-              distance={4.8}
-              decay={2}
+              intensity={4.6}
             />
           )),
         )}
@@ -769,7 +772,7 @@ export default function Room({ ready }: { ready: () => void }) {
       camera={{ position: [2.19, 2.12, 4.79], near: 0.035, far: 40, fov: 37 }}
       onCreated={({ gl }) => {
         gl.toneMapping = T.NeutralToneMapping;
-        gl.toneMappingExposure = 1;
+        gl.toneMappingExposure = 0.97;
         ready();
       }}
       fallback={<RoomFallback />}
@@ -780,7 +783,7 @@ export default function Room({ ready }: { ready: () => void }) {
       <directionalLight
         color="#ffffff"
         position={[2.1, 5.35, 2.57]}
-        intensity={low ? 1.55 : 0.95}
+        intensity={low ? 1.48 : 0.88}
         castShadow={!low}
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
