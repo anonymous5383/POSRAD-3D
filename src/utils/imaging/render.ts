@@ -251,14 +251,18 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
               Math.max(0.015, 1 - shift(X)) *
               (1 - (0.14 * Y) / g.h),
           )
-      // The ray rasteriser above produces a material line integral. Convert it
-      // to detector signal with a Beer–Lambert-style response rather than a
+      // The ray rasteriser above produces a material line integral. Apply a
+      // relative energy dependence before converting it to detector signal with
+      // a Beer–Lambert-style response rather than a
       // purely linear brightness sum. This is still an educational surrogate:
       // coefficients are relative and are not a calibrated patient/detector
       // model.
+      const energy = clamp((a.kv - 45) / 75, 0, 1)
+      const softMu = 1.08 - energy * 0.16
+      const boneMu = 1.22 - energy * 0.28
       const lineIntegral =
-        soft * (tissue[i] + organs[i]) +
-        hard * (blur[i] * 0.56 + bone[i] * 0.44) * (1 + (random() - 0.5) * 0.12)
+        softMu * soft * (tissue[i] + organs[i]) +
+        boneMu * hard * (blur[i] * 0.56 + bone[i] * 0.44) * (1 + (random() - 0.5) * 0.12)
       const transmission = Math.exp(-Math.max(0, lineIntegral) * 1.1)
       // Compress dense superimposed anatomy while preserving the thin cortical
       // edges. The batch curve remains available for the existing exercises.
