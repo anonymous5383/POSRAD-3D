@@ -14,7 +14,7 @@ import {
   ArrowLeftRight,
 } from 'lucide-react'
 import { poses, views } from '../data/room'
-import { useRoom } from '../store/room'
+import { couchTravel, useRoom } from '../store/room'
 import { Person, ViewBox } from './Illustrations'
 
 import { Toggle } from './Toggle'
@@ -187,10 +187,10 @@ export function Controls({ close }: { close: () => void }) {
           </section>
           <section>
             <div className="section-head"><h2><Box /> Couch</h2></div>
-            {([['couchX', 'Left / right'], ['couchZ', 'Toward / away'], ['couchY', 'Raise / lower']] as const).map(([axis, label]) => (
+            {([['couchX', 'Left / right','x'], ['couchZ', 'Toward / away','z'], ['couchY', 'Raise / lower','y']] as const).map(([axis, label,key]) => (
               <div className="rotation" key={axis}>
                 <div className="flex items-center justify-between"><label htmlFor={axis}>{label}</label><output>{Math.round(s[axis] * 100)} cm</output></div>
-                <input id={axis} type="range" min="-1.2" max="1.2" step="0.01" value={s[axis]} onChange={(e) => s.setCouch(axis.slice(-1).toLowerCase() as 'x' | 'y' | 'z', +e.target.value)} />
+                <input id={axis} type="range" min={-couchTravel[key]} max={couchTravel[key]} step="0.01" value={s[axis]} onChange={(e) => s.setCouch(key, +e.target.value)} />
               </div>
             ))}
           </section>

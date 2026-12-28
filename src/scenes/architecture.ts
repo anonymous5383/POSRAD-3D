@@ -1,5 +1,18 @@
 import * as T from 'three'
-import { Model, painted, half, pi, ink, shadow, seam, metal, pearl, screen } from './model'
+import {
+  Model,
+  painted,
+  half,
+  pi,
+  ink,
+  shadow,
+  seam,
+  metal,
+  pearl,
+  rubber,
+  microFinish,
+  screen,
+} from './model'
 import type { Point } from '../data/room'
 
 type Ctx = CanvasRenderingContext2D
@@ -39,22 +52,26 @@ function noise(c: Ctx, w: number, h: number, amount: number) {
   c.putImageData(pixels, 0, 0)
 }
 export function floor(low: boolean) {
-  const n = low ? 512 : 1536
+  const n = low ? 768 : 2048
   const map = painted(n, n, (c, w, h) => {
     c.save()
     c.scale(w / 640, h / 640)
-    gradient(c, 0, 0, 640, 640, ['#8196a4', '#a2b4be', '#9eb1bc', '#7b94a4'])
+    gradient(c, 0, 0, 640, 640, ['#889695', '#adb6b1', '#acb5b3', '#919f9e'])
     c.translate(320, 320)
     for (const x of [-246, -31, 207]) {
       for (const y of [-102, 162]) soft(c, x, y, 171, 143, '#efffff50')
     }
-    for (let j = -320; j <= 320; j += 80) {
-      c.fillStyle = '#40536332'
-      c.fillRect(-320, j, 640, 0.36)
-      c.fillRect(j, -320, 0.36, 640)
-      c.fillStyle = '#edfaff38'
-      c.fillRect(-320, j + 0.36, 640, 0.31)
-      c.fillRect(j + 0.36, -320, 0.31, 640)
+    // Seamless stippled vinyl with faint scuffs in the walking lanes.
+    for (let i = 0; i < 26000; i++) {
+      c.fillStyle = i % 2 ? '#fffdf632' : '#30414424'
+      c.fillRect(Math.random() * 640 - 320, Math.random() * 640 - 320, 0.48, 0.32)
+    }
+    c.lineWidth = 0.28
+    for (let i = 0; i < 125; i++) {
+      c.beginPath()
+      c.strokeStyle = i % 2 ? '#ffffff26' : '#24343920'
+      c.arc(Math.random() * 400 - 220, 100 + Math.random() * 87, 8 + Math.random() * 40, i, i + 0.32)
+      c.stroke()
     }
     for (let i = 0; i < 4; i++) {
       c.rotate(half)
@@ -82,7 +99,7 @@ export function floor(low: boolean) {
   })
   const floor = new T.Mesh(
     new T.PlaneGeometry(6.4, 6.4),
-    new T.MeshStandardMaterial({ map, roughness: 0.54 }),
+    new T.MeshStandardMaterial({ map, roughness: 0.43, roughnessMap: microFinish() }),
   )
   floor.rotation.x = -half
   floor.receiveShadow = true
@@ -97,8 +114,8 @@ function wallFinish(length: number, low: boolean) {
     c.save()
     c.scale(w / (length * 100), h / 300)
     const l = length * 100
-    gradient(c, 0, 0, l, 300, ['#7992aa', '#c1d6e2', '#c8dbe3', '#a3becd', '#92a8b9'])
-    gradient(c, 0, 184, l, 116, ['#6c889b', '#7999ab', '#638399', '#536b81'])
+    gradient(c, 0, 0, l, 300, ['#acb7b9', '#e1e7e6', '#dce2e0', '#d3dcde', '#bbc5c6'])
+    gradient(c, 0, 184, l, 116, ['#95a8ae', '#afc2c4', '#9fb3b6', '#829a9f'])
     for (let x = 0; x < l; x += 94) {
       c.fillStyle = '#192f443b'
       c.fillRect(x, 0, 0.39, 300)
@@ -111,7 +128,7 @@ function wallFinish(length: number, low: boolean) {
     gradient(c, 0, 182, l, 12, ['#335062bb', '#35506a55', '#35506a00'])
     gradient(c, 0, 283, l, 17, ['#35455900', '#20395162'])
     c.restore()
-    noise(c, w, h, 3)
+    noise(c, w, h, 7)
   })
 }
 function trefoil() {
@@ -150,10 +167,46 @@ function trefoil() {
   })
 }
 function wall(m: Model, length: number) {
-  m.panel([0, 1.5, 0], [length, 3], wallFinish(length, m.low))
+  const map = wallFinish(length, m.low)
+  if (length === 6.4 && m.group.name === 'control') {
+    const canvas = map.image as HTMLCanvasElement
+    canvas
+      .getContext('2d')!
+      .clearRect(
+        (0.68 / length) * canvas.width,
+        (0.9 / 3) * canvas.height,
+        (2 / length) * canvas.width,
+        (1.1 / 3) * canvas.height,
+      )
+  }
+  m.panel([0, 1.5, 0], [length, 3], map, [0, 0, 0], 1, true)
+  const paint = (m.group.children[0] as T.Mesh<T.PlaneGeometry, T.MeshStandardMaterial>).material
+  paint.alphaTest = 0.5
+  if (!m.low) {
+    paint.bumpMap = microFinish()
+    paint.bumpScale = 0.001
+  }
+  for (const x of [-0.17, 2.18]) {
+    m.box([x, 0.48, 0.015], [0.235, 0.09, 0.026], pearl, 0.005)
+    for (const dx of [-0.074, 0, 0.074]) {
+      m.box([x + dx, 0.48, 0.03], [0.064, 0.061, 0.007], shadow, 0.003)
+      if (dx > 0) m.box([x + dx, 0.48, 0.035], [0.024, 0.016, 0.006], ink)
+      else
+        for (const d of [-0.012, 0.012])
+          m.cylinder([x + dx + d, 0.48, 0.035], 0.004, 0.004, ink, [half, 0, 0])
+    }
+    m.box([x, 0.28, 0.009], [0.027, 0.31, 0.016], pearl)
+  }
   m.box([0, 0.064, 0.012], [length, 0.128, 0.024], '#435969', 0.005)
-  m.box([0, 1.169, 0.026], [length, 0.092, 0.052], shadow, 0.01)
-  m.box([0, 1.179, 0.052], [length, 0.064, 0.016], '#427b8d', 0.005)
+  for (const [x, w] of m.group.name === 'control'
+    ? [
+        [-2.9, 0.6],
+        [1.4, 3.6],
+      ]
+    : [[0, length]]) {
+    m.box([x, 1.169, 0.026], [w, 0.092, 0.052], shadow, 0.01)
+    m.box([x, 1.179, 0.052], [w, 0.064, 0.016], '#516f78', 0.005)
+  }
   m.box([0, 2.859, 0.047], [length, 0.086, 0.097], metal, 0.011)
   m.glow([0, 2.81, 0.07], [length, 0.02, 0.042], '#e1fffc')
 }
@@ -166,50 +219,37 @@ function door(m: Model, x: number) {
   m.panel([x + 0.24, 1.56, 0.138], [0.246, 0.259], trefoil())
   m.box([x + 0.462, 1.078, 0.162], [0.065, 0.252, 0.049], metal, 0.019)
   m.box([x + 0.386, 1.108, 0.199], [0.184, 0.031, 0.047], pearl, 0.012)
+  for (const y of [0.26, 1.07, 1.94]) m.cylinder([x - 0.58, y, 0.133], 0.012, 0.135, metal)
+  m.box([x + 0.465, 1.08, 0.191], [0.055, 0.225, 0.015], metal, 0.006)
+  m.cylinder([x + 0.46, 1.106, 0.207], 0.022, 0.044, metal, [half, 0, 0])
   m.box([x, 2.339, 0.028], [0.348, 0.092, 0.078], ink, 0.009)
   m.glow([x, 2.339, 0.071], [0.292, 0.058, 0.017], '#6df6cd')
 }
 export function booth(low: boolean) {
   const m = new Model(low)
+  m.group.name = 'control'
   wall(m, 6.4)
   // Set into the rear partition, with a separate console behind the cutaway.
-  m.box([-1.52, 1.568, 0.059], [2.134, 1.206, 0.141], metal, 0.029)
-  m.box([-1.52, 1.568, 0.13], [2.013, 1.111, 0.025], ink, 0.009)
-  m.panel(
-    [-1.52, 1.568, 0.148],
-    [1.936, 1.041],
-    painted(768, 412, (c, w, h) => {
-      gradient(c, 0, 0, w, h, ['#1e3c51', '#3e6277', '#2f5966', '#1f3948'])
-      for (let x = 0; x < 800; x += 169) {
-        c.fillStyle = '#0c2a3a55'
-        c.fillRect(x, 0, 3, h)
-      }
-      gradient(c, 0, 0, w, 79, ['#051b2db0', '#051b2d00'])
-      c.fillStyle = '#8cb5c3'
-      c.fillRect(57, 47, 276, 9)
-      c.fillRect(438, 47, 236, 9)
-      for (let i = 0; i < 2; i++) {
-        const x = 274 + i * 197
-        c.fillStyle = '#182f40'
-        c.fillRect(x, 254, 184, 129)
-        c.fillStyle = '#25404b'
-        c.fillRect(x + 7, 261, 170, 113)
-        c.fillStyle = '#6da5ba'
-        c.fillRect(x + 19, 278, 90, 6)
-        for (let y = 300; y < 363; y += 10) c.fillRect(x + 19, y, 48, 3)
-        c.fillStyle = '#5a8394'
-        c.fillRect(x + 89, 301, 69, 56)
-      }
-      c.save()
-      c.transform(1, 0, -0.5, 1, 0, 0)
-      c.fillStyle = '#bdfff81c'
-      c.fillRect(192, 0, 139, h)
-      c.fillRect(349, 0, 36, h)
-      c.fillRect(799, 0, 70, h)
-      c.restore()
-      gradient(c, 0, 0, w, h, ['#152e454d', '#7bbbe01c', '#22405540'], false)
+  for (const side of [-1, 1]) {
+    m.box([-1.52 + side * 1.016, 1.55, 0.06], [0.088, 1.18, 0.148], metal, 0.009)
+    m.box([-1.52, 1.55 + side * 0.55, 0.06], [2.1, 0.075, 0.148], metal, 0.009)
+    m.box([-1.52 + side * 0.974, 1.55, 0.103], [0.015, 1.065, 0.03], rubber)
+  }
+  const glass = new T.Mesh(
+    new T.BoxGeometry(1.96, 1.04, 0.035),
+    new T.MeshPhysicalMaterial({
+      color: '#a4c9c5',
+      ior: 1.72,
+      roughness: 0.12,
+      transmission: low ? 0 : 0.86,
+      thickness: 0.035,
+      transparent: low,
+      opacity: low ? 0.28 : 1,
+      depthWrite: !low,
     }),
   )
+  glass.position.set(-1.52, 1.55, 0.083)
+  m.group.add(glass)
   m.box([-1.52, 1.003, 0.156], [2.15, 0.062, 0.199], pearl, 0.009)
   m.panel([-0.177, 1.542, 0.01], [0.24, 0.252], trefoil())
   m.box([1.41, 1.51, 0.026], [1.284, 2.984, 0.052], '#317586')
@@ -229,6 +269,11 @@ export function booth(low: boolean) {
     [0, 0, 0],
     0.99,
   )
+  // Wall-mounted sanitizer and drip tray.
+  m.box([2.48, 1.052, 0.068], [0.149, 0.229, 0.128], pearl, 0.021)
+  m.box([2.48, 1.054, 0.13], [0.035, 0.132, 0.012], '#628a93', 0.006)
+  m.box([2.48, 0.93, 0.096], [0.124, 0.031, 0.086], ink, 0.008)
+  m.box([2.48, 0.802, 0.08], [0.173, 0.018, 0.166], metal, 0.007)
   m.box([2.479, 1.345, 0.026], [0.173, 0.29, 0.054], pearl, 0.017)
   m.box([2.479, 1.393, 0.055], [0.122, 0.119, 0.036], ink, 0.01)
   m.glow([2.479, 1.393, 0.076], [0.085, 0.043, 0.016])
@@ -304,10 +349,17 @@ export function ceiling(low: boolean) {
     m.box([0, 2.998, j * 0.64], [6.4, 0.01, 0.008], shadow)
     m.box([j * 0.64, 2.998, 0], [0.008, 0.01, 6.4], shadow)
   }
+  for (const z of [-0.64, 1.92]) {
+    m.box([-0.64, 2.984, z], [0.59, 0.022, 0.55], metal)
+    m.box([-0.64, 2.968, z], [0.53, 0.012, 0.49], ink)
+    for (let i = -11; i <= 11; i++) m.box([-0.64, 2.959, z + i * 0.02], [0.52, 0.012, 0.012], pearl)
+  }
+  m.box([0, 2.941, -1.36], [4.28, 0.082, 0.112], metal, 0.008)
+  for (let i = -32; i <= 32; i++) m.box([i * 0.061, 2.937, -1.302], [0.034, 0.028, 0.004], seam)
   for (const x of [-2.24, 0.96, 2.24])
     for (const z of [-1.28, 1.28]) {
       m.box([x, 2.989, z], [0.588, 0.026, 1.23], shadow, 0.01)
-      m.glow([x, 2.969, z], [0.553, 0.016, 1.179], '#f6ffff')
+      m.glow([x, 2.969, z], [0.553, 0.016, 1.179], '#fff9ed')
     }
   return m.finish([0, 0, 0], 0, false)
 }

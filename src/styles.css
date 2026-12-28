@@ -397,7 +397,10 @@ footer .switch {
   padding: 0 12px;
   height: 32px;
   border-radius: 7px;
-  background: #0c1d2cef;
+  background: rgb(18 33 39 / 76%);
+  backdrop-filter: blur(7px);
+  border: 1px solid rgb(232 247 248 / 28%);
+  color: #f5fbfc;
   z-index: 1;
 }
 .tag:hover,

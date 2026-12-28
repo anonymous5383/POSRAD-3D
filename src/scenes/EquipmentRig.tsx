@@ -71,14 +71,15 @@ export function useLightField(root: T.Object3D, anatomy = false) {
          if(depth<=0. || -dot(p,normal)>gap+.003)discard;
          vec2 uv=abs(vec2(dot(p,horizontal),dot(p,vertical)) / depth);
          vec2 edge=span-uv;
-         if(min(edge.x,edge.y)<0.)discard;
+         if(min(edge.x,edge.y)<-.002)discard;
          vec2 aa=max(fwidth(uv),vec2(.0004));
          float boundary=1.-smoothstep(.5,2.,min(edge.x/aa.x,edge.y/aa.y));
          float crosshair=1.-smoothstep(.00045,.001+max(aa.x,aa.y),min(uv.x,uv.y));
-         vec4 light=vec4(1.,.82,.32,fill? ${anatomy ? '0.13' : '0.39'} :0.);
+         float optical= smoothstep(-.0015,.0015,min(edge.x,edge.y))/(1.+.22*depth*depth);
+        vec4 light=vec4(1.,.92,.69,fill? ${anatomy ? '0.15' : '0.36'} :0.);
          if(edges)light=mix(light,vec4(1.,.95,.62,1.),boundary);
-         if(fill)light=mix(light,vec4(.17,.095,.02,${anatomy ? '0.45' : '0.91'}),crosshair);
-         gl_FragColor=light;
+         if(fill)light=mix(light,vec4(1.,.09,.035,${anatomy ? '0.45' : '0.91'}),crosshair);
+         light.a*=optical; gl_FragColor=light;
        }`,
     })
     const targets: T.Mesh[] = []
@@ -86,10 +87,13 @@ export function useLightField(root: T.Object3D, anatomy = false) {
       if (obj instanceof T.Mesh && !obj.userData.internal) targets.push(obj)
     })
     const layers = targets.map((parent) => {
-      const mesh = parent instanceof T.SkinnedMesh ? new T.SkinnedMesh(parent.geometry,mat) : new T.Mesh(parent.geometry, mat)
-      if(mesh instanceof T.SkinnedMesh && parent instanceof T.SkinnedMesh){
-        mesh.bind(parent.skeleton,parent.bindMatrix)
-        mesh.frustumCulled=false
+      const mesh =
+        parent instanceof T.SkinnedMesh
+          ? new T.SkinnedMesh(parent.geometry, mat)
+          : new T.Mesh(parent.geometry, mat)
+      if (mesh instanceof T.SkinnedMesh && parent instanceof T.SkinnedMesh) {
+        mesh.bind(parent.skeleton, parent.bindMatrix)
+        mesh.frustumCulled = false
       }
       mesh.renderOrder = 2
       mesh.raycast = () => {}
@@ -167,7 +171,7 @@ function Beam() {
           <meshBasicMaterial
             color="#ffdc7b"
             transparent
-            opacity={0.085}
+            opacity={0.034}
             side={T.DoubleSide}
             depthWrite={false}
           />
@@ -179,10 +183,10 @@ function Beam() {
             <Line
               key={i}
               points={[exit(p), p]}
-              color="#ffe298"
+              color="#ffeac2"
               lineWidth={1.2}
               transparent
-              opacity={0.74}
+              opacity={0.43}
               depthWrite={false}
               renderOrder={3}
             />
@@ -227,6 +231,12 @@ function Receptor() {
     [-1, 1],
     [-1, -1],
   ].map(([a, b]) => metres(planePoint(g.plane, { x: (a * g.w) / 2, y: (b * g.h) / 2 })))
+  const alignment =
+    !g.hits || g.closed
+      ? '#ff6961'
+      : g.spill || Math.hypot(g.offset.x, g.offset.y) > 1
+        ? '#ffbf5c'
+        : '#48e4aa'
   const rotation = detectorRotation(g)
   return (
     <>
@@ -247,7 +257,7 @@ function Receptor() {
           <mesh renderOrder={5}>
             <planeGeometry args={[g.w / 100, g.h / 100]} />
             <meshBasicMaterial
-              color="#00d6ce"
+              color={alignment}
               side={T.DoubleSide}
               transparent
               opacity={0.105}
@@ -273,7 +283,7 @@ function Receptor() {
         <>
           <Line
             points={frame}
-            color="#3bffe4"
+            color={alignment}
             lineWidth={2.3}
             transparent
             depthWrite={false}
@@ -312,7 +322,8 @@ function TubeAssembly({ low }: { low: boolean }) {
     bridge = useRef<T.Group>(null!),
     carriage = useRef<T.Group>(null!),
     extension = useRef<T.Group>(null!),
-    visualSource = useRef(source.clone())
+    visualSource = useRef(source.clone()),
+    visualRotation = useRef(headOrientation(g))
   const parts = useMemo(
     () => ({
       bridge: items.bridge(low),
@@ -327,6 +338,9 @@ function TubeAssembly({ low }: { low: boolean }) {
   )
   useLightField(parts.bucky)
   useEffect(() => () => Object.values(parts).forEach(disposeObject), [parts])
+  const powered = useRoom((r) => r.machineOn)
+  const technique = useRoom((r) => r.study?.a)
+  const buckyRef = useRef<T.Group>(null!)
   const other = useRoom((r) => r.other)
   const wall = s.station === 'wall' ? s : other
   const table = s.station === 'table' ? s : other
@@ -368,18 +382,40 @@ function TubeAssembly({ low }: { low: boolean }) {
     c.fillStyle = '#95d5df'
     c.font = '15px sans-serif'
     c.fillText('cm    /    jaws at 100 cm', 16, height - 18)
+    if (technique) {
+      c.fillStyle = '#d5fff7'
+      c.font = 'bold 17px monospace'
+      c.fillText(technique.kv + ' kVp     ' + technique.mas + ' mAs', 12, 200)
+    }
     c.restore()
     map.needsUpdate = true
-  }, [parts, g, s])
-  useFrame(({ camera }, delta) => {
+  }, [parts, g, s, technique])
+  useFrame(({ camera, invalidate }, delta) => {
     const target = source
+    const carriageY = wall.shift * 0.01
+    const b = buckyRef.current.position
+    b.y = T.MathUtils.damp(b.y, carriageY, 18, Math.min(delta, 0.06))
+    if (
+      Math.abs(b.y - carriageY) > 0.0001 ||
+      visualSource.current.distanceToSquared(target) > 1e-8 ||
+      visualRotation.current.angleTo(headOrientation(g)) > 0.0001
+    )
+      invalidate()
+    else {
+      b.y = carriageY
+      visualSource.current.copy(target)
+      visualRotation.current.copy(headOrientation(g))
+    }
     visualSource.current.lerp(target, 1 - Math.exp(-delta * 7))
     const current = visualSource.current
     if (bridge.current) bridge.current.position.z = current.z
     if (carriage.current) carriage.current.position.set(current.x, 0, current.z)
     if (extension.current) extension.current.scale.y = (2.56 - current.y - 0.165) / 0.46
     if (head.current) head.current.position.copy(current)
-    if (head.current) head.current.quaternion.slerp(headOrientation(g), 1 - Math.exp(-delta * 9))
+    if (head.current)
+      head.current.quaternion.copy(
+        visualRotation.current.slerp(headOrientation(g), 1 - Math.exp(-delta * 9)),
+      )
     const high = camera.position.y
     column.current.visible = high < 3.8
     head.current.visible = high < 5.55
@@ -397,16 +433,22 @@ function TubeAssembly({ low }: { low: boolean }) {
           </group>
         </group>
       </group>
-      <group name="tube-head" ref={head} position={source} quaternion={headOrientation(g)}>
+      <group name="tube-head" ref={head}>
+        {powered && !low && (
+          <pointLight position={[0, -0.126, 0.265]} intensity={0.004} distance={0.16} color="#71f6df" />
+        )}
         <primitive object={parts.tube} />
         <group rotation-y={-rad(s.roll)}>
           <primitive object={parts.collimator} />
         </group>
       </group>
-      <group position-x={table.shift * 0.01}>
+      <group name="table-tray" position-x={table.shift * 0.01}>
         <primitive object={parts.tray} />
       </group>
-      <group position-y={wall.shift * 0.01}>
+      <group ref={buckyRef}>
+        {powered && !low && (
+          <pointLight position={[1.41, 1.61, -1.01]} color="#7cffe3" intensity={0.006} distance={0.19} />
+        )}
         <primitive object={parts.bucky} />
       </group>
     </>

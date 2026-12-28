@@ -46,15 +46,7 @@ describe('posable patient geometry', () => {
     model.position.set(0, 0.145, 0.846)
     parentGroup.position.set(...tabletop)
     parentGroup.rotation.y = (direction * Math.PI) / 2
-    placePatient(
-      parentGroup,
-      rig,
-      supportPoints(rig),
-      'Supine',
-      new Vector3(0, 65, 0),
-      0,
-      new Group(),
-    )
+    placePatient(parentGroup, rig, supportPoints(rig), 'Supine', new Vector3(0, 65, 0), 0, new Group())
     model.updateMatrixWorld(true)
     const bounds = new Box3().setFromObject(rig.body!, true)
     expect(bounds.min.x).toBeGreaterThan(tabletop[0] - 1.16)
@@ -62,5 +54,23 @@ describe('posable patient geometry', () => {
     expect(bounds.min.z).toBeGreaterThan(tabletop[2] - 0.409)
     expect(bounds.max.z).toBeLessThan(tabletop[2] + 0.409)
     expect(Math.abs(bounds.min.y - tabletop[1])).toBeLessThan(0.02)
+    const lift = new Group()
+    lift.add(parentGroup)
+    const snapshot = supportPoints(rig)
+    for (const sign of [-1, 1]) {
+      lift.position.set(0.58 * sign, 0.14 * sign, -0.16 * sign)
+      placePatient(
+        parentGroup,
+        rig,
+        snapshot,
+        'Supine',
+        new Vector3(0, 65, 0),
+        0,
+        new Group(),
+        lift.position,
+      )
+      const moved = new Box3().setFromObject(rig.body!, true)
+      expect(moved.min.sub(lift.position).distanceTo(bounds.min)).toBeLessThan(0.0001)
+    }
   })
 })

@@ -88,9 +88,34 @@ export function createPatientRig(source?: AnatomySource) {
     if (part.layer === 'Skin') continue
     const parent = bones.get(part.binding)!
     const material = part.mesh.material.clone()
-    if (/costal cartilage|intervertebral disk/i.test(part.name)) material.color.set('#8ec9d9')
+    if (part.layer === 'Skeleton') {
+      material.metalness = 0
+      material.roughness = 0.73
+      material.color.set('#dfd4ba')
+      material.onBeforeCompile = (shader) => {
+        shader.vertexShader =
+          'varying vec3 boneLocal;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nboneLocal = position * vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));',
+          )
+        shader.fragmentShader =
+          'varying vec3 boneLocal;\n' +
+          shader.fragmentShader.replace(
+            '#include <color_fragment>',
+            `
+          #include <color_fragment>
+          float fleck = fract(sin(dot(floor(boneLocal*820.), vec3(13.1,53.7,31.9)))*4375.);
+          float grain = sin(boneLocal.x*360.+sin(boneLocal.z*127.))*cos(boneLocal.y*215.);
+          diffuseColor.rgb *= 1. + .045*grain + .075*(fleck-.5)/(1.+length(fwidth(boneLocal))*1100.);
+        `,
+          )
+      }
+    }
+    if (/costal cartilage|intervertebral disk/i.test(part.name)) material.color.set('#adbcb6')
     // Preserve the source mesh, its original label and its quantization transform.
     const mesh = new T.Mesh(part.mesh.geometry, material)
+    mesh.castShadow = mesh.receiveShadow = true
     mesh.name = part.name
     mesh.userData = { internal: true, layer: part.layer, poseJointId: parentJoint(part.binding) }
     mesh.raycast = function (ray, hits) {

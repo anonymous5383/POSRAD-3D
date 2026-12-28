@@ -1,26 +1,27 @@
-import {
-  Model,
-  half,
-  pi,
-  pearl,
-  shadow,
-  seam,
-  ink,
-  metal,
-  rubber,
-  aqua,
-  screen,
-  painted,
-} from './model'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { Model, half, pi, pearl, shadow, seam, ink, metal, rubber, aqua, screen, painted } from './model'
 
 export function table(low: boolean) {
   const m = new Model(low)
   m.box([0, 0.054, 0], [1.49, 0.108, 0.648], ink, 0.048)
   m.box([0, 0.12, 0], [1.44, 0.12, 0.636], shadow, 0.039)
   m.box([0, 0.193, 0], [1.34, 0.08, 0.6], pearl, 0.028)
+  for (const x of [-0.55, 0.55]) {
+    m.box([x, 0.04, 0.392], [0.236, 0.067, 0.145], metal, 0.023)
+    for (const dx of [-0.05, 0.05])
+      m.box([x + dx, 0.073, 0.4], [0.082, 0.03, 0.095], rubber, 0.01, [0.17, 0, 0])
+  }
+  return m.finish([-0.61, 0, 0.51])
+}
+export function bellows(low: boolean) {
+  const m = new Model(low)
   m.box([0, 0.338, 0], [1.16, 0.25, 0.52], shadow, 0.045)
   for (let i = 0; i < 6; i++)
     m.box([0, 0.24 + i * 0.034, 0], [1.18, 0.027, 0.537], i % 2 ? '#c5d3de' : '#bacbd7', 0.01)
+  return m.finish([-0.61, 0, 0.51])
+}
+export function liftFrame(low: boolean) {
+  const m = new Model(low)
   m.box([0, 0.479, 0], [1.46, 0.139, 0.649], pearl, 0.043)
   m.box([0, 0.568, 0], [1.68, 0.117, 0.667], shadow, 0.016)
   m.box([0, 0.61, 0], [1.92, 0.115, 0.72], pearl, 0.026)
@@ -34,11 +35,10 @@ export function table(low: boolean) {
       i === 4 ? '#ff6756' : i === 0 ? aqua : pearl,
       [half, 0, 0],
     )
-  for (const x of [-0.55, 0.55]) {
-    m.box([x, 0.04, 0.392], [0.236, 0.067, 0.145], metal, 0.023)
-    for (const dx of [-0.05, 0.05])
-      m.box([x + dx, 0.073, 0.4], [0.082, 0.03, 0.095], rubber, 0.01, [0.17, 0, 0])
-    m.box([x, 0.52, 0.322], [0.196, 0.013, 0.014], aqua)
+  for (const s of [-1, 1]) {
+    m.box([0, 0.583, s * 0.361], [1.84, 0.032, 0.022], metal, 0.005)
+    for (let i = -8; i <= 8; i++)
+      m.cylinder([i * 0.106, 0.582, s * 0.374], 0.004, 0.003, ink, [half, 0, 0])
   }
   return m.finish([-0.61, 0, 0.51])
 }
@@ -48,9 +48,21 @@ export function table(low: boolean) {
 export function tabletop(low: boolean) {
   const m = new Model(low)
   m.box([0, 0.692, 0], [1.96, 0.049, 0.753], ink, 0.015)
-  m.box([0, 0.732, 0], [2.31, 0.057, 0.807], shadow, 0.019)
+  m.box([0, 0.732, 0], [2.31, 0.057, 0.807], rubber, 0.019)
   m.box([0, 0.756, 0], [2.32, 0.058, 0.818], pearl, 0.019)
-  m.box([0, 0.78, 0], [2.266, 0.021, 0.789], '#b3ccd4', 0.009)
+  const pad = new RoundedBoxGeometry(2.266, 0.021, 0.789, low ? 1 : 10, 0.009)
+  const vertices = pad.attributes.position
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i),
+      z = vertices.getZ(i)
+    vertices.setY(
+      i,
+      vertices.getY(i) + 0.0012 * Math.sin(57 * x + 9 * z) * Math.pow(Math.abs(z) / 0.395, 6),
+    )
+  }
+  pad.computeVertexNormals()
+  m.add(pad, [0, 0.78, 0], '#9aaeb1')
+  for (const side of [-1, 1]) m.box([side * 1.126, 0.741, 0], [0.07, 0.081, 0.825], seam, 0.016)
   m.box([0, 0.736, 0.408], [2.253, 0.006, 0.004], aqua)
   return m.finish([-0.61, 0, 0.51])
 }
@@ -124,6 +136,11 @@ export function column(low: boolean) {
     0.013,
     seam,
   )
+  for (const sign of [-1, 1]) {
+    m.cylinder([sign * 0.092, 2.342, 0.101], 0.011, 0.446, metal)
+    for (let i = 0; i < 4; i++)
+      m.box([sign * 0.092, 2.43 - i * 0.103, 0.118], [0.034, 0.017, 0.019], ink, 0.005)
+  }
   m.cylinder([0, 2.125, 0], 0.155, 0.107, pearl)
   m.cylinder([0, 2.096, 0], 0.159, 0.025, aqua)
   return m.finish([0, -2.56, 0])
@@ -158,6 +175,15 @@ export function tube(low: boolean) {
   m.box([0, 1.941, 0.152], [0.44, 0.325, 0.168], shadow, 0.045)
   m.box([0, 1.941, 0.196], [0.431, 0.32, 0.123], pearl, 0.037)
   m.box([0, 1.952, 0.26], [0.361, 0.254, 0.028], ink, 0.018)
+  for (const side of [-1, 1]) {
+    for (let i = -3; i <= 3; i++)
+      m.cylinder([side * 0.295, 1.907 + i * 0.018, 0.235], 0.028, 0.002, rubber)
+    for (let i = -1; i <= 1; i++) {
+      m.cylinder([side * 0.194, 1.95 + i * 0.054, 0.261], 0.018, 0.009, metal, [half, 0, 0])
+      m.cylinder([side * 0.194, 1.95 + i * 0.054, 0.267], 0.014, 0.006, rubber, [half, 0, 0])
+      m.box([side * 0.194, 1.95 + i * 0.054, 0.271], [0.012, 0.002, 0.002], pearl)
+    }
+  }
   m.panel([0, 1.955, 0.275], [0.318, 0.206], screen())
   m.glow([0, 1.808, 0.253], [0.132, 0.006, 0.01])
   return m.finish([0, -1.935, -0.021])
@@ -170,6 +196,11 @@ export function collimator(low: boolean) {
   for (const s of [-1, 1]) {
     m.cylinder([s * 0.09, 1.657, 0.193], 0.031, 0.035, seam, [half, 0, 0])
     m.cylinder([s * 0.09, 1.657, 0.211], 0.021, 0.003, pearl, [half, 0, 0])
+  }
+  for (const sign of [-1, 1]) {
+    m.cylinder([sign * 0.042, 1.656, 0.185], 0.012, 0.012, metal, [half, 0, 0])
+    m.glow([sign * 0.042, 1.656, 0.192], [0.01, 0.005, 0.002], '#baf6df')
+    for (let i = -4; i <= 4; i++) m.box([sign * 0.161, 1.68, i * 0.016], [0.003, 0.043, 0.006], seam)
   }
   m.box([0, 1.58, 0.021], [0.303, 0.046, 0.269], ink, 0.01)
   m.box([0, 1.552, 0.021], [0.241, 0.022, 0.201], metal, 0.005)
@@ -206,9 +237,13 @@ export function wallCarriage(low: boolean) {
       ink,
     )
   }
-  for(const side of [-1,1]){
-    m.glow([side*.295,1.29,.29],[.005,.646,.003])
-    m.glow([0,1.29+side*.32,.29],[.59,.005,.003])
+  for (const side of [-1, 1]) {
+    m.glow([side * 0.295, 1.29, 0.29], [0.005, 0.646, 0.003])
+    m.glow([0, 1.29 + side * 0.32, 0.29], [0.59, 0.005, 0.003])
+  }
+  for (const sign of [-1, 1]) {
+    m.cylinder([sign * 0.375, 1.26, 0.176], 0.021, 0.166, rubber)
+    m.box([sign * 0.311, 1.29, 0.28], [0.013, 0.604, 0.008], metal, 0.003)
   }
   m.box([0, 1.279, 0.124], [0.37, 0.48, 0.123], shadow, 0.046)
   m.box([0, 1.29, 0.189], [0.662, 0.706, 0.143], pearl, 0.056)
@@ -220,6 +255,8 @@ export function wallCarriage(low: boolean) {
     painted(480, 520, (c, w, h) => {
       c.fillStyle = '#dee9ef'
       c.fillRect(0, 0, w, h)
+      c.fillStyle = '#31445614'
+      for (let j = 0; j < w; j += 3) c.fillRect(j, 0, 1, h)
       c.strokeStyle = '#778e9e'
       c.lineWidth = 2.5
       c.strokeRect(67, 49, w - 134, h - 98)
@@ -329,9 +366,39 @@ export function aprons(low: boolean) {
       metal,
     )
     const color = ['#196b82', '#3b5e99', '#13877e'][i]
-    m.box([x, 1.065, 0.19], [0.436, 0.855, 0.084], color, 0.038)
+    const apron = new RoundedBoxGeometry(0.436, 0.855, 0.046, low ? 3 : 12, 0.021)
+    const p = apron.attributes.position
+    for (let j = 0; j < p.count; j++) {
+      const u = p.getX(j),
+        v = p.getY(j)
+      p.setZ(
+        j,
+        p.getZ(j) + (0.011 * Math.cos(u * 49 + v * 2) + 0.005 * Math.sin(u * 83 - v * 5)) * (0.74 - v),
+      )
+      p.setY(j, v + 0.017 * Math.pow(u / 0.218, 2))
+    }
+    apron.computeVertexNormals()
+    m.add(apron, [x, 1.065, 0.205], color)
     for (const s of [-1, 1])
       m.box([x + s * 0.136, 1.544, 0.19], [0.136, 0.258, 0.082], color, 0.034, [0, 0, -s * 0.174])
+    m.pipe(
+      [
+        [x - 0.15, 1.51, 0.17],
+        [x, 1.46, 0.206],
+        [x + 0.15, 1.51, 0.17],
+      ],
+      0.037,
+      color,
+    )
+    m.pipe(
+      [
+        [x - 0.15, 1.48, 0.17],
+        [x, 1.43, 0.206],
+        [x + 0.15, 1.48, 0.17],
+      ],
+      0.004,
+      ink,
+    )
     m.box([x, 1.166, 0.238], [0.443, 0.068, 0.04], ink, 0.012)
     m.box([x + 0.081, 1.373, 0.238], [0.094, 0.045, 0.009], pearl, 0.002)
   }

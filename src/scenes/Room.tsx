@@ -1,30 +1,17 @@
 import type { CameraAction } from "../store/camera";
 import { Suspense, useLayoutEffect, useMemo, useRef, useEffect } from "react";
-import {
-  Canvas,
-  useFrame,
-  useThree,
-  type ThreeEvent,
-} from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { MeshReflectorMaterial, OrbitControls } from "@react-three/drei";
 import type { OrbitControls as Controller } from "three-stdlib";
 import * as T from "three";
 import { equipment, shot, type CameraShot } from "../data/room";
-import EquipmentRig, {
-  useLightField,
-  headAnchor,
-  metres,
-} from "./EquipmentRig";
+import EquipmentRig, { useLightField, headAnchor, metres } from "./EquipmentRig";
 import { useRoom, usePrefs } from "../store/room";
 import * as items from "./equipment";
 import * as arch from "./architecture";
 import { disposeObject, half } from "./model";
-import {
-  standingPoint,
-  tabletop,
-  supineOrigin,
-  patientView,
-} from "./placement";
+import { standingPoint, tabletop, supineOrigin, patientView } from "./placement";
 import { patientPose, patientRotationRadians } from "./patientPose";
 import { RoomFallback } from "../components/RoomFallback";
 import { usePatientPose, patientPoseController } from "../store/patientPose";
@@ -49,9 +36,6 @@ function PatientPlacement({ low }: { low: boolean }) {
 
 function PatientBody({ low }: { low: boolean }) {
   const roomPose = useRoom((s) => s.pose);
-  const couchX = useRoom((s) => s.couchX);
-  const couchY = useRoom((s) => s.couchY);
-  const couchZ = useRoom((s) => s.couchZ);
   const study = useRoom((s) => s.study);
   const attempt = study?.a;
   const gap = useRoom((s) => s.study?.a.lift ?? s.freeGap);
@@ -66,8 +50,7 @@ function PatientBody({ low }: { low: boolean }) {
   // The exam's rotation belongs to the patient. Keep the free-room rotation
   // available when there is no active exam, but apply the exam value while
   // positioning so the visible surface and the radiographic anatomy move together.
-  const obliquity =
-    study?.e.parameter === "Obliquity" ? (attempt?.part ?? 0) : 0;
+  const obliquity = study?.e.parameter === "Obliquity" ? (attempt?.part ?? 0) : 0;
   const patientRotation = patientRotationRadians(attempt, yaw, obliquity);
   const reversed = useRoom((s) => s.reversed);
   const patientType = useRoom((s) => s.patientType);
@@ -100,11 +83,7 @@ function PatientBody({ low }: { low: boolean }) {
       const rig = usePatientPose.getState();
       const current = rig.pose.position;
       if (roomPose === "Supine") {
-        if (
-          current === "Erect" ||
-          current === "Seated" ||
-          current === "Kneeling"
-        )
+        if (current === "Erect" || current === "Seated" || current === "Kneeling")
           rig.syncPatientPosition("Supine");
       } else if (roomPose !== "Standing" || current !== "Kneeling")
         rig.syncPatientPosition(roomPose === "Standing" ? "Erect" : "Seated");
@@ -144,8 +123,7 @@ function PatientBody({ low }: { low: boolean }) {
   const instruction = study ? attempt?.breath : appearance.breath;
   useFrame(({ clock }) => {
     rig.breathe(breathExpansion(instruction, clock.elapsedTime));
-    if (breathExpansion(instruction, 0) !== breathExpansion(instruction, 0.5))
-      invalidate();
+    if (breathExpansion(instruction, 0) !== breathExpansion(instruction, 0.5)) invalidate();
   });
   const contactCache = useRef<Float32Array | null>(null);
   useLayoutEffect(() => {
@@ -157,10 +135,8 @@ function PatientBody({ low }: { low: boolean }) {
   useLayoutEffect(() => {
     const group = transitionGroup.current;
     if (!group || !contactCache.current) return;
-    const upright =
-      position === "Erect" || position === "Seated" || position === "Kneeling";
-    if (upright) group.position.set(...standingPoint);
-    else group.position.set(tabletop[0] + couchX, tabletop[1] + couchY, tabletop[2] + couchZ);
+    const upright = position === "Erect" || position === "Seated" || position === "Kneeling";
+    group.position.set(...(upright ? standingPoint : tabletop));
     placePatient(
       group,
       rig,
@@ -169,8 +145,8 @@ function PatientBody({ low }: { low: boolean }) {
       detector.origin,
       gap,
       stool,
+      upright ? undefined : group.parent?.parent?.position,
     );
-    if (!upright) group.position.y += couchY;
     invalidate();
   }, [
     position,
@@ -179,9 +155,6 @@ function PatientBody({ low }: { low: boolean }) {
     rig,
     instruction,
     patientRotation,
-    couchX,
-    couchY,
-    couchZ,
     invalidate,
     attempt?.x,
     attempt?.y,
@@ -201,29 +174,16 @@ function PatientBody({ low }: { low: boolean }) {
   useEffect(() => () => disposeObject(stool), [stool]);
   const contact = useMemo(arch.contact, []);
   useEffect(() => () => contact.dispose(), [contact]);
-  const shadow = (
-    x: number,
-    z: number,
-    w: number,
-    h: number,
-    opacity: number,
-  ) => (
+  const shadow = (x: number, z: number, w: number, h: number, opacity: number) => (
     <mesh rotation-x={-half} position={[x, 0.003, z]}>
       <planeGeometry args={[w, h]} />
-      <meshBasicMaterial
-        map={contact}
-        transparent
-        opacity={opacity}
-        depthWrite={false}
-      />
+      <meshBasicMaterial map={contact} transparent opacity={opacity} depthWrite={false} />
     </mesh>
   );
   const onPatientPointer = (event: ThreeEvent<PointerEvent>) => {
     const hit =
       surfaceOpacity < 1
-        ? event.intersections.find(
-            (hit) => hit.object.visible && hit.object.userData.internal,
-          )
+        ? event.intersections.find((hit) => hit.object.visible && hit.object.userData.internal)
         : undefined;
     let node: T.Object3D | null = hit?.object ?? event.object;
     if (!node.visible) return;
@@ -271,16 +231,11 @@ function PatientBody({ low }: { low: boolean }) {
       invalidate();
       return;
     }
-    const distance = camera.position.distanceTo(
-      new T.Vector3(...standingPoint),
-    );
+    const distance = camera.position.distanceTo(new T.Vector3(...standingPoint));
     const fov = camera instanceof T.PerspectiveCamera ? camera.fov : 37;
     const worldPerPixel =
-      (2 * distance * Math.tan(T.MathUtils.degToRad(fov / 2))) /
-      Math.max(1, size.height);
-    const screenRight = new T.Vector3(1, 0, 0).applyQuaternion(
-      camera.quaternion,
-    );
+      (2 * distance * Math.tan(T.MathUtils.degToRad(fov / 2))) / Math.max(1, size.height);
+    const screenRight = new T.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
     const screenUp = new T.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
     const movement = screenRight
       .multiplyScalar(dx * worldPerPixel)
@@ -288,9 +243,7 @@ function PatientBody({ low }: { low: boolean }) {
     const geometry = useRoom.getState().data;
     const across = movement.dot(geometry.plane.right) * 100;
     const along = movement.dot(geometry.plane.up) * 100;
-    useRoom
-      .getState()
-      .update({ x: current.a.x + across, y: current.a.y + along });
+    useRoom.getState().update({ x: current.a.x + across, y: current.a.y + along });
     invalidate();
   };
   const endPatientMove = (event: ThreeEvent<PointerEvent>) => {
@@ -323,7 +276,7 @@ function PatientBody({ low }: { low: boolean }) {
   if (position !== "Erect" && position !== "Seated" && position !== "Kneeling")
     return (
       <>
-        <group position={[tabletop[0] + couchX, tabletop[1] + couchY, tabletop[2] + couchZ]}>
+        <group position={tabletop}>
           {gap > 0 && (
             <mesh position={[0, gap / 200, 0]}>
               <boxGeometry args={[2.08, gap / 100, 0.63]} />
@@ -332,11 +285,7 @@ function PatientBody({ low }: { low: boolean }) {
           )}
           <group position-y={gap / 100}>{shadow(0, 0, 2.32, 0.64, 0.89)}</group>
         </group>
-        <group
-          ref={transitionGroup}
-          position={[tabletop[0] + couchX, tabletop[1] + couchY, tabletop[2] + couchZ]}
-          rotation-y={reversed ? half : -half}
-        >
+        <group ref={transitionGroup} position={tabletop} rotation-y={reversed ? half : -half}>
           <group
             position={[
               supineOrigin[0],
@@ -351,22 +300,12 @@ function PatientBody({ low }: { low: boolean }) {
       </>
     );
   return (
-    <group
-      ref={transitionGroup}
-      position={standingPoint}
-      rotation-y={patientRotation}
-    >
+    <group ref={transitionGroup} position={standingPoint} rotation-y={patientRotation}>
       {position === "Seated" && <primitive object={stool} />}
       {shadow(0, 0, 1.04, 0.77, 0.49)}
       {[-1, 1].map((s) => (
         <group key={s}>
-          {shadow(
-            s * 0.109,
-            pose === "Seated" ? 0.465 : 0.053,
-            0.271,
-            0.425,
-            0.95,
-          )}
+          {shadow(s * 0.109, pose === "Seated" ? 0.465 : 0.053, 0.271, 0.425, 0.95)}
         </group>
       ))}
       {patient}
@@ -379,6 +318,12 @@ function RoomModels({ low }: { low: boolean }) {
   const patient = useRoom((s) => s.patient);
   const grid = useRoom((s) => s.grid);
   const focus = useRoom((s) => s.focus);
+  const moving = useRef<T.Group>(null!);
+  const reduced = usePrefs((p) => p.reduced);
+  const lying = usePatientPose(
+    (s) => !["Erect", "Seated", "Kneeling"].includes(s.pose.position),
+  );
+  const invalidate = useThree((s) => s.invalidate);
   const couchX = useRoom((s) => s.couchX);
   const couchY = useRoom((s) => s.couchY);
   const couchZ = useRoom((s) => s.couchZ);
@@ -395,6 +340,8 @@ function RoomModels({ low }: { low: boolean }) {
       partition: arch.partition(low),
       table: items.table(low),
       tabletop: items.tabletop(low),
+      bellows: items.bellows(low),
+      lift: items.liftFrame(low),
       rails: items.rails(low),
 
       bucky: items.bucky(low),
@@ -405,6 +352,29 @@ function RoomModels({ low }: { low: boolean }) {
     [low],
   );
   useLightField(parts.table);
+  useLightField(parts.tabletop);
+  const travel = useMemo(
+    () => new T.Vector3(couchX, couchY, couchZ),
+    [couchX, couchY, couchZ],
+  );
+  useLayoutEffect(() => {
+    if (!lying) moving.current.position.setScalar(0);
+    invalidate();
+  }, [travel, lying, invalidate]);
+  useFrame(({ scene }, dt) => {
+    const p = moving.current.position;
+    if (lying) p.lerp(travel, reduced ? 1 : 1 - Math.exp(-14 * Math.min(dt, 0.05)));
+    if (lying && p.distanceToSquared(travel) > 1e-9) invalidate();
+    else if (lying) p.copy(travel);
+    const height = lying ? p.y : travel.y;
+    parts.bellows.scale.y = 1 + height / 0.2;
+    parts.bellows.position.y = 0.22 * (1 - parts.bellows.scale.y);
+    parts.lift.position.y = height;
+    const tray = scene.getObjectByName("table-tray");
+    if (tray) tray.position.y = height;
+    parts.tabletop.position.set(-0.61, 0, 0.51);
+    if (!lying) parts.tabletop.position.add(travel);
+  }, -1);
   useEffect(() => () => Object.values(parts).forEach(disposeObject), [parts]);
   useFrame(({ camera }) => {
     const { x, y, z } = camera.position;
@@ -414,8 +384,8 @@ function RoomModels({ low }: { low: boolean }) {
     parts.right.visible = walls && x < 2.94;
     parts.front.visible = walls && z < 3.02;
     parts.booth.visible = walls && z > -1.389;
-    parts.rear.visible = parts.desk.visible = walls && z > -3.08 && z < -1.39;
-    parts.partition.visible = parts.desk.visible && y < 2.89;
+    parts.rear.visible = parts.desk.visible = walls && z > -3.08;
+    parts.partition.visible = parts.desk.visible && y < 2.89 && z < -1.389;
     parts.mobile.visible = focus === "mobile" || x > -2.02 || y > 2.24;
     parts.cart.visible = parts.aprons.visible =
       focus === "cart" || focus === "aprons" || x < 2.51 || y > 2.24;
@@ -423,21 +393,41 @@ function RoomModels({ low }: { low: boolean }) {
   });
   return (
     <>
-      {Object.entries(parts).map(([name, obj]) => (
-        name === 'tabletop' ? <group key={name} position={[couchX, couchY, couchZ]}><primitive name={name} object={obj} /></group> : <primitive key={name} name={name} object={obj} />
-      ))}
+      {Object.entries(parts).map(([name, obj]) => {
+        if (name === "tabletop") return null;
+        if (name === "floor" && !low)
+          return (
+            <mesh
+              key={name}
+              name={name}
+              geometry={parts.floor.geometry}
+              rotation-x={-Math.PI / 2}
+              receiveShadow
+            >
+              <MeshReflectorMaterial
+                map={parts.floor.material.map}
+                roughnessMap={parts.floor.material.roughnessMap}
+                roughness={0.54}
+                resolution={384}
+                blur={[180, 180]}
+                mixBlur={1}
+                mixStrength={0.17}
+                mirror={0}
+              />
+            </mesh>
+          );
+        return <primitive key={name} name={name} object={obj} />;
+      })}
       <EquipmentRig low={low} />
-      {patient && (
-        <Suspense fallback={null}>
-          <PatientPlacement low={low} />
-        </Suspense>
-      )}
-      {grid && (
-        <gridHelper
-          position={[0, 0.004, 0]}
-          args={[6.4, 32, "#136a76", "#527985"]}
-        />
-      )}
+      <group ref={moving} name="patient-support">
+        <primitive name="tabletop" object={parts.tabletop} />
+        {patient && (
+          <Suspense fallback={null}>
+            <PatientPlacement low={low} />
+          </Suspense>
+        )}
+      </group>
+      {grid && <gridHelper position={[0, 0.004, 0]} args={[6.4, 32, "#136a76", "#527985"]} />}
     </>
   );
 }
@@ -454,13 +444,10 @@ function Rig() {
   const aspect = size.width / size.height;
   useLayoutEffect(() => {
     const c = controls.current;
-    const { view, focus, framed, pose, setup, data, other, study } =
-      useRoom.getState();
+    const { view, focus, framed, pose, setup, data, other, study } = useRoom.getState();
     if (previous.current === revision && custom.current) return;
     custom.current = false;
-    let dest: CameraShot = framed
-      ? patientView(pose, aspect)
-      : shot(view, focus, aspect);
+    let dest: CameraShot = framed ? patientView(pose, aspect) : shot(view, focus, aspect);
     const wall = setup.station === "wall";
     if (study && !focus && (framed || view === "Free orbit")) {
       // Keep the complete patient in view when changing procedures or stations.
@@ -470,21 +457,14 @@ function Rig() {
         const d = Math.max(1, 0.63 / aspect);
         const height = pose === "Seated" ? 0.69 : 0.91;
         dest = {
-          eye: [
-            standingPoint[0] - 1.82 * d,
-            height + 0.36,
-            standingPoint[2] + 2.54 * d,
-          ],
+          eye: [standingPoint[0] - 1.82 * d, height + 0.36, standingPoint[2] + 2.54 * d],
           look: [standingPoint[0], height, standingPoint[2]],
         };
       }
     } else if (!framed && focus === "tube") {
       const origin = metres(data.source),
         facing = data.right.clone();
-      const pos = origin
-        .clone()
-        .addScaledVector(facing, 1.62)
-        .addScaledVector(data.up, 0.57);
+      const pos = origin.clone().addScaledVector(facing, 1.62).addScaledVector(data.up, 0.57);
       pos.y = Math.min(pos.y, 2.43);
       dest = { eye: pos.toArray(), look: origin.toArray() };
     } else if (!framed && focus === "bucky") {
@@ -509,12 +489,8 @@ function Rig() {
     const start = performance.now();
     const fromTarget = c.target.clone();
     const target = new T.Vector3(...dest.look);
-    const from = new T.Spherical().setFromVector3(
-      camera.position.clone().sub(fromTarget),
-    );
-    const to = new T.Spherical().setFromVector3(
-      new T.Vector3(...dest.eye).sub(target),
-    );
+    const from = new T.Spherical().setFromVector3(camera.position.clone().sub(fromTarget));
+    const to = new T.Spherical().setFromVector3(new T.Vector3(...dest.eye).sub(target));
     const change = to.theta - from.theta;
     const shortest = Math.atan2(Math.sin(change), Math.cos(change));
     const animate =
@@ -592,9 +568,7 @@ function Rig() {
           ? limb[region] + suffix
           : (axial[region] ?? (asset === "head" ? "head" : "thoracic"));
         const joints = patientPoseController.rig.joints;
-        const joint = joints.get(
-          key as import("./patientPoseController").PatientJointId,
-        );
+        const joint = joints.get(key as import("./patientPoseController").PatientJointId);
         if (!joint) return;
         const target = joint.getWorldPosition(new T.Vector3());
         const distal: Record<string, string> = {
@@ -605,27 +579,20 @@ function Rig() {
         };
         if (distal[region]) {
           const end = joints.get(
-            (distal[region] +
-              suffix) as import("./patientPoseController").PatientJointId,
+            (distal[region] + suffix) as import("./patientPoseController").PatientJointId,
           );
           if (end) target.lerp(end.getWorldPosition(new T.Vector3()), 0.5);
         }
         if (key === "thoracic")
-          target.lerp(
-            joints.get("cervical")!.getWorldPosition(new T.Vector3()),
-            0.5,
-          );
+          target.lerp(joints.get("cervical")!.getWorldPosition(new T.Vector3()), 0.5);
         const distance =
-          (limb[region] && !distal[region] ? 0.84 : 1.28) *
-          Math.max(1, 0.85 / aspect);
+          (limb[region] && !distal[region] ? 0.84 : 1.28) * Math.max(1, 0.85 / aspect);
         const direction =
           setup.station === "wall"
             ? new T.Vector3(-0.54, 0.22, 1)
             : new T.Vector3(-0.22, 0.92, 0.78);
         c.target.copy(target);
-        camera.position
-          .copy(target)
-          .addScaledVector(direction.normalize(), distance);
+        camera.position.copy(target).addScaledVector(direction.normalize(), distance);
         free();
       } else if (action === "+" || action === "-") {
         const delta = camera.position.clone().sub(c.target);
@@ -635,10 +602,7 @@ function Rig() {
       } else {
         if (action === "up" || action === "down")
           c.setPolarAngle(c.getPolarAngle() + (action === "up" ? -0.14 : 0.14));
-        else
-          c.setAzimuthalAngle(
-            c.getAzimuthalAngle() + (action === "left" ? -0.17 : 0.17),
-          );
+        else c.setAzimuthalAngle(c.getAzimuthalAngle() + (action === "left" ? -0.17 : 0.17));
         free();
       }
       c.update();
@@ -682,11 +646,7 @@ function Annotations() {
   const framed = useRoom((s) => s.framed);
   const view = useRoom((s) => s.view);
   const axes = useMemo(
-    () => [
-      new T.Vector3(1, 0, 0),
-      new T.Vector3(0, 1, 0),
-      new T.Vector3(0, 0, 1),
-    ],
+    () => [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)],
     [],
   );
   useFrame(({ camera, size }) => {
@@ -695,10 +655,7 @@ function Annotations() {
       const p = axis.clone().applyQuaternion(inv);
       const el = document.getElementById("axis-" + i);
       if (!el) return;
-      el.setAttribute(
-        "transform",
-        "translate(" + p.x * 29 + " " + -p.y * 29 + ")",
-      );
+      el.setAttribute("transform", "translate(" + p.x * 29 + " " + -p.y * 29 + ")");
       document
         .getElementById("line-" + i)
         ?.setAttribute(
@@ -714,14 +671,16 @@ function Annotations() {
       if (!tag) continue;
       const { data, setup, other, pip } = useRoom.getState();
       const point = id === "tube" ? headAnchor(data) : new T.Vector3(...anchor);
-      if (id === "bucky")
-        point.y += (setup.station === "wall" ? setup : other).shift / 100;
+      if (id === "table") {
+        const s = useRoom.getState();
+        point.add(new T.Vector3(s.couchX, s.couchY, s.couchZ));
+      }
+      if (id === "bucky") point.y += (setup.station === "wall" ? setup : other).shift / 100;
       const v = point.project(camera);
       const x = ((v.x + 1) * size.width) / 2,
         y = ((1 - v.y) * size.height) / 2;
       const scale = size.width < 530 ? 0.52 : 1;
-      const left =
-          x + offset[0] * scale - (offset[0] < 0 ? tag.offsetWidth : 0),
+      const left = x + offset[0] * scale - (offset[0] < 0 ? tag.offsetWidth : 0),
         top = y + offset[1] * scale - 16;
       tag.style.setProperty("--leader-scale", String(scale));
       const right = left + tag.offsetWidth;
@@ -739,10 +698,7 @@ function Annotations() {
         Math.abs(v.z) < 1 &&
         view !== "Operator" &&
         !(id === "tube" && camera.position.y >= 5.55) &&
-        !used.some(
-          ([l, r, t]) =>
-            left < r + 8 && right > l - 8 && Math.abs(top - t) < 38,
-        );
+        !used.some(([l, r, t]) => left < r + 8 && right > l - 8 && Math.abs(top - t) < 38);
       tag.style.visibility = fits ? "visible" : "hidden";
       if (fits) {
         used.push([left, right, top]);
@@ -753,11 +709,47 @@ function Annotations() {
   return null;
 }
 
+function SuiteLighting({ low }: { low: boolean }) {
+  const { gl, scene, invalidate } = useThree();
+  useLayoutEffect(() => {
+    if (low) return;
+    const studio = new RoomEnvironment();
+    const generator = new T.PMREMGenerator(gl);
+    const probe = generator.fromScene(studio, 0.06);
+    studio.dispose();
+    generator.dispose();
+    scene.environment = probe.texture;
+    scene.environmentIntensity = 0.32;
+    invalidate();
+    return () => {
+      scene.environment = null;
+      probe.dispose();
+    };
+  }, [gl, scene, low, invalidate]);
+  return (
+    <>
+      <hemisphereLight args={["#f7faff", "#bcb5aa", low ? 1.68 : 1.04]} />
+      {!low &&
+        [-2.24, 0.96, 2.24].flatMap((x) =>
+          [-1.28, 1.28].map((z) => (
+            <pointLight
+              key={x + ":" + z}
+              position={[x, 2.86, z]}
+              color="#fff2df"
+              intensity={1.48}
+              distance={4.8}
+              decay={2}
+            />
+          )),
+        )}
+    </>
+  );
+}
 export default function Room({ ready }: { ready: () => void }) {
   const low = usePrefs((p) => p.low);
   return (
     <Canvas
-      flat
+      flat={false}
       shadows={low ? false : "percentage"}
       frameloop="demand"
       dpr={low ? 0.8 : [1, 1.8]}
@@ -767,15 +759,19 @@ export default function Room({ ready }: { ready: () => void }) {
         powerPreference: "high-performance",
       }}
       camera={{ position: [2.19, 2.12, 4.79], near: 0.035, far: 40, fov: 37 }}
-      onCreated={() => ready()}
+      onCreated={({ gl }) => {
+        gl.toneMapping = T.NeutralToneMapping;
+        gl.toneMappingExposure = 1;
+        ready();
+      }}
       fallback={<RoomFallback />}
     >
-      <color attach="background" args={["#6f899f"]} />
-      <hemisphereLight args={["#ecf7ff", "#a9c5dc", 1.77]} />
+      <color attach="background" args={["#859296"]} />
+      <SuiteLighting low={low} />
       <directionalLight
         color="#ffffff"
         position={[2.1, 5.35, 2.57]}
-        intensity={1.85}
+        intensity={low ? 1.55 : 0.95}
         castShadow={!low}
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -788,11 +784,7 @@ export default function Room({ ready }: { ready: () => void }) {
         shadow-normalBias={0.005}
         shadow-radius={4}
       />
-      <directionalLight
-        color="#d9f2ff"
-        position={[-3, 2, -2]}
-        intensity={0.82}
-      />
+      <directionalLight color="#d9f2ff" position={[-3, 2, -2]} intensity={0.36} />
       <Rig />
       <RoomModels low={low} />
       <Annotations />

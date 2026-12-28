@@ -95,6 +95,7 @@ interface LabState extends Record<Layer, boolean> {
   change: (patch: Partial<Omit<Setup, "station">>) => void;
   station: (station: Station) => void;
 }
+export const couchTravel = {x:.58, y:.14, z:.16}
 const table = newSetup("table");
 const initial = {
   freeGap: 0,
@@ -133,7 +134,7 @@ const initial = {
 export const useRoom = create<LabState>((set, get) => ({
   ...initial,
   toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
-  setCouch: (axis, value) => set(() => ({ [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-1.2, Math.min(1.2, Number(value) || 0)) })),
+  setCouch: (axis, value) => set(() => ({ [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-couchTravel[axis], Math.min(couchTravel[axis], Number(value) || 0)) })),
   setGap: (cm) => {
     if (!Number.isFinite(cm)) return;
     const lift = Math.max(0, Math.min(10, Math.round(cm * 100) / 100));

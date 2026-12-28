@@ -5,12 +5,12 @@ import type { Point } from '../data/room'
 
 export const pi = Math.PI,
   half = pi / 2
-export const pearl = '#e6eef3',
-  shadow = '#889eb0',
-  ink = '#263e52',
-  metal = '#a3b7bf',
-  seam = '#536d80',
-  aqua = '#16acb3',
+export const pearl = '#e0e3e2',
+  shadow = '#969fa3',
+  ink = '#263339',
+  metal = '#bcc4c6',
+  seam = '#576568',
+  aqua = '#298987',
   rubber = '#233541'
 type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void
 export function painted(w: number, h: number, draw: Draw) {
@@ -24,7 +24,56 @@ export function painted(w: number, h: number, draw: Draw) {
   return map
 }
 
-const base = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.08 })
+// Keep a single draw per assembly. The two extra attributes describe the
+// finish and a local, metre-scaled planar projection on each face.
+const base = new T.MeshStandardMaterial({ vertexColors: true })
+base.onBeforeCompile = (shader) => {
+  shader.vertexShader =
+    'attribute vec2 finishRM; varying vec2 surfaceRM;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nsurfaceRM = finishRM;',
+    )
+  shader.fragmentShader =
+    'varying vec2 surfaceRM;\n' +
+    shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = surfaceRM.x;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = surfaceRM.y;')
+}
+// Tileable fine grain and hairline abrasion, shared by the rigid assemblies.
+let grain: T.DataTexture | undefined
+export function microFinish() {
+  if (grain) return grain
+  const n = 512,
+    bytes = new Uint8Array(n * n * 4)
+  let seed = 71
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  for (let i = 0; i < bytes.length; i += 4) {
+    const v = 163 + Math.floor(random() * 80)
+    bytes.set([v, v, v, 255], i)
+  }
+  for (let k = 0; k < 160; k++) {
+    const x = random() * n,
+      y = random() * n,
+      slope = random() - 0.5,
+      length = 6 + random() * 54
+    for (let j = 0; j < length; j++) {
+      const i = ((Math.floor(x + j) % n) + n * (Math.floor(y + slope * j + n) % n)) * 4
+      bytes.set([113, 113, 113, 255], i)
+    }
+  }
+  grain = new T.DataTexture(bytes, n, n)
+  grain.wrapS = grain.wrapT = T.RepeatWrapping
+  grain.generateMipmaps = true
+  grain.minFilter = T.LinearMipMapLinearFilter
+  grain.magFilter = T.LinearFilter
+  grain.needsUpdate = true
+  return grain
+}
+const satin = base.clone()
+satin.bumpMap = microFinish()
+satin.bumpScale = 0.00032
+satin.onBeforeCompile = base.onBeforeCompile
 // Each rigid assembly becomes one draw call, plus any decals and lights.
 export class Model {
   private parts: T.BufferGeometry[] = []
@@ -33,7 +82,26 @@ export class Model {
   add(g: T.BufferGeometry, at: Point, color: string, rot: Point = [0, 0, 0]) {
     const geo = g.index ? g.toNonIndexed() : g
     if (geo !== g) g.dispose()
-    geo.deleteAttribute('uv')
+    const normal = geo.getAttribute('normal'),
+      pos = geo.getAttribute('position')
+    const uv = new Float32Array(pos.count * 2),
+      rm = new Float32Array(pos.count * 2)
+    const finish =
+      color === metal
+        ? [0.29, 0.82]
+        : color === rubber || color === ink
+          ? [0.76, 0.01]
+          : color === pearl || color === shadow
+            ? [0.39, 0.13]
+            : [0.55, 0.055]
+    for (let i = 0; i < pos.count; i++) {
+      rm.set(finish, 2 * i)
+      const face = i - (i % 3)
+      uv[2 * i] = 2 * (Math.abs(normal.getX(face)) > 0.7 ? pos.getZ(i) : pos.getX(i))
+      uv[2 * i + 1] = 2 * (Math.abs(normal.getY(face)) > 0.7 ? pos.getZ(i) : pos.getY(i))
+    }
+    geo.setAttribute('uv', new T.BufferAttribute(uv, 2))
+    geo.setAttribute('finishRM', new T.BufferAttribute(rm, 2))
     const c = new T.Color(color),
       n = geo.getAttribute('position').count
     const colors = new Float32Array(n * 3)
@@ -78,7 +146,9 @@ export class Model {
     const opts = { map, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }
     const panel = new T.Mesh(
       new T.PlaneGeometry(...size),
-      lit ? new T.MeshStandardMaterial({ ...opts, roughness: 0.85 }) : new T.MeshBasicMaterial(opts),
+      lit
+        ? new T.MeshStandardMaterial({ ...opts, roughness: 0.85 })
+        : new T.MeshBasicMaterial({ ...opts, toneMapped: false }),
     )
     panel.position.set(...at)
     panel.rotation.set(...rot)
@@ -95,7 +165,7 @@ export class Model {
     const geo = mergeGeometries(this.parts)
     this.parts.forEach((g) => g.dispose())
     this.parts = []
-    const mesh = new T.Mesh(geo, base)
+    const mesh = new T.Mesh(geo, this.low ? base : satin)
     mesh.castShadow = shadows
     mesh.receiveShadow = true
     this.group.add(mesh)
@@ -108,7 +178,7 @@ export function disposeObject(root: T.Object3D) {
   root.traverse((m) => {
     if (m instanceof T.Mesh) {
       m.geometry.dispose()
-      if (m.material !== base) {
+      if (m.material !== base && m.material !== satin) {
         m.material.map?.dispose()
         m.material.dispose()
       }

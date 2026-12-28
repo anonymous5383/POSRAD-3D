@@ -38,6 +38,7 @@ export function placePatient(
   plane: T.Vector3,
   gap: number,
   stool: T.Object3D,
+  couch?: T.Vector3,
 ) {
   const lying = position !== 'Erect' && position !== 'Seated' && position !== 'Kneeling'
   const body = rig.body!
@@ -52,6 +53,7 @@ export function placePatient(
   for (let i = 0; i < points.length; i += 3) {
     p.fromArray(points, i).applyMatrix4(world)
     if (lying) {
+      if(couch) p.sub(couch)
       if (Math.abs(p.x - tabletop[0]) <= 1.16 && Math.abs(p.z - tabletop[2]) <= 0.409)
         nearest = Math.min(nearest, p.y)
     } else {
