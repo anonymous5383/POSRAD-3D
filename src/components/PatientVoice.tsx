@@ -29,6 +29,8 @@ export function PatientVoice() {
   const [status, setStatus] = useState('')
   const [text, setText] = useState('')
   const [local, setLocal] = useState(false)
+  const [offlineReady, setOfflineReady] = useState(false)
+  const [offlineBusy, setOfflineBusy] = useState(false)
   const [fallback, setFallback] = useState(!Speech)
   useEffect(() => {
     let mounted = true
@@ -37,6 +39,7 @@ export function PatientVoice() {
         langs: string[]
         processLocally: boolean
       }) => Promise<string>
+      install?: (options: { langs: string[] }) => Promise<boolean>
     }
     async function check() {
       try {
@@ -44,7 +47,10 @@ export function PatientVoice() {
           langs: ['en-US'],
           processLocally: true,
         })
-        if (mounted && result === 'available') setLocal(true)
+        if (mounted && result === 'available') {
+          setLocal(true)
+          setOfflineReady(true)
+        }
       } catch {
         /* Optional capability may be restricted in embedded browsers. */
       }
@@ -54,6 +60,26 @@ export function PatientVoice() {
       mounted = false
     }
   }, [Speech])
+  async function enableOfflineVoice() {
+    const engine = Speech as typeof Speech & {
+      install?: (options: { langs: string[] }) => Promise<boolean>
+    }
+    if (!engine?.install) {
+      setStatus('This browser does not support offline speech. Use the typed command field.')
+      return
+    }
+    setOfflineBusy(true)
+    try {
+      const installed = await engine.install({ langs: ['en-US'] })
+      setOfflineReady(installed)
+      setLocal(installed)
+      setStatus(installed ? 'Offline English voice is ready.' : 'Offline voice was not installed.')
+    } catch {
+      setStatus('Chrome could not install offline English speech. Use the typed command field.')
+    } finally {
+      setOfflineBusy(false)
+    }
+  }
   function stop() {
     const mic = active.current
     active.current = null
@@ -130,6 +156,11 @@ export function PatientVoice() {
         </button>
       ) : (
         <p>Voice unavailable in this browser. Type below.</p>
+      )}
+      {Speech && !offlineReady && (
+        <button type="button" className="small-action" onClick={enableOfflineVoice} disabled={offlineBusy}>
+          {offlineBusy ? 'Preparing offline voice…' : 'Enable offline voice'}
+        </button>
       )}
       {Speech && (
         <p>
