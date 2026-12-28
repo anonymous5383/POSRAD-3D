@@ -584,6 +584,30 @@ export function ceilingFan(low: boolean) {
   return mount.finish([2.665, 2.6, -0.42])
 }
 
+// Keep the entire swept disks outside the moving bridge and inside the wall trim.
+export function fanBank(low: boolean) {
+  const bank = new Group()
+  const original = ceilingFan(low)
+  bank.add(original)
+  for (const [x, z] of [
+    [-2.625, -0.42],
+    [-2.625, 2.14],
+    [2.665, 2.14],
+  ]) {
+    const fan = original.clone()
+    fan.position.set(x, original.position.y, z)
+    bank.add(fan)
+  }
+  return bank
+}
+
+export function ventilate(bank: Group, rack: Group, time: number) {
+  circulate(bank.children[0] as Group, rack, time)
+  for (let i = 1; i < bank.children.length; i++) {
+    bank.children[i].getObjectByName('rotor')!.rotation.y = i * 0.83 - time * (4.05 + i * 0.14)
+  }
+}
+
 export function circulate(fan: Group, rack: Group, time: number) {
   const angle = time * 4.3
   fan.getObjectByName('rotor')!.rotation.y = -angle

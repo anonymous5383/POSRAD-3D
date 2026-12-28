@@ -1,4 +1,9 @@
-import { it, expect } from 'vitest'
+import { fanBank, ventilate } from './equipment'
+import { filmViewer } from './architecture'
+import { Model } from './model'
+import { Texture } from 'three'
+import { readFileSync } from 'node:fs'
+import { it, expect, vi } from 'vitest'
 import { Box3, Mesh, ShaderLib } from 'three'
 import {
   ceilingFan,
@@ -68,4 +73,58 @@ it.each([false, true])('keeps the fan clear and swings only the suspended garmen
   expect(rack.children[0].rotation.x).not.toEqual(rack.children[1].rotation.x)
   expect(new Box3().setFromObject(cart, true).equals(base)).toBe(true)
   ;[fan, rack, cart].forEach(disposeObject)
+})
+
+it.each([false, true])('spins four fans outside the tube bridge travel in low mode %s', (low) => {
+  const bank = fanBank(low),
+    rack = aprons(low)
+  expect(bank.children).toHaveLength(4)
+  const previous = bank.children.map(() => 0)
+  for (let i = 0; i < 24; i++) {
+    ventilate(bank, rack, i * 0.15)
+    bank.children.forEach((fan, j) => {
+      const a = fan.getObjectByName('rotor')!.rotation.y
+      if (i) expect(a).toBeLessThan(previous[j])
+      previous[j] = a
+      const b = new Box3().setFromObject(fan, true)
+      expect(b.max.x < -2.105 || b.min.x > 2.205).toBe(true)
+      expect(b.min.x).toBeGreaterThan(-3.2)
+      expect(b.max.x).toBeLessThan(3.2)
+      expect(b.min.z).toBeGreaterThan(-1.59)
+      expect(b.max.z).toBeLessThan(3.2)
+      for (const other of bank.children.slice(0, j))
+        expect(b.intersectsBox(new Box3().setFromObject(other, true))).toBe(false)
+    })
+  }
+  disposeObject(bank)
+  disposeObject(rack)
+})
+it('mounts three bundled WebP films above the dispenser and powers the viewer from the wall socket', () => {
+  vi.stubGlobal('document', {
+    createElement: () => ({ getContext: () => ({ fillRect() {}, fillText() {} }) }),
+  })
+  try {
+    const m = new Model(false)
+    const urls: string[] = []
+    filmViewer(m, (url) => {
+      urls.push(url)
+      expect(readFileSync('public' + url).toString('ascii', 8, 12)).toBe('WEBP')
+      return new Texture()
+    })
+    expect(urls).toEqual([
+      '/examples/chest-pa.webp',
+      '/examples/skull-lateral.webp',
+      '/examples/lumbar-ap.webp',
+    ])
+    const viewer = m.finish()
+    const films = viewer.children.filter((o) => o.position.z === 0.144)
+    expect(films.length).toBe(3)
+    for (const f of films) expect(new Box3().setFromObject(f).min.y).toBeGreaterThan(1.49)
+    const bounds = new Box3().setFromObject(viewer, true)
+    expect(bounds.max.x).toBeLessThan(3.2)
+    expect(bounds.min.y).toBeLessThan(0.48)
+    disposeObject(viewer)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

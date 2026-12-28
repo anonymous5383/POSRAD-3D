@@ -335,7 +335,7 @@ function RoomModels({ low }: { low: boolean }) {
       rear: arch.sideWall("rear", low),
       front: arch.sideWall("front", low),
       ceiling: arch.ceiling(low),
-      booth: arch.booth(low),
+      booth: arch.booth(low, invalidate),
       desk: arch.consoleDesk(low),
       partition: arch.partition(low),
       table: items.table(low),
@@ -347,10 +347,10 @@ function RoomModels({ low }: { low: boolean }) {
       bucky: items.bucky(low),
       mobile: items.mobile(low),
       cart: items.trolley(low),
-      fan: items.ceilingFan(low),
+      fan: items.fanBank(low),
       aprons: items.aprons(low),
     }),
-    [low],
+    [low, invalidate],
   );
   useLightField(parts.table);
   useLightField(parts.tabletop);
@@ -394,7 +394,7 @@ function RoomModels({ low }: { low: boolean }) {
     parts.rails.visible = y < 3.8;
     parts.fan.visible = parts.ceiling.visible;
     if (!quiet && parts.fan.visible) {
-      items.circulate(parts.fan, parts.aprons, clock.elapsedTime);
+      items.ventilate(parts.fan, parts.aprons, clock.elapsedTime);
       invalidate();
     }
   });

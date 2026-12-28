@@ -225,7 +225,67 @@ function door(m: Model, x: number) {
   m.box([x, 2.339, 0.028], [0.348, 0.092, 0.078], ink, 0.009)
   m.glow([x, 2.339, 0.071], [0.292, 0.058, 0.017], '#6df6cd')
 }
-export function booth(low: boolean) {
+// Three backlit teaching films on the examination side of the control wall.
+export function filmViewer(m: Model, load: (file: string) => T.Texture) {
+  const x = 2.51,
+    y = 1.89
+  m.box([x, y, 0.067], [1.21, 0.61, 0.053], ink, 0.019)
+  m.box([x, y, 0.096], [1.236, 0.616, 0.062], pearl, 0.018)
+  m.box([x, y, 0.127], [1.19, 0.513, 0.012], rubber, 0.006)
+  m.glow([x, y, 0.135], [1.165, 0.49, 0.005], '#ecfaff')
+  const films = [
+    ['chest-pa', 187 / 230, 'CHEST   PA'],
+    ['skull-lateral', 378 / 450, 'SKULL   LAT'],
+    ['lumbar-ap', 187 / 230, 'LUMBAR   AP'],
+  ] as const
+  for (const [i, [id, aspect, label]] of films.entries()) {
+    const cx = x + (i - 1) * 0.385
+    const film = load('/examples/' + id + '.webp')
+    film.colorSpace = T.SRGBColorSpace
+    film.anisotropy = m.low ? 2 : 8
+    m.box([cx, y, 0.14], [0.374, 0.468, 0.004], '#101b25')
+    m.panel([cx, y, 0.144], [0.43 * aspect, 0.43], film)
+    m.box([cx, y + 0.237, 0.148], [0.145, 0.023, 0.021], metal, 0.004)
+    m.box([cx, y + 0.232, 0.16], [0.113, 0.012, 0.005], ink, 0.002)
+    m.panel(
+      [cx, y - 0.281, 0.129],
+      [0.181, 0.031],
+      painted(350, 60, (c) => {
+        c.fillStyle = '#254256'
+        c.fillRect(0, 0, 350, 60)
+        c.fillStyle = 'white'
+        c.font = 'bold 35px monospace'
+        c.textAlign = 'center'
+        c.fillText(label, 175, 42)
+      }),
+    )
+  }
+  m.box([x, y + 0.26, 0.143], [1.19, 0.025, 0.029], metal, 0.005)
+  m.box([x + 0.526, y - 0.281, 0.131], [0.069, 0.034, 0.018], ink, 0.005)
+  m.glow([x + 0.526, y - 0.28, 0.142], [0.039, 0.009, 0.004], '#53ffd0')
+  // Cord clears the wall bumper before looping back to the existing outlet.
+  m.cylinder([2.145, 1.574, 0.095], 0.015, 0.04, rubber)
+  m.pipe(
+    [
+      [2.145, 1.565, 0.095],
+      [2.144, 1.39, 0.112],
+      [2.155, 1.16, 0.101],
+      [2.128, 0.82, 0.067],
+      [2.065, 0.488, 0.088],
+      [2.073, 0.371, 0.114],
+      [2.156, 0.35, 0.132],
+      [2.18, 0.406, 0.127],
+      [2.18, 0.455, 0.079],
+    ],
+    0.0075,
+    rubber,
+  )
+  m.box([2.18, 0.48, 0.059], [0.053, 0.053, 0.051], ink, 0.008)
+  m.cylinder([2.18, 0.452, 0.076], 0.011, 0.032, rubber)
+  m.glow([2.254, 0.502, 0.037], [0.017, 0.005, 0.003], '#91ffc9')
+}
+
+export function booth(low: boolean, refresh: () => void = () => {}) {
   const m = new Model(low)
   m.group.name = 'control'
   wall(m, 6.4)
@@ -269,6 +329,8 @@ export function booth(low: boolean) {
     [0, 0, 0],
     0.99,
   )
+  const loader = new T.TextureLoader()
+  filmViewer(m, (file) => loader.load(file, () => refresh()))
   // Wall-mounted sanitizer and drip tray.
   m.box([2.48, 1.052, 0.068], [0.149, 0.229, 0.128], pearl, 0.021)
   m.box([2.48, 1.054, 0.13], [0.035, 0.132, 0.012], '#628a93', 0.006)
