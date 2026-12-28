@@ -24,15 +24,12 @@ function geometryDistance(a: Setup, b: Setup) {
     (a.roll - b.roll) / 30,
   )
 }
-function examForCollimation(setup: Setup, lastExamId: string | null) {
+function examForCollimation(setup: Setup) {
   let best = fallbackExam
   let bestScore = Number.POSITIVE_INFINITY
   for (const exam of exams) {
     const canonical = example(exam, getChart(exam)).setup
     let score = geometryDistance(setup, canonical)
-    // Keep the explicitly selected exam as a tie-breaker, but never allow a
-    // stale exam to beat a clearly closer collimated region.
-    if (exam.id === lastExamId) score -= 0.08
     if (score < bestScore) {
       best = exam
       bestScore = score
@@ -51,9 +48,8 @@ function captureRoom(e: Exam) {
 }
 export function RoomExposure(){
   const studying = useRoom(s=>!!s.study)
-  const lastExamId = useRoom(s=>s.lastExamId)
   const setup = useRoom(s=>s.setup)
-  const selectedExam = examForCollimation(setup, lastExamId)
+  const selectedExam = examForCollimation(setup)
   const [shot,setShot] = useState<ReturnType<typeof captureRoom>>()
   const [phase, setPhase] = useState<'idle'|'preparing'|'ready'|'exposing'>('idle')
   const [ambient, setAmbient] = useState(false)
