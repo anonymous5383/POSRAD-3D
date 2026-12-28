@@ -98,7 +98,7 @@ export function transform(e: Exam, a: Attempt, group = 'main', side = 1) {
   const width = pelvisRegion
     ? profile === 'Girl' ? 1.075 : 1
     : chestRegion
-      ? profile === 'Girl' ? 0.955 : 1
+      ? 1
       : 1
   if (width !== 1) {
     const pivot = e.anchor ?? [0, 0, 0]
