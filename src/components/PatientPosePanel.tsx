@@ -34,7 +34,6 @@ export function PatientPosePanel() {
     loadPose,
   } = usePatientPose()
   const { appearance, style } = usePatientPose()
-  const profile = useRoom((s) => s.patientType)
   const exam = useRoom((s) => !!s.study)
   const step = useRoom(s => s.platformCm)
   const wall = useRoom(s => s.setup.station === 'wall')
