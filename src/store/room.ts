@@ -84,6 +84,11 @@ interface LabState extends Record<Layer, boolean> {
   setClinicalStep: (step: string, done: boolean) => void;
   machineOn: boolean;
   toggleMachine: () => void;
+  airConditioningOn: boolean;
+  roomTemperature: number;
+  toggleAirConditioning: () => void;
+  tickTemperature: (seconds: number) => void;
+  addExposureHeat: () => void;
   couchX: number;
   couchY: number;
   couchZ: number;
@@ -141,6 +146,8 @@ const initial = {
   clinicalSteps: {} as Record<string, boolean>,
   collision: null,
   machineOn: false,
+  airConditioningOn: true,
+  roomTemperature: 22,
   couchX: 0,
   couchY: 0,
   couchZ: 0,
@@ -202,6 +209,14 @@ export const useRoom = create<LabState>((set, get) => ({
       : [...procedure, exam],
   })),
   toggleMachine: () => set((s) => ({ machineOn: !s.machineOn })),
+  toggleAirConditioning: () => set((s) => ({ airConditioningOn: !s.airConditioningOn, revision: s.revision + 1 })),
+  tickTemperature: (seconds) => set((s) => {
+    const target = s.airConditioningOn ? 22 : 22.0;
+    const rate = s.airConditioningOn ? 0.12 : 0.015;
+    const next = s.roomTemperature + (target - s.roomTemperature) * Math.min(1, rate * seconds);
+    return { roomTemperature: Math.max(22, Math.min(40, next)) };
+  }),
+  addExposureHeat: () => set((s) => ({ roomTemperature: Math.min(40, s.roomTemperature + 0.8), revision: s.revision + 1 })),
   setCouch: (axis, value) => set((s) => {
     const next = { ...s, [axis === 'x' ? 'couchX' : axis === 'y' ? 'couchY' : 'couchZ']: Math.max(-couchTravel[axis], Math.min(couchTravel[axis], Number(value) || 0)) };
     const collision = collisions(next);

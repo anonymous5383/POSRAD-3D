@@ -85,6 +85,13 @@ export function Controls({ close }: { close: () => void }) {
           </button>
         </div>
       </div>
+      <section className="climate-status" aria-label="Room climate">
+        <div className="section-head"><h2>Room climate</h2><strong>{s.roomTemperature.toFixed(1)}°C</strong></div>
+        <button className="action" onClick={s.toggleAirConditioning} aria-pressed={s.airConditioningOn}>
+          Air conditioners: {s.airConditioningOn ? 'On' : 'Off'}
+        </button>
+        {s.roomTemperature >= 32 && <p className="review-caution">Tube lockout active until temperature falls below 32°C.</p>}
+      </section>
       {s.study && s.panel === 'Room' && <LiveRadiograph />}
       {s.panel === 'Equipment' ? (
         <EquipmentPanel key={s.study?.e.id ?? 'free'} />

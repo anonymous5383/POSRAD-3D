@@ -62,6 +62,7 @@ function captureRoom(e: Exam, base?: ReturnType<typeof useRoom.getState>['study'
 }
 export function RoomExposure(){
   const machineOn = useRoom(s=>s.machineOn)
+  const roomTemperature = useRoom(s=>s.roomTemperature)
   const study = useRoom(s=>s.study)
   const setup = useRoom(s=>s.setup)
   const selectedExam = study?.e ?? examForCollimation(setup)
@@ -74,6 +75,11 @@ export function RoomExposure(){
     return () => window.clearTimeout(pending.current)
   }, [study?.e.id])
   const [ambient, setAmbient] = useState(true)
+  const overheated = roomTemperature >= 32
+  useEffect(() => {
+    const id = window.setInterval(() => useRoom.getState().tickTemperature(1), 1000)
+    return () => window.clearInterval(id)
+  }, [])
   const ambientAudio = useRef<{ context: AudioContext; oscillators: OscillatorNode[]; gain: GainNode } | null>(null)
   useEffect(() => {
     if (!machineOn) return
@@ -112,6 +118,7 @@ export function RoomExposure(){
   }
   const expose = () => {
     if (phase === 'preparing' || phase === 'exposing') return
+    if (overheated) return
     if (phase === 'idle') {
       sound(180)
       setPhase('preparing')
@@ -129,6 +136,7 @@ export function RoomExposure(){
          now.lift !== start.lift || now.platformCm !== start.platformCm)
     }
     sound(760)
+    useRoom.getState().addExposureHeat()
     setPhase('exposing')
     pending.current = window.setTimeout(() => {
       if (moved()) snapshot.a = { ...start, moving: true }
@@ -168,7 +176,8 @@ export function RoomExposure(){
     <button className={'machine-sound ' + (ambient ? 'on' : '')} aria-label="Machine sound" onClick={toggleAmbient} aria-pressed={ambient} title="Toggle continuous X-ray machine sound">
       {ambient ? <Volume2 size={16}/> : <VolumeX size={16}/>}
     </button>
-    <button className={'room-expose exposure-control '+phase} aria-label={phase==='ready'?'Export exposure':'Expose'} title={phase==='idle'?'Press to prepare exposure':phase==='preparing'?'Preparing exposure':phase==='exposing'?'Exposure in progress':'Press again to export exposure'} onClick={expose} disabled={phase==='preparing'||phase==='exposing'}>
+    {overheated && <div className="review-caution" role="alert">X-ray tube hot · wait for the room to cool below 32°C.</div>}
+    <button className={'room-expose exposure-control '+phase} aria-label={phase==='ready'?'Export exposure':'Expose'} title={overheated?'Tube overheated':phase==='idle'?'Press to prepare exposure':phase==='preparing'?'Preparing exposure':phase==='exposing'?'Exposure in progress':'Press again to export exposure'} onClick={expose} disabled={phase==='preparing'||phase==='exposing'||overheated}>
       <span className="exposure-ring"><Scan size={19}/></span><span className="exposure-label">{phase==='idle'?'Expose':phase==='preparing'?'Preparing…':phase==='exposing'?'Exposing…':'Export'}</span>
     </button>
     {shot && <Sheet title="Room exposure · Unscored practice" kind="review-sheet" close={close}>
