@@ -189,29 +189,7 @@ export function PatientPosePanel() {
               ))}
             </select>
           </label>
-          <label>
-            Patient
-            <select
-              value={profile}
-              onChange={(e) =>
-                useRoom
-                  .getState()
-                  .setPatientType(e.target.value as 'Boy' | 'Girl')
-              }
-            >
-              {['Girl', 'Boy'].map((p) => (
-                <option key={p} value={p}>
-                  {age === 'Adult'
-                    ? p === 'Girl'
-                      ? 'Adult female'
-                      : 'Adult male'
-                    : p === 'Girl'
-                      ? 'Female'
-                      : 'Male'}
-                </option>
-              ))}
-            </select>
-          </label>
+          <label>Patient<input value={age === 'Adult' ? 'Adult male' : 'Male'} readOnly /></label>
           {!exam && (
             <label>
               Practice profile

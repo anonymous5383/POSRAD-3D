@@ -151,7 +151,7 @@ const initial = {
   couchX: 0,
   couchY: 0,
   couchZ: 0,
-  patientType: "Girl" as const,
+  patientType: "Boy" as const,
   anatomyView: "Skeleton" as const,
   skinOpacity: 0.18,
   anatomyOverrides: {} as Record<string, AnatomyOverride>,
@@ -228,12 +228,12 @@ export const useRoom = create<LabState>((set, get) => ({
     if (get().study) get().update({ lift });
     else set({ freeGap: lift });
   },
-  setPatientType: (patientType) =>
+  setPatientType: () =>
     set((s) => ({
-      patientType,
+      patientType: 'Boy',
       revision: s.revision + 1,
       ...(s.study
-        ? { study: { ...s.study, a: { ...s.study.a, patientType } } }
+        ? { study: { ...s.study, a: { ...s.study.a, patientType: 'Boy' } } }
         : {}),
     })),
   setSkinOpacity: (opacity) =>

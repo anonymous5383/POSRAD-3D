@@ -63,8 +63,7 @@ export function AnatomySettings() {
           compressed and rigged for teaching.
         </p>
         <p className="subtext">
-          Joint centres are approximate. Some female bones are adapted from male anatomy. Do not use
-          for measurements.
+          Joint centres are approximate. Do not use for measurements.
         </p>
         <p>
           <a className="small-action" download href={patientFiles[profile]}>
