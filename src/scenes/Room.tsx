@@ -385,7 +385,7 @@ function RoomModels({ low }: { low: boolean }) {
       bucky: items.bucky(low),
       mobile: items.mobile(low),
       cart: items.trolley(low),
-      fan: items.fanBank(low),
+      airConditioners: items.wallAirConditioners(low),
       aprons: items.aprons(low),
     }),
     [low, invalidate],
@@ -415,8 +415,7 @@ function RoomModels({ low }: { low: boolean }) {
     if (!lying) parts.tabletop.position.add(travel);
   }, -1);
   useEffect(() => () => Object.values(parts).forEach(disposeObject), [parts]);
-  const quiet = reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  useFrame(({ camera, clock, scene }) => {
+  useFrame(({ camera }) => {
     const { x, y, z } = camera.position;
     // Cut away near walls and the overhead assembly when outside the room.
     parts.ceiling.visible = walls && y < 2.95;
@@ -430,11 +429,7 @@ function RoomModels({ low }: { low: boolean }) {
     parts.cart.visible = parts.aprons.visible =
       focus === "cart" || focus === "aprons" || x < 2.51 || y > 2.24;
     parts.rails.visible = y < 3.8;
-    parts.fan.visible = parts.ceiling.visible;
-    if (!quiet && parts.fan.visible) {
-      items.ventilate(parts.fan, parts.aprons, clock.elapsedTime);
-      scene.userData.ambientMotion = true;
-    }
+    parts.airConditioners.visible = parts.ceiling.visible;
   });
   return (
     <>

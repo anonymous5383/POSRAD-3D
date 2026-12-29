@@ -687,6 +687,26 @@ export function fanBank(low: boolean) {
   return bank
 }
 
+// Four fixed wall-mounted split AC units for the clinical room. These replace
+// the ceiling fan presentation while remaining non-interactive room finish.
+export function wallAirConditioners(low: boolean) {
+  const bank = new Group()
+  const make = (position: [number, number, number], rotation = 0) => {
+    const unit = new Model(low)
+    unit.box([0, 0, 0], [0.72, 0.18, 0.28], pearl, 0.025, [0, rotation, 0])
+    unit.box([0, -0.1, 0], [0.56, 0.025, 0.18], aqua, 0.006, [0, rotation, 0])
+    unit.box([0.42, 0.02, 0], [0.08, 0.025, 0.08], ink, 0.004, [0, rotation, 0])
+    const group = unit.finish(position)
+    group.name = 'wall-ac'
+    bank.add(group)
+  }
+  make([-2.62, 2.55, 2.82])
+  make([1.25, 2.55, 2.82])
+  make([-2.96, 2.55, -1.85], Math.PI / 2)
+  make([2.93, 2.55, 1.45], -Math.PI / 2)
+  return bank
+}
+
 export function ventilate(bank: Group, rack: Group, time: number) {
   circulate(bank.children[0] as Group, rack, time)
   for (let i = 1; i < bank.children.length; i++) {
