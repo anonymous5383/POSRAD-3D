@@ -57,7 +57,9 @@ export function skinBinding(
     p.fromBufferAttribute(pos, i).applyMatrix4(source.transform)
     position.setXYZ(i, p.x, p.y, p.z)
   }
-  const index = source.mesh.geometry.index!
+  const index = source.mesh.geometry.index ?? new T.BufferAttribute(
+    Uint32Array.from({ length: pos.count }, (_, i) => i), 1,
+  )
   const topology = neighbours(pos.count, index.array)
   const armMask = traceArms(position, topology, female)
   for (let i = 0; i < pos.count; i++) {

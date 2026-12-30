@@ -86,7 +86,11 @@ export function createPatientRig(source?: AnatomySource) {
   const internal: T.Mesh[] = []
   for (const part of fit?.parts ?? []) {
     if (part.layer === 'Skin') continue
-    const parent = bones.get(part.binding)!
+    // A downloaded rig can contain an occasional extra structure that is not
+    // represented in the teaching joint map. Keep that structure visible and
+    // attached to the nearest stable trunk joint instead of failing the whole
+    // patient scene during a sex switch.
+    const parent = bones.get(part.binding) ?? bones.get(part.layer === 'Skeleton' ? 'chest' : 'pelvis')!
     const material = part.mesh.material.clone()
     if (part.layer === 'Skeleton') {
       material.metalness = 0
