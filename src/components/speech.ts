@@ -9,7 +9,7 @@ export function speechIssue(code: string) {
     'audio-capture':
       'No microphone input. Check your selected microphone and close other recording apps.',
     'no-speech': 'No speech detected. Check mute and try again.',
-    aborted: 'Recognition stopped. Tap Speak to patient to retry.',
+    aborted: 'Recognition stopped. Use the typed command field to retry.',
     'language-not-supported':
       'English recognition is unavailable. Check your browser language settings.',
   }
