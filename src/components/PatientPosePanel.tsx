@@ -1,4 +1,4 @@
-import { PatientVoice } from './PatientVoice'
+import { OfflineVoiceButton } from './PatientVoice'
 import { Range, PatientDistance } from './Equipment'
 import { AnatomySettings } from './AnatomySettings'
 import { Reach } from './Reach'
@@ -136,7 +136,7 @@ export function PatientPosePanel() {
             Reset patient
           </button>
         </div>
-        <PatientVoice key={exam ? 'exam' : 'free'} />
+        <OfflineVoiceButton />
         {wall && pose.position === 'Erect' && (
           <button className="action" aria-pressed={step > 0}
             onClick={() => useRoom.getState().setPlatform(!step)}>

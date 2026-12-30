@@ -200,3 +200,22 @@ export function PatientVoice() {
     </div>
   )
 }
+
+// The simulator currently exposes only the offline-install action. Browser
+// speech recognition is intentionally not rendered as a patient control.
+export function OfflineVoiceButton() {
+  const browser = window as SpeechWindow
+  const Speech = browser.SpeechRecognition ?? browser.webkitSpeechRecognition
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+  async function install() {
+    const engine = Speech as typeof Speech & { install?: (o: { langs: string[] }) => Promise<boolean> }
+    if (!engine?.install) { setStatus('Offline voice is not supported in this browser.'); return }
+    setBusy(true)
+    try { const ok = await engine.install({ langs: ['en-US'] }); setReady(ok); setStatus(ok ? 'Offline English voice is ready.' : 'Offline voice was not installed.') }
+    catch { setStatus('Offline voice could not be installed.') }
+    finally { setBusy(false) }
+  }
+  return <div className="patient-voice"><button type="button" className="small-action" onClick={install} disabled={busy || ready}>{busy ? 'Preparing offline voice…' : ready ? 'Offline voice enabled' : 'Enable offline voice'}</button><div role="status">{status}</div></div>
+}
