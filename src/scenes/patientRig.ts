@@ -10,11 +10,28 @@ export type PatientRig = ReturnType<typeof createPatientRig>
 // Without a loaded asset this is only the controller's joint tree. No second
 // body or regional overlays are created while the GLB is loading.
 export function createPatientRig(source?: AnatomySource) {
-  const fit = source && fitAnatomy(source)
   const root = new T.Group(),
     joints = new Map<PatientJointId, T.Bone>(),
     markers = new Map<PatientJointId, T.Mesh>(),
     bones = new Map<string, T.Bone>()
+  // Keep a loaded model visible even if an optional teaching-joint mapping is
+  // malformed. Previously that exception aborted the entire patient switch,
+  // leaving an empty viewport for the female model.
+  let fit: ReturnType<typeof fitAnatomy> | undefined
+  if (source) {
+    try { fit = fitAnatomy(source) } catch (error) {
+      console.warn('Using direct anatomy fallback:', error)
+      source.scene.traverse((node) => {
+        if (node.name === 'Envelope') node.visible = false
+      })
+      source.scene.updateMatrixWorld(true)
+      const box = new T.Box3().setFromObject(source.scene)
+      const height = Math.max(0.001, box.max.y - box.min.y)
+      source.scene.scale.multiplyScalar(1.7 / height)
+      source.scene.position.y -= box.min.y * source.scene.scale.y
+      root.add(source.scene)
+    }
+  }
   const points = fit?.points ?? new Map<string, T.Vector3>()
   function bone(id: string, parent: string | null, pos: T.Vector3) {
     const node = new T.Bone()
