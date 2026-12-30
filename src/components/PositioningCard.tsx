@@ -18,7 +18,7 @@ export function PositioningCard({ exam, chart }: { exam: Exam; chart: Chart }) {
         createPortal(
           <article className="print-result">
             <h1>{exam.name}</h1>
-            <p>PosiRad 3D · Teaching reference</p>
+            <p>RadPos Simulator · A virtual radiography positioning lab</p>
             <section>
               <h2>Position</h2>
               <p>

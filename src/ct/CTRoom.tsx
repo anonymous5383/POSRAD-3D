@@ -575,7 +575,7 @@ export default function CTRoom() {
         <div className="flex items-center brand">
           <img alt="" src="/mark.svg" />
           <strong>
-            PosiRad <span>3D</span>
+            RadPos <span>Simulator</span>
           </strong>
           <span className="rule" />
           <span className="subtitle">Computed Tomography Simulator</span>

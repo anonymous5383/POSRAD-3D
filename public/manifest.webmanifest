@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "PosiRad 3D",
-  "short_name": "PosiRad",
+  "name": "RadPos Simulator",
+  "short_name": "RadPos",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
