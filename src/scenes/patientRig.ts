@@ -27,12 +27,7 @@ export function createPatientRig(source?: AnatomySource) {
     model.position.y -= box.min.y * model.scale.y
     root.add(model)
   }
-  if (source && source.profile === 'Girl') {
-    // The new female GLB is already a complete, posed-ready scene. Keep its
-    // Skin/Skeleton/Organs meshes intact rather than rebuilding them through
-    // the legacy male-derived skin binder.
-    attachRaw(source.scene)
-  } else if (source) {
+  if (source) {
     try { fit = fitAnatomy(source) } catch (error) {
       console.warn('Using direct anatomy fallback:', error)
       attachRaw(source.scene)
