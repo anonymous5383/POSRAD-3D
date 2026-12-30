@@ -23,9 +23,10 @@ self.onmessage = async ({
     const requestedAsset = e.asset ?? e.region;
     const asset = requestedAsset === 'chest' ? 'chest-custom' : requestedAsset;
     const loadedParts = data.parts ?? await loadParts(asset);
-    const parts = a.patientType === 'Girl'
-      ? loadedParts.filter((part) => part.group !== 'lungs')
-      : loadedParts;
+    // Guided and free exposures pass a posed snapshot from the active patient
+    // model. Do not filter or substitute female anatomy here: the model
+    // snapshot is the single source of truth for her radiograph.
+    const parts = loadedParts;
     const f = render(
       e,
       a,

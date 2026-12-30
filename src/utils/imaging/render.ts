@@ -200,7 +200,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
           rim[id] = 0
         } else if (p.kind === 'skin') tissue[id] = Math.max(tissue[id], Math.min(28, length) * huScale)
         else {
-          const coeff =
+          const coeff = p.density === undefined ?
             // Lung parenchyma is low attenuation, but not a negative absorber:
             // keeping it near zero prevents patchy black fields and lets the
             // detector tone curve provide the normal dark-lung appearance.
@@ -215,7 +215,7 @@ export function render(e: Exam, a: Attempt, c: Chart, parts: Part[], resolution 
                     ? 0.62
                     : p.kind === 'vessel'
                       ? 1.1
-                      : 0.21
+                      : 0.21 : (p.density - 1) * 0.38
           organs[id] += coeff * Math.min(length, p.kind === 'vessel' ? 0.85 : 18) * huScale
         }
       }

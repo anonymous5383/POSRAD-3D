@@ -35,6 +35,7 @@ export function PatientPosePanel() {
   } = usePatientPose()
   const { appearance, style } = usePatientPose()
   const exam = useRoom((s) => !!s.study)
+  const patientType = useRoom((s) => s.patientType)
   const step = useRoom(s => s.platformCm)
   const wall = useRoom(s => s.setup.station === 'wall')
   const age = exam ? 'Adult' : appearance.age
@@ -188,7 +189,17 @@ export function PatientPosePanel() {
               ))}
             </select>
           </label>
-          <label>Patient<input value={age === 'Adult' ? 'Adult male' : 'Male'} readOnly /></label>
+          <label>
+            Patient
+            <select value={patientType} onChange={(e) => {
+              const next = e.target.value as 'Boy' | 'Girl'
+              useRoom.getState().setPatientType(next)
+              usePatientPose.getState().setProfile(next)
+            }}>
+              <option value="Boy">Adult male</option>
+              <option value="Girl">Adult female</option>
+            </select>
+          </label>
           {!exam && (
             <label>
               Practice profile

@@ -9,6 +9,8 @@ export interface Part {
   group: string
   vertices: Float32Array
   indices: Uint16Array | Uint32Array
+  /** Relative attenuation supplied by a rigged model's material tag. */
+  density?: number
 }
 export interface AnatomyOverride { visible?: boolean; visibleXRay?: boolean; density?: number }
 export function decode(raw: Uint8Array) {

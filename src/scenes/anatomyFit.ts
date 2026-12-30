@@ -10,7 +10,10 @@ export interface AnatomySource {
 
 export const patientFiles = {
   Boy: '/models/male_body.parts.glb',
-  Girl: '/models/female_body.parts.glb',
+  // The web rig is the source of truth for the female patient.  Keep the
+  // previous derived assets out of the runtime so her radiographs cannot
+  // silently fall back to the old mesh.
+  Girl: '/models/female_web_rigged.glb',
 }
 export const jointMapFile = '/models/skeleton_parts_list.csv'
 

@@ -228,12 +228,12 @@ export const useRoom = create<LabState>((set, get) => ({
     if (get().study) get().update({ lift });
     else set({ freeGap: lift });
   },
-  setPatientType: () =>
+  setPatientType: (patient) =>
     set((s) => ({
-      patientType: 'Boy',
+      patientType: patient,
       revision: s.revision + 1,
       ...(s.study
-        ? { study: { ...s.study, a: { ...s.study.a, patientType: 'Boy' } } }
+        ? { study: { ...s.study, a: { ...s.study.a, patientType: patient } } }
         : {}),
     })),
   setSkinOpacity: (opacity) =>
