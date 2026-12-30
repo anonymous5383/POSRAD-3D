@@ -1,6 +1,5 @@
 import { speechIssue } from './speech'
 import { useEffect, useRef, useState } from 'react'
-import { Mic, Square } from 'lucide-react'
 import { patientCommand } from '../store/commands'
 import { usePatientPose } from '../store/patientPose'
 import './voice.css'
@@ -146,24 +145,9 @@ export function PatientVoice() {
   }
   return (
     <div className="patient-voice">
-      {Speech ? (
-        <button
-          type="button"
-          className="small-action"
-          aria-pressed={listening}
-          onClick={listen}
-        >
-          {listening ? <Square size={16} /> : <Mic size={17} />}{' '}
-          {listening ? 'Stop listening' : 'Speak to patient'}
-        </button>
-      ) : (
-        <p>Voice unavailable in this browser. Type below.</p>
-      )}
-      {Speech && !offlineReady && (
-        <button type="button" className="small-action" onClick={enableOfflineVoice} disabled={offlineBusy}>
-          {offlineBusy ? 'Preparing offline voice…' : 'Enable offline voice'}
-        </button>
-      )}
+      <button type="button" className="small-action" onClick={enableOfflineVoice} disabled={offlineBusy || offlineReady}>
+        {offlineBusy ? 'Preparing offline voice…' : offlineReady ? 'Offline voice enabled' : 'Enable offline voice'}
+      </button>
       {Speech && (
         <p>
           One command per tap.{' '}
