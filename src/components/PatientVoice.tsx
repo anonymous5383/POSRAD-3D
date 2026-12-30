@@ -143,6 +143,8 @@ export function PatientVoice() {
       setStatus('Unable to start. Type a command below.')
     }
   }
+  // Retained only for backwards-compatible module shape; no UI calls it.
+  void listen
   return (
     <div className="patient-voice">
       <button type="button" className="small-action" onClick={enableOfflineVoice} disabled={offlineBusy || offlineReady}>
