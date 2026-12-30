@@ -151,7 +151,7 @@ const initial = {
   couchX: 0,
   couchY: 0,
   couchZ: 0,
-  patientType: "Boy" as const,
+  patientType: "Girl" as const,
   anatomyView: "Skeleton" as const,
   skinOpacity: 0.18,
   anatomyOverrides: {} as Record<string, AnatomyOverride>,
