@@ -18,18 +18,24 @@ export function createPatientRig(source?: AnatomySource) {
   // malformed. Previously that exception aborted the entire patient switch,
   // leaving an empty viewport for the female model.
   let fit: ReturnType<typeof fitAnatomy> | undefined
-  if (source) {
+  const attachRaw = (model: AnatomySource['scene']) => {
+    model.traverse((node) => { if (node.name === 'Envelope') node.visible = false })
+    model.updateMatrixWorld(true)
+    const box = new T.Box3().setFromObject(model)
+    const height = Math.max(0.001, box.max.y - box.min.y)
+    model.scale.multiplyScalar(1.7 / height)
+    model.position.y -= box.min.y * model.scale.y
+    root.add(model)
+  }
+  if (source && source.profile === 'Girl') {
+    // The new female GLB is already a complete, posed-ready scene. Keep its
+    // Skin/Skeleton/Organs meshes intact rather than rebuilding them through
+    // the legacy male-derived skin binder.
+    attachRaw(source.scene)
+  } else if (source) {
     try { fit = fitAnatomy(source) } catch (error) {
       console.warn('Using direct anatomy fallback:', error)
-      source.scene.traverse((node) => {
-        if (node.name === 'Envelope') node.visible = false
-      })
-      source.scene.updateMatrixWorld(true)
-      const box = new T.Box3().setFromObject(source.scene)
-      const height = Math.max(0.001, box.max.y - box.min.y)
-      source.scene.scale.multiplyScalar(1.7 / height)
-      source.scene.position.y -= box.min.y * source.scene.scale.y
-      root.add(source.scene)
+      attachRaw(source.scene)
     }
   }
   const points = fit?.points ?? new Map<string, T.Vector3>()
