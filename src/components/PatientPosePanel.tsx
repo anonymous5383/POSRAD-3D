@@ -197,7 +197,6 @@ export function PatientPosePanel() {
               usePatientPose.getState().setProfile(next)
             }}>
               <option value="Boy">Adult male</option>
-              <option value="Girl">Adult female</option>
             </select>
           </label>
           {!exam && (
