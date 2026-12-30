@@ -13,7 +13,7 @@ export const patientFiles = {
   // The web rig is the source of truth for the female patient.  Keep the
   // previous derived assets out of the runtime so her radiographs cannot
   // silently fall back to the old mesh.
-  Girl: '/models/female_web_rigged.glb',
+  Girl: '/models/female_web_rigged.glb?v=3',
 }
 export const jointMapFile = '/models/skeleton_parts_list.csv'
 
