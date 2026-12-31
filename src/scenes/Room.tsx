@@ -30,7 +30,7 @@ function AmbientFrames({ low }: { low: boolean }) {
   useEffect(() => {
     const timer = window.setInterval(() => {
       if (scene.userData.ambientMotion && !document.hidden) invalidate();
-    }, low ? 50 : 40);
+    }, low ? 100 : 40);
     return () => window.clearInterval(timer);
   }, [invalidate, low, scene]);
   return null;
@@ -767,7 +767,20 @@ function SuiteLighting({ low }: { low: boolean }) {
   );
 }
 export default function Room({ ready }: { ready: () => void }) {
-  const low = usePrefs((p) => p.low);
+  const lowPreference = usePrefs((p) => p.low);
+  // Keep the manual preference, but protect low-end phones automatically. A
+  // demanding room should remain usable even before the user opens settings.
+  const deviceTier = useMemo(() => {
+    if (typeof window === "undefined" || typeof navigator === "undefined") return "high" as const;
+    const cores = navigator.hardwareConcurrency || 8;
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8;
+    const phone = navigator.maxTouchPoints > 0 && window.innerWidth < 760;
+    if (cores <= 2 || memory <= 2) return "very-low" as const;
+    if (cores <= 4 || memory <= 4 || phone) return "low" as const;
+    return "high" as const;
+  }, []);
+  const low = lowPreference || deviceTier !== "high";
+  const veryLow = deviceTier === "very-low";
   return (
     <Canvas
       flat={false}
@@ -776,11 +789,12 @@ export default function Room({ ready }: { ready: () => void }) {
       // Avoid the visibly soft 0.8 DPR path on phones. Cap high-DPI displays
       // so clarity improves without allowing a 3x/4x device pixel ratio to
       // overwhelm the GPU.
-      dpr={low ? 1 : [1, 1.25]}
+      dpr={veryLow ? 0.8 : low ? 0.95 : [1, 1.25]}
       gl={{
         antialias: !low,
         alpha: false,
         powerPreference: "high-performance",
+        stencil: false,
       }}
       camera={{ position: [2.19, 2.12, 4.79], near: 0.035, far: 40, fov: 37 }}
       onCreated={({ gl }) => {
