@@ -13,7 +13,7 @@
     "build:review": "tsc --noEmit && vite build --mode review && node tools/offline.mjs && node tools/archive.mjs",
     "models": "node tools/optimize.mjs",
     "desktop": "npm run build && electron electron/main.cjs",
-    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
     "android:init": "npm run build && npx cap add android",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npm run android:sync && npx cap open android"
