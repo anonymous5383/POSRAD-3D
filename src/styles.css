@@ -1010,7 +1010,8 @@ kbd {
     display: none;
   }
   .app {
-    grid-template-rows: 60px 1fr 40px;
+    /* Keep the Android status/navigation bars from covering the controls. */
+    grid-template-rows: calc(60px + env(safe-area-inset-top, 0px)) 1fr calc(40px + env(safe-area-inset-bottom, 0px));
   }
   .notice {
     display: none;
@@ -1024,6 +1025,8 @@ kbd {
   footer {
     padding: 0 15px;
   }
+  header { padding-top: env(safe-area-inset-top, 0px); }
+  footer { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 @media (pointer: coarse) {
   .touch-hints {
@@ -1054,6 +1057,13 @@ kbd {
   .orientation {
     display: none;
   }
+  header { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  nav { gap: 3px; min-width: 0; }
+  nav > button { flex: none; }
+  nav .exposure-control { width: 44px; height: 44px; }
+  nav .exposure-label { font-size: 8px; }
+  .brand { min-width: 0; }
+  .brand strong { overflow: hidden; text-overflow: ellipsis; }
   .guide-button {
     padding: 0;
     width: 34px;
