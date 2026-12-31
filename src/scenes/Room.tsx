@@ -299,8 +299,10 @@ function PatientBody({ low }: { low: boolean }) {
         : position === "Lateral decubitus right"
           ? -half
           : 0;
+  // In recumbent positions local Z becomes world vertical after the supine
+  // rotation; a small compression settles the body onto the tabletop.
   const patient = (
-    <group scale={factor}>
+    <group scale={[factor, factor, factor * (position === "Supine" || position === "Prone" ? 0.9 : 1)]}>
       <primitive
         object={model}
         onPointerDown={onPatientPointer}
