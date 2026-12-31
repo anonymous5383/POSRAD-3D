@@ -232,7 +232,7 @@ export function gantry(low: boolean) {
     painted(640, 146, (c) => {
       c.fillStyle = blue
       c.font = 'bold 92px sans-serif'
-      c.fillText('PosiRad', 16, 106)
+      c.fillText('RadPos', 16, 106)
       c.fillStyle = petrol
       c.fillText('CT', 452, 106)
       c.fillRect(411, 33, 5, 80)

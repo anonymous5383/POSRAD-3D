@@ -231,9 +231,21 @@ export function Dialogs({
           </p>
           <h3>Educational use only</h3>
           <p>
-            PosiRad 3D is a teaching aid. It does not replace supervised clinical training, local
+            RadPos Simulator is a teaching aid. It does not replace supervised clinical training, local
             protocols or exposure charts. This room is illustrative. The patient, poses and equipment
             have no clinical calibration. No real patient information or radiographs are used.
+          </p>
+          <h3>About RadPos Simulator</h3>
+          <p>
+            A virtual radiography positioning lab for practising room setup, patient positioning and
+            exposure workflow. This beta is intended for education and review, not diagnosis or clinical
+            decision-making.
+          </p>
+          <h3>Privacy notice</h3>
+          <p>
+            RadPos does not require names, patient identifiers or medical records. Preferences and
+            learning progress may be stored locally in this browser. Nothing is sent to a server by the
+            simulator unless you explicitly export or share it. Do not enter real patient information.
           </p>
           <h3>Model credits</h3>
           <p>
@@ -266,12 +278,12 @@ export function Dialogs({
             >
               MakeHuman hm08 <ExternalLink size={12} />
             </a>{' '}
-            (CC0 1.0). Clothing, poses and room geometry were created for PosiRad 3D.
+            (CC0 1.0). Clothing, poses and room geometry were created for RadPos Simulator.
           </p>
           {import.meta.env.MODE === 'review' && (
             <a className="source" href="./posirad-source.zip" download="PosiRad-Teaching-Release.zip">
               <Download size={16} />
-              Download project (.zip)
+              Download RadPos project (.zip)
             </a>
           )}
         </>
