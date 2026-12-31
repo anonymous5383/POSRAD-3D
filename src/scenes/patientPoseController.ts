@@ -191,12 +191,30 @@ export class PatientPoseController {
         hip.flexion = position === 'Seated' ? 90 : 0
         knee.flexion = position === 'Seated' ? 90 : 102
       }
+      // A supine patient relaxes onto the tabletop. Keep the lower limbs
+      // nearly extended with a small physiological bend so the heels, calves
+      // and knees do not appear rigid or suspended above the couch.
+      if (position === 'Supine') {
+        hip.flexion = Math.min(hip.flexion, 6)
+        knee.flexion = Math.min(knee.flexion, 8)
+        ankle.dorsiflexion = Math.max(ankle.dorsiflexion, 3)
+        ankle.plantarflexion = Math.min(ankle.plantarflexion, 4)
+      }
       if (
         (position === 'Prone' || position === 'Kneeling') &&
         !ankle.plantarflexion &&
         !ankle.dorsiflexion
       )
         ankle.plantarflexion = 45
+    }
+    if (position === 'Supine') {
+      for (const side of ['Left', 'Right']) {
+        const shoulder = this.pose.joints[('shoulder' + side) as PatientJointId]
+        const elbow = this.pose.joints[('elbow' + side) as PatientJointId]
+        shoulder.flexion = Math.min(shoulder.flexion, 8)
+        shoulder.abduction = Math.min(shoulder.abduction, 12)
+        elbow.flexion = Math.min(elbow.flexion, 18)
+      }
     }
     this.pose.position = position
     this.applyAll()
