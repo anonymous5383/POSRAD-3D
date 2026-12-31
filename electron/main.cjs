@@ -6,12 +6,14 @@ const { URL } = require('node:url')
 
 function startServer() {
   const root = path.join(__dirname, '..', 'dist')
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.woff': 'font/woff', '.woff2': 'font/woff2' }
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.woff': 'font/woff', '.woff2': 'font/woff2', '.wasm': 'application/wasm' }
   return new Promise((resolve) => {
     const server = http.createServer((request, response) => {
       const pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname)
-      const requested = path.join(root, pathname === '/' ? 'index.html' : pathname)
-      const file = requested.startsWith(root) ? requested : path.join(root, 'index.html')
+      // Resolve URL paths from the packaged dist directory. Prefixing with '.'
+      // keeps a leading slash from being treated as a drive/root path on Windows.
+      const requested = path.resolve(root, pathname === '/' ? 'index.html' : `.${pathname}`)
+      const file = requested === root || requested.startsWith(`${root}${path.sep}`) ? requested : path.join(root, 'index.html')
       fs.stat(file, (error, stat) => {
         const target = !error && stat.isFile() ? file : path.join(root, 'index.html')
         fs.readFile(target, (readError, data) => {
