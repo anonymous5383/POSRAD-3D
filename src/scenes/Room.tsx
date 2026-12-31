@@ -645,7 +645,9 @@ function Rig() {
       ref={controls}
       makeDefault
       enableDamping={!reduced}
-      dampingFactor={0.18}
+      // A stronger damping response makes camera drags settle quickly on touch
+      // devices without sacrificing smoothness.
+      dampingFactor={0.28}
       mouseButtons={{
         LEFT: tool === "Orbit" ? T.MOUSE.ROTATE : T.MOUSE.PAN,
         MIDDLE: T.MOUSE.DOLLY,
@@ -658,8 +660,8 @@ function Rig() {
       minDistance={0.32}
       maxDistance={18}
       maxPolarAngle={Math.PI * 0.508}
-      rotateSpeed={0.69}
-      panSpeed={0.78}
+      rotateSpeed={1.05}
+      panSpeed={1.08}
       onStart={() => {
         tween.current = null;
         custom.current = true;
@@ -769,7 +771,10 @@ export default function Room({ ready }: { ready: () => void }) {
       flat={false}
       shadows={low ? false : "percentage"}
       frameloop="demand"
-      dpr={low ? 0.8 : [1, 1.2]}
+      // Avoid the visibly soft 0.8 DPR path on phones. Cap high-DPI displays
+      // so clarity improves without allowing a 3x/4x device pixel ratio to
+      // overwhelm the GPU.
+      dpr={low ? 1 : [1, 1.25]}
       gl={{
         antialias: !low,
         alpha: false,
